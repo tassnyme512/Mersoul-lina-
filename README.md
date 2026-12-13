@@ -46,6 +46,12 @@ Mersoul-lina-/
 └── DESIGN.md            charte graphique
 ```
 
+## Tester l'API
+
+Importer `postman/collections/Mersoullina.postman_collection.json` dans Postman, puis lancer **Auth / Connexion** : le jeton est enregistré automatiquement pour les autres requêtes.
+
+Tests du backend (dans `backend/`) : `npm test` (tests unitaires) et `npm run test:e2e` (tests de bout en bout ; la base Docker doit tourner avec les données de test).
+
 ## État du projet
 
 Le projet est en cours de développement. La structure et la base de données sont en place, les fonctionnalités arrivent étape par étape : voir [docs/ROADMAP.md](docs/ROADMAP.md). L'organisation du code est décrite dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

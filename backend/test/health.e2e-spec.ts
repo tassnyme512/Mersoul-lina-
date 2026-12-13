@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { configurerApp } from '../src/configurer-app.js';
 
 describe('GET /api/health (e2e)', () => {
   let app: INestApplication<App>;
@@ -10,7 +11,7 @@ describe('GET /api/health (e2e)', () => {
   beforeEach(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
-    app.setGlobalPrefix('api');
+    configurerApp(app);
     await app.init();
   });
 

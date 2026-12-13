@@ -10,7 +10,9 @@ Le projet est composé de deux applications séparées, `backend` et `frontend`,
 src/
 ├── main.ts              démarre le serveur
 ├── app.module.ts        liste toutes les fonctionnalités
-├── common/              ce qui sert partout (énumérations, guards…)
+├── common/              ce qui sert partout (énumérations, cloisonnement par site…)
+├── auth/                connexion, rôles, gardes de sécurité
+├── audit/               journal d'audit
 ├── prisma/              accès à la base de données (PrismaService)
 ├── generated/           client Prisma généré automatiquement (non versionné)
 ├── health/              route de test
@@ -30,6 +32,27 @@ Chaque dossier de fonctionnalité contient toujours les mêmes fichiers :
 | `dto/` | La forme et la validation des données reçues |
 | `entities/` | Les modèles : une classe par table, avec ses champs et leurs types |
 | `courriers.service.spec.ts` | Les tests |
+
+## Sécurité : règles pour chaque nouvelle route
+
+Trois contrôles s'appliquent **automatiquement à toutes les routes**, dans cet ordre :
+
+1. **Connecté ?** Sans jeton valide : erreur 401. Pour une route publique, ajouter `@Public()`.
+2. **Bon rôle ?** Seulement si la route a `@Roles(...)`. Sinon : erreur 403.
+3. **Bon site ?** Si la requête contient un `siteId` (adresse, paramètres ou corps) qui n'est pas un site de l'utilisateur : erreur 403.
+
+À faire dans chaque fonctionnalité :
+
+| Besoin | Comment |
+|---|---|
+| Limiter une route à certains rôles | `@Roles(Role.MANAGER, Role.SUPER_ADMIN)` |
+| Connaître l'utilisateur connecté | `@UtilisateurCourant() utilisateur: UtilisateurConnecte` |
+| Lister seulement les données des sites de l'utilisateur | `where: { ...filtreParSites(utilisateur), ... }` |
+| Vérifier l'accès à un objet chargé par son id | `verifierAccesSite(utilisateur, objet.siteId)` |
+| Nom de l'entité dans le journal d'audit | `@AuditEntite('Societe')` sur le contrôleur |
+| Enregistrer une action précise (avec valeurs avant/après) | injecter `AuditService` et appeler `enregistrer(...)` |
+
+Toute route POST, PUT, PATCH ou DELETE qui réussit est **inscrite automatiquement** dans le journal d'audit.
 
 ## Base de données (`backend/prisma/`)
 
