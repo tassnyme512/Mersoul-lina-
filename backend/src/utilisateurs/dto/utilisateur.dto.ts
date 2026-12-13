@@ -16,8 +16,8 @@ import { PaginationDto } from '../../common/pagination/pagination.js';
 import { VersBooleen } from '../../common/dto/filtre-actif.js';
 
 /** Règle des mots de passe : au moins 8 caractères, dont une lettre et un chiffre. */
-const MOT_DE_PASSE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
-const MESSAGE_MOT_DE_PASSE =
+export const MOT_DE_PASSE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+export const MESSAGE_MOT_DE_PASSE =
   'Le mot de passe doit contenir au moins 8 caractères, dont une lettre et un chiffre.';
 
 export class CreerUtilisateurDto {

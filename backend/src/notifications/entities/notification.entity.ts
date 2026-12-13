@@ -14,6 +14,8 @@ export class NotificationEntity implements Notification {
   canal: Canal;
   type: TypeNotification;
   statutEnvoi: StatutEnvoi;
+  /** Nombre d'essais d'envoi (3 au plus automatiquement). */
+  tentatives: number;
   erreur: string | null;
   dateEnvoi: Date;
 

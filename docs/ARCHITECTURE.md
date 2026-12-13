@@ -17,6 +17,8 @@ src/
 ├── generated/           client Prisma généré automatiquement (non versionné)
 ├── health/              route de test
 ├── stockage/            enregistrement des photos (S3 : RustFS en local)
+├── mail/                envoi des emails par SMTP (Mailpit en local)
+├── notifications/       emails aux destinataires, nouvel essai automatique, historique
 ├── sites/ societes/ membres/ utilisateurs/ emplacements/ transporteurs/
 ├── courriers-entrants/  réception, numérotation, photos, validation
 └── ...
@@ -71,6 +73,15 @@ Toute route POST, PUT, PATCH ou DELETE qui réussit est **inscrite automatiqueme
 
 Un document confidentiel n'a ni photo ni description, et l'API ne les renvoie jamais.
 
+## Emails et tâches planifiées (tâche 7)
+
+- **Envoyer un email** : injecter `MailService` (disponible partout) et appeler `envoyer({ a, sujet, html, texte, piecesJointes })`. Les modèles d'emails sont dans `notifications/modeles-email.ts`.
+- **Notifier un destinataire** : créer une ligne `Notification` (statut `EN_ATTENTE`), puis appeler `notifications.envoyerEnArrierePlan(id)`. Le résultat (`ENVOYE` ou `ECHEC` + message) est inscrit dans la ligne : c'est l'historique (NOT-03).
+- **Nouvel essai** : toutes les minutes, `NotificationsService.reprendre()` renvoie les emails en échec (3 essais au plus), puis il faut cliquer sur « Renvoyer ».
+- **Tâche planifiée** : ajouter `@Cron(...)` sur une méthode d'un service (`@nestjs/schedule`, déjà activé dans `app.module.ts`).
+- **QR code** : il contient le `token` de `CodeRetrait` (32 octets aléatoires). L'écran de scan (tâche 8) lira ce texte.
+- **Mot de passe oublié** : lien valable 30 minutes. Il est signé avec l'empreinte du mot de passe actuel : dès que le mot de passe change, le lien ne marche plus.
+
 ## Base de données (`backend/prisma/`)
 
 ```
@@ -96,7 +107,8 @@ src/
 │   ├── auth/                écran de connexion
 │   ├── navigation/          barre de navigation, menus par rôle, bascule de site
 │   ├── reception/           écran « Nouveau courrier » (5 étapes + récapitulatif)
-│   └── courriers/           liste des courriers et fiche d'un courrier
+│   ├── courriers/           liste des courriers et fiche d'un courrier
+│   └── notifications/       historique des emails envoyés
 ├── services/                appels au backend : api.ts + un fichier par fonctionnalité
 ├── shared/
 │   ├── ui/                  composants de la charte : Panneau, Bouton, Champ, PastilleStatut…

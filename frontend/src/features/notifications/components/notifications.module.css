@@ -1,0 +1,99 @@
+/* Écran « Notifications » : historique des emails envoyés (NOT-03). */
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 18px;
+}
+
+.tableau {
+  padding: 14px;
+  overflow-x: auto;
+}
+
+.tableau table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tableau th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ml-text-secondary);
+}
+
+.tableau td {
+  padding: 12px;
+  border-top: 1px solid var(--ml-hairline);
+  font-size: 14px;
+  color: var(--ml-text-on-glass);
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.numero {
+  font-weight: 700;
+  color: var(--ml-ink);
+  white-space: nowrap;
+}
+
+.secondaire {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ml-text-secondary);
+}
+
+.erreur {
+  display: block;
+  margin-top: 4px;
+  max-width: 280px;
+  font-size: 12px;
+  color: var(--ml-danger-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px 4px;
+  font-size: 13px;
+  color: var(--ml-text-secondary);
+}
+
+.pagination {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.pagination button {
+  min-width: 32px;
+  height: 32px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--ml-ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.vide {
+  padding: 40px;
+  text-align: center;
+  color: var(--ml-text-secondary);
+}

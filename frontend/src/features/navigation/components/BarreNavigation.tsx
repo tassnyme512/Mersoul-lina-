@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/shared/auth/AuthProvider';
 import { PAGE_ACCUEIL } from '@/shared/auth/roles';
-import { Icone } from '@/shared/icones/Icone';
 import { Logo, Panneau } from '@/shared/ui';
 import { MENUS } from '../menus';
+import { ClocheNotifications } from './ClocheNotifications';
 import { MenuCompte } from './MenuCompte';
 import { SelecteurSite } from './SelecteurSite';
 import styles from './navigation.module.css';
@@ -42,9 +42,7 @@ export function BarreNavigation() {
 
       <div className={styles.actions}>
         <SelecteurSite />
-        <Link href="/notifications" aria-label="Notifications" className={styles.rond}>
-          <Icone nom="cloche" />
-        </Link>
+        <ClocheNotifications />
         <MenuCompte />
       </div>
     </Panneau>

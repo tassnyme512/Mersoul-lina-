@@ -2,6 +2,7 @@
  * Tests de bout en bout de la réception d'un courrier (REC, US-02, US-03).
  * Prérequis : base Docker avec migrations et données de test.
  * Le stockage S3 est remplacé ici par un stockage en mémoire : pas besoin de RustFS pour ces tests.
+ * Les emails ne partent pas (remplacés par une fonction vide).
  */
 import { Readable } from 'node:stream';
 import { Test } from '@nestjs/testing';
@@ -12,6 +13,7 @@ import { AppModule } from '../src/app.module.js';
 import { configurerApp } from '../src/configurer-app.js';
 import { StockageService } from '../src/stockage/stockage.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { MailService } from '../src/mail/mail.service.js';
 
 const MOT_DE_PASSE = 'Mersoullina@2026';
 /** Plus petite image PNG valide (1 × 1 pixel). */
@@ -61,6 +63,9 @@ describe('Réception des courriers (e2e)', () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(StockageService)
       .useValue(new StockageEnMemoire())
+      // Les emails sont testés dans notifications.e2e-spec.ts : ici, on ne les envoie pas.
+      .overrideProvider(MailService)
+      .useValue({ envoyer: async () => {} })
       .compile();
     app = moduleRef.createNestApplication();
     configurerApp(app);
@@ -82,8 +87,14 @@ describe('Réception des courriers (e2e)', () => {
     membreAutreSociete = await prisma.membre.findFirstOrThrow({
       where: { societeId: autreSocieteTunis.id },
     });
-    emplacementTunis = await prisma.emplacement.findFirstOrThrow({
-      where: { siteId: siteTunis, code: 'A2' },
+    // Emplacement propre à ce fichier de tests : A2 se remplirait au fil des lancements (capacité 20).
+    emplacementTunis = await prisma.emplacement.create({
+      data: {
+        siteId: siteTunis,
+        code: `C${Date.now().toString(36)}`,
+        libelle: 'Emplacement de test (courriers)',
+        capacite: 1000,
+      },
     });
     emplacementCharguia = await prisma.emplacement.findFirstOrThrow({
       where: { siteId: siteCharguia, code: 'A1' },
@@ -92,6 +103,8 @@ describe('Réception des courriers (e2e)', () => {
   });
 
   afterAll(async () => {
+    // Désactivé (pas supprimé : des courriers y sont rangés). Il n'apparaît plus dans l'application.
+    await prisma.emplacement.update({ where: { id: emplacementTunis.id }, data: { actif: false } });
     await app.close();
   });
 
@@ -221,7 +234,7 @@ describe('Réception des courriers (e2e)', () => {
       .expect(403);
   });
 
-  it('validation : NOTIFIE, QR code créé, email d’arrivée en file d’envoi', async () => {
+  it('validation : NOTIFIE, QR code créé, email d’arrivée envoyé', async () => {
     const res = await api()
       .post(`/api/courriers/${courrierId}/valider`)
       .set('Authorization', `Bearer ${accueilTunis}`)
@@ -233,7 +246,8 @@ describe('Réception des courriers (e2e)', () => {
     expect(code.utilise).toBe(false);
     const notification = await prisma.notification.findFirstOrThrow({ where: { courrierId } });
     expect(notification.type).toBe('ARRIVEE');
-    expect(notification.statutEnvoi).toBe('EN_ATTENTE');
+    // L'email part en arrière-plan : il est soit encore en cours d'envoi, soit déjà envoyé.
+    expect(['EN_ATTENTE', 'ENVOYE']).toContain(notification.statutEnvoi);
   });
 
   it('un courrier ne peut pas être validé deux fois', async () => {

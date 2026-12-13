@@ -1,0 +1,111 @@
+/* Écrans « Mot de passe oublié » et « Nouveau mot de passe » (maquette « Mot de passe oublié »). */
+
+.page {
+  min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.carte {
+  width: 100%;
+  max-width: 540px;
+  padding: 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.carte h1 {
+  font-size: 36px;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.surTitre {
+  font-size: 13px;
+  color: var(--ml-text-secondary);
+  margin-bottom: 6px;
+}
+
+.sousTitre {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: var(--ml-text-secondary);
+}
+
+.actions {
+  display: flex;
+}
+
+.lien {
+  font-size: 14px;
+  color: var(--ml-link);
+  align-self: flex-start;
+}
+
+/* Jauge de solidité : 4 segments */
+.solidite {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: -8px;
+}
+
+.jauge {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.jauge i {
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(20, 20, 43, 0.1);
+  transition: background 0.2s ease;
+}
+
+.jauge i.pleine {
+  background: var(--ml-indigo);
+}
+
+.soliditeTexte {
+  font-size: 13px;
+  color: var(--ml-text-secondary);
+}
+
+/* Règles du mot de passe, cochées au fur et à mesure */
+.regles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--ml-text-secondary);
+}
+
+.regles li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.regles li.respectee {
+  color: var(--ml-status-retire-fg);
+}
+
+/* Bouton « afficher le mot de passe », dans le champ à droite */
+.afficher {
+  position: absolute;
+  right: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ml-text-secondary);
+  padding: 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+}

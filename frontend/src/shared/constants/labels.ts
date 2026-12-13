@@ -1,5 +1,5 @@
 /** Libellés français affichés dans l'interface (une seule source de vérité). */
-import type { StatutCourrier, TypeCourrier } from './enums';
+import type { StatutCourrier, TypeCourrier, TypeNotification } from './enums';
 
 export const STATUT_COURRIER_LABELS: Record<StatutCourrier, string> = {
   RECU: 'Reçu',
@@ -16,4 +16,12 @@ export const TYPE_COURRIER_LABELS: Record<TypeCourrier, string> = {
   RECOMMANDE: 'Recommandé',
   CADEAU: 'Cadeau',
   DOCUMENT_CONFIDENTIEL: 'Document confidentiel',
+};
+
+export const TYPE_NOTIFICATION_LABELS: Record<TypeNotification, string> = {
+  ARRIVEE: 'Arrivée',
+  RELANCE_1: 'Relance J+3',
+  RELANCE_2: 'Relance J+7',
+  ALERTE_MANAGER: 'Alerte manager',
+  CONFIRMATION_RETRAIT: 'Confirmation de retrait',
 };
