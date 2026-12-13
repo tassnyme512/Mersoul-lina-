@@ -250,6 +250,7 @@ model Transporteur {
 // Courrier entrant (centre du modèle)
 // ─────────────────────────────────────────────
 
+/// Envoi reçu à l'accueil : lettre, colis, recommandé, cadeau ou document confidentiel.
 model CourrierEntrant {
   id              String          @id @default(uuid())
   /// Format SITE-AAAAMMJJ-NNNN, unique et jamais réutilisé (REC-01, RG-1).
@@ -378,6 +379,7 @@ model Incident {
 // Courrier sortant (phase 2)
 // ─────────────────────────────────────────────
 
+/// Envoi expédié par une société depuis l'accueil (SOR-01 à SOR-03).
 model CourrierSortant {
   id              String        @id @default(uuid())
   numeroInterne   String        @unique

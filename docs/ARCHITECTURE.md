@@ -28,6 +28,7 @@ Chaque dossier de fonctionnalité contient toujours les mêmes fichiers :
 | `courriers.controller.ts` | Les routes de l'API (GET, POST…) |
 | `courriers.service.ts` | La logique métier |
 | `dto/` | La forme et la validation des données reçues |
+| `entities/` | Les modèles : une classe par table, avec ses champs et leurs types |
 | `courriers.service.spec.ts` | Les tests |
 
 ## Base de données (`backend/prisma/`)
