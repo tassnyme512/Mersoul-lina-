@@ -12,6 +12,8 @@ import { MembresModule } from './membres/membres.module.js';
 import { UtilisateursModule } from './utilisateurs/utilisateurs.module.js';
 import { EmplacementsModule } from './emplacements/emplacements.module.js';
 import { TransporteursModule } from './transporteurs/transporteurs.module.js';
+import { StockageModule } from './stockage/stockage.module.js';
+import { CourriersEntrantsModule } from './courriers-entrants/courriers-entrants.module.js';
 
 @Module({
   imports: [
@@ -20,6 +22,7 @@ import { TransporteursModule } from './transporteurs/transporteurs.module.js';
     PrismaModule,
     AuditModule,
     AuthModule,
+    StockageModule,
 
     // Une fonctionnalité = un dossier dans src/ = un module importé ici.
     HealthModule,
@@ -29,6 +32,7 @@ import { TransporteursModule } from './transporteurs/transporteurs.module.js';
     UtilisateursModule,
     EmplacementsModule,
     TransporteursModule,
+    CourriersEntrantsModule,
   ],
   providers: [
     // Traduit les erreurs de la base (doublon, élément introuvable…) en réponses HTTP claires.

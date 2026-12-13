@@ -16,9 +16,9 @@ src/
 ├── prisma/              accès à la base de données (PrismaService)
 ├── generated/           client Prisma généré automatiquement (non versionné)
 ├── health/              route de test
-├── auth/                (à venir) connexion
-├── sites/               (à venir)
-├── courriers/           (à venir)
+├── stockage/            enregistrement des photos (S3 : RustFS en local)
+├── sites/ societes/ membres/ utilisateurs/ emplacements/ transporteurs/
+├── courriers-entrants/  réception, numérotation, photos, validation
 └── ...
 ```
 
@@ -60,7 +60,16 @@ Toute route POST, PUT, PATCH ou DELETE qui réussit est **inscrite automatiqueme
 - **Listes paginées** : `?page=1&taille=20` (100 au maximum). Réponse : `{ elements, total, page, taille }`. Utiliser `PaginationDto` et `versPrisma()` de `common/pagination`.
 - **Supprimer = désactiver** : `DELETE` met `actif: false` sur les sociétés, membres, utilisateurs, emplacements et transporteurs. Leur historique est conservé. Réactivation : `PATCH` avec `{ "actif": true }`. Les listes n'affichent que les éléments actifs, sauf avec `?actif=false`.
 - **Erreurs de la base traduites automatiquement** (`common/filters/prisma-exception.filter.ts`) : valeur en double → 409, élément introuvable → 404, suppression bloquée par des données liées → 409.
+- **Fichiers** : les photos sont envoyées en `multipart/form-data` (champ `photos`) et rangées dans le stockage S3 sous `courriers/<id>/<uuid>.<ext>`. Elles ne sont jamais publiques : on les lit par `GET /courriers/:id/photos/:photoId`, avec le jeton.
 - **Validation** : chaque route qui reçoit des données a un DTO (`dto/`) avec des règles `class-validator`. Un champ inconnu est refusé (400).
+
+## Cycle d'un courrier entrant (tâche 6)
+
+1. `POST /courriers` (réceptionniste) : statut `RECU`, numéro `SITE-AAAAMMJJ-NNNN` (jour de Tunis, compteur remis à zéro chaque jour par site).
+2. `POST /courriers/:id/photos` : 1 à 5 photos, seulement au statut `RECU`, jamais pour un document confidentiel.
+3. `POST /courriers/:id/valider` : statut `NOTIFIE`, création du code de retrait (QR) et d'une notification `EN_ATTENTE` (l'envoi de l'email arrive à la tâche 7).
+
+Un document confidentiel n'a ni photo ni description, et l'API ne les renvoie jamais.
 
 ## Base de données (`backend/prisma/`)
 
@@ -85,7 +94,9 @@ src/
 │       └── courriers/…      (les parenthèses ne font pas partie de l'adresse)
 ├── features/                une fonctionnalité = un dossier
 │   ├── auth/                écran de connexion
-│   └── navigation/          barre de navigation, menus par rôle, bascule de site
+│   ├── navigation/          barre de navigation, menus par rôle, bascule de site
+│   ├── reception/           écran « Nouveau courrier » (5 étapes + récapitulatif)
+│   └── courriers/           liste des courriers et fiche d'un courrier
 ├── services/                appels au backend : api.ts + un fichier par fonctionnalité
 ├── shared/
 │   ├── ui/                  composants de la charte : Panneau, Bouton, Champ, PastilleStatut…

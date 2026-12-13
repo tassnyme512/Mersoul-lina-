@@ -33,6 +33,72 @@ const TRACES = {
   outils: (
     <path d="M14.7 6.3a4 4 0 00-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 005.4-5.4l-2.5 2.5-2.6-.6-.6-2.6z" />
   ),
+  lettre: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="M4 7l8 6 8-6" />
+    </>
+  ),
+  colis: (
+    <>
+      <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" />
+      <path d="M4 7.5l8 4.5 8-4.5M12 12v9M8 5.3l8 4.4" />
+    </>
+  ),
+  recommande: (
+    <>
+      <rect x="3" y="6" width="16" height="13" rx="2.5" />
+      <path d="M4 8l7 5 7-5" />
+      <circle cx="19" cy="6" r="3" />
+    </>
+  ),
+  cadeau: (
+    <>
+      <rect x="4" y="9" width="16" height="11" rx="2" />
+      <path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9zM12 9c2-4 6-4 6-1.5S14 9 12 9z" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </>
+  ),
+  televerser: <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />,
+  epingle: (
+    <>
+      <path d="M12 21s-6-5.6-6-11a6 6 0 0112 0c0 5.4-6 11-6 11z" />
+      <circle cx="12" cy="10" r="2.2" />
+    </>
+  ),
+  scan: (
+    <path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10" />
+  ),
+  immeuble: (
+    <>
+      <rect x="5" y="3" width="14" height="18" rx="1.5" />
+      <path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10 21v-3h4v3" />
+    </>
+  ),
+  personne: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0116 0" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  chevronDroite: <path d="M9 6l6 6-6 6" />,
+  chevronGauche: <path d="M15 6l-6 6 6 6" />,
+  envoyer: <path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" />,
+  etoile: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,
+  coche: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  croix: <path d="M6 6l12 12M18 6L6 18" />,
+  recherche: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </>
+  ),
 } as const;
 
 export type NomIcone = keyof typeof TRACES;

@@ -9,3 +9,6 @@ export { Logo } from './Logo';
 export { Panneau } from './Panneau';
 export { PastilleStatut } from './PastilleStatut';
 export { EcranAVenir } from './EcranAVenir';
+export { Anciennete, joursDepuis } from './Anciennete';
+export { APPARENCE_TYPE, IconeTypeCourrier } from './IconeTypeCourrier';
+export { Puce } from './Puce';

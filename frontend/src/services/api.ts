@@ -22,14 +22,17 @@ export class ErreurApi extends Error {
   }
 }
 
-export async function api<T>(chemin: string, options: RequestInit = {}): Promise<T> {
+/** Envoie la requête avec le jeton et traduit les erreurs. Commun à api() et apiFichier(). */
+async function envoyer(chemin: string, options: RequestInit): Promise<Response> {
   const jeton = lireJeton();
+  // Pour un envoi de fichiers (FormData), le navigateur choisit lui-même le Content-Type.
+  const estFormulaire = options.body instanceof FormData;
   let reponse: Response;
   try {
     reponse = await fetch(`${API_URL}${chemin}`, {
       ...options,
       headers: {
-        'Content-Type': 'application/json',
+        ...(estFormulaire ? {} : { 'Content-Type': 'application/json' }),
         ...(jeton ? { Authorization: `Bearer ${jeton}` } : {}),
         ...options.headers,
       },
@@ -47,6 +50,17 @@ export async function api<T>(chemin: string, options: RequestInit = {}): Promise
     }
     throw new ErreurApi(message ?? `Erreur ${reponse.status}`, reponse.status);
   }
+  return reponse;
+}
 
+/** Appel qui renvoie du JSON (la grande majorité des cas). */
+export async function api<T>(chemin: string, options: RequestInit = {}): Promise<T> {
+  const reponse = await envoyer(chemin, options);
   return reponse.json() as Promise<T>;
+}
+
+/** Appel qui renvoie un fichier (ex. une photo) : à afficher avec URL.createObjectURL(). */
+export async function apiFichier(chemin: string): Promise<Blob> {
+  const reponse = await envoyer(chemin, {});
+  return reponse.blob();
 }
