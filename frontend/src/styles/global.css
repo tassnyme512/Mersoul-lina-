@@ -1,0 +1,47 @@
+@import './variables.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  color: var(--ml-text-on-glass);
+  font-family: var(--ml-font-body);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(40rem 30rem at 0% 0%, rgba(169, 171, 255, 0.35), transparent 70%),
+    radial-gradient(36rem 28rem at 100% 40%, rgba(169, 171, 255, 0.28), transparent 70%),
+    var(--ml-bg);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--ml-ink);
+  font-family: var(--ml-font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+a {
+  color: var(--ml-link);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

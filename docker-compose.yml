@@ -1,0 +1,81 @@
+services:
+  # Base de données
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Stockage des photos et des signatures (compatible S3). Console : http://localhost:9001
+  storage:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY}
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: 'true'
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    volumes:
+      - storage_data:/data
+
+  # Boîte mail de test : reçoit tous les emails envoyés par l'application. Interface : http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+
+  # API NestJS : http://localhost:3001/api
+  backend:
+    build: ./backend
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    ports:
+      - '3001:3001'
+    env_file:
+      - .env
+    environment:
+      # Dans Docker, les services se joignent par leur nom (db, storage, mailpit) et non par localhost.
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      S3_ENDPOINT: http://storage:9000
+      SMTP_HOST: mailpit
+      TSC_WATCHFILE: DynamicPriorityPolling
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Interface Next.js : http://localhost:3000
+  frontend:
+    build: ./frontend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - '3000:3000'
+    env_file:
+      - .env
+    environment:
+      WATCHPACK_POLLING: 'true'
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  storage_data:
