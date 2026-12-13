@@ -64,54 +64,91 @@ const SOCIETES: Record<
     membres: { prenom: string; nom: string; email: string }[];
   }[]
 > = {
+  // Sociétés réelles liées à Startup Village (noms publics). Matricules, bureaux et membres : fictifs.
+  // Emails en .test : aucun vrai email ne peut partir vers ces entreprises, même par erreur.
   TUN: [
     {
-      raisonSociale: 'Datalytics SARL',
+      raisonSociale: 'Medianet',
       matriculeFiscal: '1234567A/A/M/000',
-      email: 'contact@datalytics.tn',
-      numeroBureau: 'B-104',
+      email: 'contact@medianet.test',
+      numeroBureau: 'B-101',
       typeContrat: TypeContrat.BUREAU_PRIVE,
       membres: [
-        { prenom: 'Sarra', nom: 'Ben Ali', email: 'sarra.benali@datalytics.tn' },
-        { prenom: 'Youssef', nom: 'Trabelsi', email: 'youssef.trabelsi@datalytics.tn' },
+        { prenom: 'Sarra', nom: 'Ben Ali', email: 'sarra.benali@medianet.test' },
+        { prenom: 'Youssef', nom: 'Trabelsi', email: 'youssef.trabelsi@medianet.test' },
       ],
     },
     {
-      raisonSociale: 'GreenWay Startup',
+      raisonSociale: 'IFM',
       matriculeFiscal: '2345678B/A/M/000',
-      email: 'hello@greenway.tn',
-      numeroBureau: 'OS-12',
-      typeContrat: TypeContrat.OPEN_SPACE,
-      membres: [{ prenom: 'Amine', nom: 'Gharbi', email: 'amine@greenway.tn' }],
+      email: 'contact@ifm.test',
+      numeroBureau: 'B-108',
+      typeContrat: TypeContrat.BUREAU_PRIVE,
+      membres: [
+        { prenom: 'Amine', nom: 'Gharbi', email: 'amine.gharbi@ifm.test' },
+        { prenom: 'Rim', nom: 'Hadded', email: 'rim.hadded@ifm.test' },
+      ],
     },
     {
-      raisonSociale: 'Atlas Conseil',
+      raisonSociale: 'Cochef',
       matriculeFiscal: '3456789C/A/M/000',
-      email: 'direction@atlas-conseil.tn',
+      email: 'contact@cochef.test',
+      numeroBureau: 'OS-12',
+      typeContrat: TypeContrat.OPEN_SPACE,
+      membres: [{ prenom: 'Leila', nom: 'Mansour', email: 'leila.mansour@cochef.test' }],
+    },
+    {
+      raisonSociale: 'WYNKD',
+      matriculeFiscal: '6789012F/A/M/000',
+      email: 'hello@wynkd.test',
+      numeroBureau: 'OS-15',
+      typeContrat: TypeContrat.OPEN_SPACE,
+      membres: [{ prenom: 'Salma', nom: 'Dridi', email: 'salma.dridi@wynkd.test' }],
+    },
+    {
+      raisonSociale: 'Emely',
+      matriculeFiscal: '7890123G/A/M/000',
+      email: 'contact@emely.test',
       numeroBureau: null,
       typeContrat: TypeContrat.DOMICILIATION,
-      membres: [{ prenom: 'Leila', nom: 'Mansour', email: 'leila.mansour@atlas-conseil.tn' }],
+      membres: [{ prenom: 'Hela', nom: 'Ben Salah', email: 'hela.bensalah@emely.test' }],
     },
   ],
   CHA: [
     {
-      raisonSociale: 'Kodex Labs',
+      raisonSociale: 'Keef',
       matriculeFiscal: '4567890D/A/M/000',
-      email: 'team@kodexlabs.tn',
+      email: 'team@keef.test',
       numeroBureau: 'C-201',
       typeContrat: TypeContrat.BUREAU_PRIVE,
       membres: [
-        { prenom: 'Mehdi', nom: 'Jaziri', email: 'mehdi@kodexlabs.tn' },
-        { prenom: 'Ines', nom: 'Bouaziz', email: 'ines@kodexlabs.tn' },
+        { prenom: 'Mehdi', nom: 'Jaziri', email: 'mehdi.jaziri@keef.test' },
+        { prenom: 'Ines', nom: 'Bouaziz', email: 'ines.bouaziz@keef.test' },
       ],
     },
     {
-      raisonSociale: 'Medina Export',
+      raisonSociale: 'Vegana',
       matriculeFiscal: '5678901E/A/M/000',
-      email: 'info@medina-export.tn',
+      email: 'contact@vegana.test',
+      numeroBureau: 'C-204',
+      typeContrat: TypeContrat.BUREAU_PRIVE,
+      membres: [{ prenom: 'Karim', nom: 'Hammami', email: 'karim.hammami@vegana.test' }],
+    },
+    {
+      raisonSociale: 'Citrustech',
+      matriculeFiscal: '9012345J/A/M/000',
+      email: 'contact@citrustech.test',
+      numeroBureau: 'OS-03',
+      typeContrat: TypeContrat.OPEN_SPACE,
+      membres: [{ prenom: 'Bilel', nom: 'Mejri', email: 'bilel.mejri@citrustech.test' }],
+    },
+    {
+      raisonSociale: 'Weefarm',
+      matriculeFiscal: '8901234H/A/M/000',
+      email: 'contact@weefarm.test',
       numeroBureau: null,
       typeContrat: TypeContrat.DOMICILIATION,
-      membres: [{ prenom: 'Karim', nom: 'Hammami', email: 'karim@medina-export.tn' }],
+      membres: [{ prenom: 'Yasmine', nom: 'Ferchichi', email: 'yasmine.ferchichi@weefarm.test' }],
     },
   ],
 };
@@ -163,6 +200,12 @@ async function main() {
           create: { ...membre, societeId: societe.id },
         });
       }
+
+      // Les membres retirés de cette liste sont désactivés (pas supprimés : ils peuvent avoir des courriers).
+      await prisma.membre.updateMany({
+        where: { societeId: societe.id, email: { notIn: membres.map((m) => m.email) } },
+        data: { actif: false },
+      });
     }
   }
 

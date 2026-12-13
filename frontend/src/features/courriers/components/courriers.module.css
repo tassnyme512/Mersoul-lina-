@@ -1,0 +1,208 @@
+/* Écrans « Courriers » (liste) et « Détail d'un courrier ». */
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 18px;
+}
+
+.recherche {
+  flex: 1 1 320px;
+  max-width: 340px;
+}
+
+.tableau {
+  padding: 14px;
+  overflow-x: auto;
+}
+
+.tableau table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tableau th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ml-text-secondary);
+}
+
+.tableau td {
+  padding: 12px;
+  border-top: 1px solid var(--ml-hairline);
+  font-size: 14px;
+  color: var(--ml-text-on-glass);
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.ligne {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.ligne:hover td {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.numero {
+  font-weight: 700;
+  color: var(--ml-ink);
+  white-space: nowrap;
+}
+
+.urgent {
+  margin-left: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ml-danger-fg);
+  background: var(--ml-danger-bg);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.personne {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.personne b {
+  display: block;
+  color: var(--ml-ink);
+  font-weight: 600;
+}
+
+.personne small {
+  font-size: 12.5px;
+  color: var(--ml-text-secondary);
+}
+
+.type {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.emplacement {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid rgba(20, 20, 43, 0.12);
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ml-ink);
+}
+
+.chevron {
+  color: var(--ml-text-secondary);
+  text-align: right;
+}
+
+.pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px 4px;
+  font-size: 13px;
+  color: var(--ml-text-secondary);
+}
+
+.pagination {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.pagination button {
+  min-width: 32px;
+  height: 32px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.7);
+  font: 600 13px var(--ml-font-body);
+  color: var(--ml-ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.etatVide {
+  padding: 40px;
+  text-align: center;
+  color: var(--ml-text-secondary);
+}
+
+/* ── Détail ─────────────────────────────────────── */
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 16px;
+  align-items: start;
+}
+
+.infos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 28px;
+}
+
+.info {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+}
+
+.info > span:first-child {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ml-text-secondary);
+  margin-bottom: 4px;
+}
+
+.info b {
+  font-size: 15px;
+  color: var(--ml-ink);
+  font-weight: 600;
+}
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.photos img {
+  width: 160px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+.titreBloc {
+  font-size: 19px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 1100px) {
+  .detail {
+    grid-template-columns: 1fr;
+  }
+}

@@ -30,6 +30,26 @@
     {
       "key": "societeId",
       "value": ""
+    },
+    {
+      "key": "courrierId",
+      "value": ""
+    },
+    {
+      "key": "photoId",
+      "value": ""
+    },
+    {
+      "key": "membreId",
+      "value": ""
+    },
+    {
+      "key": "emplacementId",
+      "value": ""
+    },
+    {
+      "key": "transporteurId",
+      "value": ""
     }
   ],
   "item": [
@@ -421,6 +441,220 @@
                 "transporteurs"
               ]
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Courriers",
+      "item": [
+        {
+          "name": "Lister",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/courriers?siteId={{siteId}}&statut=&recherche=&page=1&taille=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courriers"
+              ],
+              "query": [
+                {
+                  "key": "siteId",
+                  "value": "{{siteId}}"
+                },
+                {
+                  "key": "statut",
+                  "value": ""
+                },
+                {
+                  "key": "recherche",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "taille",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Liste paginée. Filtres facultatifs : siteId, statut (RECU, NOTIFIE…), recherche (numéro, suivi, société, membre), urgents=true."
+          }
+        },
+        {
+          "name": "Compteurs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/courriers/compteurs?siteId={{siteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courriers",
+                "compteurs"
+              ],
+              "query": [
+                {
+                  "key": "siteId",
+                  "value": "{{siteId}}"
+                }
+              ]
+            },
+            "description": "Nombre de courriers par statut, et nombre en attente."
+          }
+        },
+        {
+          "name": "Enregistrer (réceptionniste)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/courriers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courriers"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"siteId\": \"{{siteId}}\",\n  \"type\": \"COLIS\",\n  \"priorite\": \"NORMALE\",\n  \"confidentialite\": \"STANDARD\",\n  \"transporteurId\": \"{{transporteurId}}\",\n  \"numeroTracking\": \"ARX-889120\",\n  \"societeId\": \"{{societeId}}\",\n  \"membreId\": \"{{membreId}}\",\n  \"emplacementId\": \"{{emplacementId}}\"\n}"
+            },
+            "description": "Réservé à la réceptionniste. Crée le courrier au statut RECU et attribue le numéro SITE-AAAAMMJJ-NNNN. membreId et transporteurId sont facultatifs. Un RECOMMANDE exige numeroTracking."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('courrierId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ajouter des photos",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/courriers/{{courrierId}}/photos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courriers",
+                "{{courrierId}}",
+                "photos"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "photos",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "description": "Choisir 1 à 5 images (JPEG, PNG, WebP, 8 Mo max) dans le champ « photos ». Seulement au statut RECU, refusé pour un document confidentiel."
+          }
+        },
+        {
+          "name": "Voir une photo",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/courriers/{{courrierId}}/photos/{{photoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courriers",
+                "{{courrierId}}",
+                "photos",
+                "{{photoId}}"
+              ]
+            },
+            "description": "Renvoie l'image. photoId se trouve dans le tableau « photos » du courrier."
+          }
+        },
+        {
+          "name": "Valider et notifier",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/courriers/{{courrierId}}/valider",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courriers",
+                "{{courrierId}}",
+                "valider"
+              ]
+            },
+            "description": "RECU → NOTIFIE. Crée le code de retrait (QR) et met l'email d'arrivée en file d'envoi."
+          }
+        },
+        {
+          "name": "Détail",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/courriers/{{courrierId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courriers",
+                "{{courrierId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Corriger la date de réception (manager)",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/courriers/{{courrierId}}/date-reception",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courriers",
+                "{{courrierId}}",
+                "date-reception"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateReception\": \"2026-12-12T09:30:00.000Z\"\n}"
+            },
+            "description": "Manager ou super admin. La date ne peut pas être dans le futur. L'ancienne valeur est gardée dans le journal d'audit."
           }
         }
       ]

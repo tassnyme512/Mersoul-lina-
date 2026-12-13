@@ -278,3 +278,63 @@
   background: var(--ml-danger-bg);
   color: var(--ml-danger-fg);
 }
+
+/* ── Ancienneté (J+n + jauge) ───────────────────── */
+.anciennete {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ancienneteTexte {
+  min-width: 34px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ancienneteJauge {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.ancienneteJauge i {
+  width: 12px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(20, 20, 43, 0.1);
+}
+
+/* ── Puce (filtres, choix) ──────────────────────── */
+.puce {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 99px;
+  padding: 9px 15px;
+  font: 500 13px var(--ml-font-body);
+  color: var(--ml-text-on-glass);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.puce:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.puce[aria-pressed='true'] {
+  background: var(--ml-indigo);
+  color: #ffffff;
+  border-color: var(--ml-ink);
+}
+
+.puce[aria-pressed='true']:hover {
+  background: var(--ml-indigo-hover);
+}
+
+.puceCompteur {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
