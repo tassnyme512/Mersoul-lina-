@@ -1,22 +1,44 @@
 {
   "info": {
     "name": "Mersoul'lina",
-    "description": "Lancer d'abord « Auth / Connexion » : le jeton est enregistré automatiquement et utilisé par les autres requêtes.",
+    "description": "Lancer d'abord « Auth / Connexion » (avec admin@startupvillage.tn pour tout tester), puis « Sites / Lister mes sites » : le jeton et le site sont enregistrés automatiquement pour les autres requêtes.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
     "type": "bearer",
-    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001/api" },
-    { "key": "token", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "siteId",
+      "value": ""
+    },
+    {
+      "key": "societeId",
+      "value": ""
+    }
   ],
   "item": [
     {
       "name": "Health",
       "request": {
-        "auth": { "type": "noauth" },
+        "auth": {
+          "type": "noauth"
+        },
         "method": "GET",
         "url": "{{baseUrl}}/health"
       }
@@ -40,9 +62,16 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"manager.tunis@startupvillage.tn\",\n  \"motDePasse\": \"Mersoullina@2026\"\n}"
@@ -68,11 +97,328 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/audit?page=1&taille=20",
-              "host": ["{{baseUrl}}"],
-              "path": ["audit"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "audit"
+              ],
               "query": [
-                { "key": "page", "value": "1" },
-                { "key": "taille", "value": "20" }
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "taille",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sites",
+      "item": [
+        {
+          "name": "Lister mes sites",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/sites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sites"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 && pm.response.json().length) {",
+                  "  pm.collectionVariables.set('siteId', pm.response.json()[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Voir un site",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/sites/{{siteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sites",
+                "{{siteId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Délais de relance",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/sites/{{siteId}}/parametres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sites",
+                "{{siteId}}",
+                "parametres"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modifier les délais (super admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delaiRelance1\": 3,\n  \"delaiRelance2\": 7,\n  \"delaiAlerteManager\": 10,\n  \"delaiRetour\": 15\n}"
+            },
+            "url": "{{baseUrl}}/sites/{{siteId}}/parametres"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sociétés",
+      "item": [
+        {
+          "name": "Rechercher",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/societes?recherche=data&page=1&taille=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "societes"
+              ],
+              "query": [
+                {
+                  "key": "recherche",
+                  "value": "data"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "taille",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Créer (super admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"siteId\": \"{{siteId}}\",\n  \"raisonSociale\": \"Nouvelle Société SARL\",\n  \"matriculeFiscal\": \"9999999Z/A/M/000\",\n  \"email\": \"contact@nouvelle.tn\",\n  \"typeContrat\": \"OPEN_SPACE\"\n}"
+            },
+            "url": "{{baseUrl}}/societes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('societeId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Voir",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/societes/{{societeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "societes",
+                "{{societeId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modifier (super admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroBureau\": \"B-210\"\n}"
+            },
+            "url": "{{baseUrl}}/societes/{{societeId}}"
+          }
+        },
+        {
+          "name": "Désactiver (super admin)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/societes/{{societeId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Membres",
+      "item": [
+        {
+          "name": "Rechercher",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/membres?recherche=ben",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "membres"
+              ],
+              "query": [
+                {
+                  "key": "recherche",
+                  "value": "ben"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Créer (super admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"societeId\": \"{{societeId}}\",\n  \"nom\": \"Haddad\",\n  \"prenom\": \"Salma\",\n  \"email\": \"salma.haddad@nouvelle.tn\"\n}"
+            },
+            "url": "{{baseUrl}}/membres"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Utilisateurs",
+      "item": [
+        {
+          "name": "Lister (super admin)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/utilisateurs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "utilisateurs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Créer (super admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Mejri\",\n  \"prenom\": \"Sami\",\n  \"email\": \"sami.mejri@startupvillage.tn\",\n  \"motDePasse\": \"Accueil2026\",\n  \"role\": \"RECEPTIONNISTE\",\n  \"siteIds\": [\n    \"{{siteId}}\"\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/utilisateurs"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Emplacements",
+      "item": [
+        {
+          "name": "Lister (avec occupation)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/emplacements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emplacements"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transporteurs",
+      "item": [
+        {
+          "name": "Lister",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/transporteurs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transporteurs"
               ]
             }
           }

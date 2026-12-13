@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { Role } from '../generated/prisma/enums.js';
@@ -21,11 +22,36 @@ export interface EntreeAudit {
 /** Champs qui ne doivent jamais apparaître dans le journal. */
 const CHAMPS_SENSIBLES = new Set(['motDePasse', 'accessToken', 'token']);
 
+/** Informations propres à la requête en cours, partagées entre un service et l'intercepteur d'audit. */
+export interface ContexteAudit {
+  valeursAvant?: unknown;
+}
+
 @Injectable()
 export class AuditService {
   private readonly logger = new Logger(AuditService.name);
 
+  /** Mémoire isolée pour chaque requête (deux requêtes simultanées ne se mélangent pas). */
+  readonly contexte = new AsyncLocalStorage<ContexteAudit>();
+
   constructor(private readonly prisma: PrismaService) {}
+
+  /**
+   * À appeler dans un service, avant une modification ou une suppression,
+   * avec l'état de l'objet AVANT le changement. L'intercepteur l'inscrira dans
+   * le journal à côté du nouvel état (ADM-02 : valeurs avant et après).
+   *
+   * @example
+   * const avant = await this.prisma.societe.findUniqueOrThrow({ where: { id } });
+   * this.audit.memoriserAvant(avant);
+   * return this.prisma.societe.update({ where: { id }, data });
+   */
+  memoriserAvant(valeur: unknown): void {
+    const contexte = this.contexte.getStore();
+    if (contexte) {
+      contexte.valeursAvant = valeur;
+    }
+  }
 
   /**
    * Inscrit une action dans le journal. Les champs sensibles (mots de passe, jetons) sont retirés.
