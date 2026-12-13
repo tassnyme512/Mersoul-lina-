@@ -1,20 +1,20 @@
-import { STATUT_COURRIER_LABELS } from '@/shared/constants/labels';
+'use client';
 
-/**
- * Page temporaire de vérification (tâche 1) : confirme que Next.js démarre,
- * que les polices et les couleurs de DESIGN.md sont chargées et que les
- * constantes sont bien chargées. Elle sera remplacée par l'écran de connexion.
- */
-export default function Home() {
-  return (
-    <main style={{ maxWidth: 'var(--ml-max-width)', margin: '0 auto', padding: 40 }}>
-      <h1 style={{ fontSize: 40, margin: 0 }}>Mersoul&apos;lina</h1>
-      <p style={{ color: 'var(--ml-text-secondary)' }}>Socle du projet en place.</p>
-      <ul>
-        {Object.values(STATUT_COURRIER_LABELS).map((label) => (
-          <li key={label}>{label}</li>
-        ))}
-      </ul>
-    </main>
-  );
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/shared/auth/AuthProvider';
+import { PAGE_ACCUEIL } from '@/shared/auth/roles';
+
+/** Adresse « / » : envoie vers la page d'accueil du rôle, ou vers la connexion. */
+export default function Page() {
+  const { utilisateur, chargement } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!chargement) {
+      router.replace(utilisateur ? PAGE_ACCUEIL[utilisateur.role] : '/connexion');
+    }
+  }, [chargement, utilisateur, router]);
+
+  return null;
 }
