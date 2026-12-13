@@ -1,0 +1,430 @@
+// Modèle de données de Mersoul'lina (cahier des charges, section 5).
+// Après toute modification : npx prisma migrate dev --name <description>
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────
+// Énumérations (section 5.3)
+// ─────────────────────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  MANAGER
+  RECEPTIONNISTE
+}
+
+enum TypeContrat {
+  BUREAU_PRIVE
+  OPEN_SPACE
+  DOMICILIATION
+}
+
+enum TypeCourrier {
+  LETTRE
+  COLIS
+  RECOMMANDE
+  CADEAU
+  DOCUMENT_CONFIDENTIEL
+}
+
+enum StatutCourrier {
+  RECU
+  NOTIFIE
+  RELANCE
+  RETIRE
+  A_RETOURNER
+  RETOURNE
+}
+
+enum Priorite {
+  NORMALE
+  URGENTE
+}
+
+enum Confidentialite {
+  STANDARD
+  CONFIDENTIEL
+}
+
+enum Canal {
+  EMAIL
+  IN_APP
+  SMS
+  WHATSAPP
+}
+
+enum TypeNotification {
+  ARRIVEE
+  RELANCE_1
+  RELANCE_2
+  ALERTE_MANAGER
+  CONFIRMATION_RETRAIT
+}
+
+enum StatutEnvoi {
+  EN_ATTENTE
+  ENVOYE
+  ECHEC
+}
+
+enum StatutSortant {
+  PREPARE
+  ENVOYE
+  LIVRE
+}
+
+enum TypeIncident {
+  ENDOMMAGE
+  PERDU
+  ERREUR_DESTINATAIRE
+  AUTRE
+}
+
+enum TypePiece {
+  CIN
+  PASSEPORT
+  PERMIS
+  CARTE_SEJOUR
+  AUTRE
+}
+
+// ─────────────────────────────────────────────
+// Sites et paramètres
+// ─────────────────────────────────────────────
+
+/// Bâtiment du réseau. Racine du modèle : presque toutes les données sont rattachées à un site.
+model Site {
+  id              String   @id @default(uuid())
+  /// Code court utilisé dans le numéro interne des courriers (ex. TUN → TUN-20261213-0001).
+  code            String   @unique @db.VarChar(10)
+  nom             String
+  adresse         String
+  ville           String
+  telephone       String?
+  /// Horaires de retrait indiqués dans l'email de notification (NOT-01).
+  horairesRetrait String?
+  creeLe          DateTime @default(now()) @db.Timestamptz(3)
+  modifieLe       DateTime @updatedAt @db.Timestamptz(3)
+
+  parametres        ParametreSite?
+  societes          Societe[]
+  emplacements      Emplacement[]
+  utilisateurs      Utilisateur[]
+  courriers         CourrierEntrant[]
+  courriersSortants CourrierSortant[]
+  journal           JournalAudit[]
+
+  @@map("sites")
+}
+
+/// Délais de relance propres à un site, en jours (REL-05).
+model ParametreSite {
+  id                 String @id @default(uuid())
+  siteId             String @unique
+  delaiRelance1      Int    @default(3)
+  delaiRelance2      Int    @default(7)
+  delaiAlerteManager Int    @default(10)
+  delaiRetour        Int    @default(15)
+
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@map("parametres_site")
+}
+
+// ─────────────────────────────────────────────
+// Sociétés, membres, utilisateurs
+// ─────────────────────────────────────────────
+
+/// Entreprise cliente d'un site.
+model Societe {
+  id              String      @id @default(uuid())
+  siteId          String
+  raisonSociale   String
+  matriculeFiscal String      @unique
+  email           String
+  telephone       String?
+  numeroBureau    String?
+  typeContrat     TypeContrat
+  actif           Boolean     @default(true)
+  creeLe          DateTime    @default(now()) @db.Timestamptz(3)
+  modifieLe       DateTime    @updatedAt @db.Timestamptz(3)
+
+  site              Site              @relation(fields: [siteId], references: [id])
+  membres           Membre[]
+  courriers         CourrierEntrant[]
+  courriersSortants CourrierSortant[]
+
+  @@index([siteId])
+  @@index([raisonSociale])
+  @@map("societes")
+}
+
+/// Salarié d'une société, destinataire des courriers. N'a pas de compte au MVP.
+model Membre {
+  id        String   @id @default(uuid())
+  societeId String
+  nom       String
+  prenom    String
+  email     String
+  telephone String?
+  actif     Boolean  @default(true)
+  creeLe    DateTime @default(now()) @db.Timestamptz(3)
+  modifieLe DateTime @updatedAt @db.Timestamptz(3)
+
+  societe   Societe           @relation(fields: [societeId], references: [id])
+  courriers CourrierEntrant[]
+  retraits  Retrait[]
+
+  @@unique([societeId, email])
+  @@index([nom, prenom])
+  @@map("membres")
+}
+
+/// Personnel du coworking disposant d'un compte (super admin, manager, réceptionniste).
+model Utilisateur {
+  id         String   @id @default(uuid())
+  nom        String
+  prenom     String
+  email      String   @unique
+  /// Mot de passe chiffré (bcrypt), jamais en clair.
+  motDePasse String
+  role       Role
+  actif      Boolean  @default(true)
+  creeLe     DateTime @default(now()) @db.Timestamptz(3)
+  modifieLe  DateTime @updatedAt @db.Timestamptz(3)
+
+  /// Sites auxquels l'utilisateur est affecté (au moins un).
+  sites                Site[]
+  courriersEnregistres CourrierEntrant[]
+  courriersSortants    CourrierSortant[]
+  retraitsEffectues    Retrait[]
+  incidentsDeclares    Incident[]
+  journal              JournalAudit[]
+
+  @@map("utilisateurs")
+}
+
+// ─────────────────────────────────────────────
+// Référentiels de l'accueil
+// ─────────────────────────────────────────────
+
+/// Lieu de stockage physique à l'accueil (étagère, armoire sécurisée).
+model Emplacement {
+  id       String  @id @default(uuid())
+  siteId   String
+  code     String
+  libelle  String
+  capacite Int
+  actif    Boolean @default(true)
+
+  site      Site              @relation(fields: [siteId], references: [id])
+  courriers CourrierEntrant[]
+
+  @@unique([siteId, code])
+  @@map("emplacements")
+}
+
+/// Société de livraison. Facultative pour une lettre déposée à la main.
+model Transporteur {
+  id       String  @id @default(uuid())
+  nom      String  @unique
+  urlSuivi String?
+  actif    Boolean @default(true)
+
+  courriers         CourrierEntrant[]
+  courriersSortants CourrierSortant[]
+
+  @@map("transporteurs")
+}
+
+// ─────────────────────────────────────────────
+// Courrier entrant (centre du modèle)
+// ─────────────────────────────────────────────
+
+model CourrierEntrant {
+  id              String          @id @default(uuid())
+  /// Format SITE-AAAAMMJJ-NNNN, unique et jamais réutilisé (REC-01, RG-1).
+  numeroInterne   String          @unique
+  siteId          String
+  /// Fixée par le serveur (REC-02). Seul un manager peut la corriger.
+  dateReception   DateTime        @default(now()) @db.Timestamptz(3)
+  type            TypeCourrier
+  numeroTracking  String?
+  expediteur      String?
+  description     String?
+  priorite        Priorite        @default(NORMALE)
+  confidentialite Confidentialite @default(STANDARD)
+  statut          StatutCourrier  @default(RECU)
+  /// Un courrier peut être adressé à la société seule : le membre est alors vide.
+  societeId       String
+  membreId        String?
+  emplacementId   String
+  transporteurId  String?
+  enregistreParId String
+  retraitId       String?
+  modifieLe       DateTime        @updatedAt @db.Timestamptz(3)
+
+  site          Site           @relation(fields: [siteId], references: [id])
+  societe       Societe        @relation(fields: [societeId], references: [id])
+  membre        Membre?        @relation(fields: [membreId], references: [id])
+  emplacement   Emplacement    @relation(fields: [emplacementId], references: [id])
+  transporteur  Transporteur?  @relation(fields: [transporteurId], references: [id])
+  enregistrePar Utilisateur    @relation(fields: [enregistreParId], references: [id])
+  retrait       Retrait?       @relation(fields: [retraitId], references: [id])
+  photos        Photo[]
+  codeRetrait   CodeRetrait?
+  notifications Notification[]
+  incidents     Incident[]
+
+  @@index([siteId, statut])
+  @@index([siteId, dateReception])
+  @@index([societeId])
+  @@map("courriers_entrants")
+}
+
+/// Photo de l'envoi prise à la réception (REC-06).
+model Photo {
+  id          String   @id @default(uuid())
+  courrierId  String
+  /// Chemin du fichier dans le stockage S3.
+  url         String
+  dateCapture DateTime @default(now()) @db.Timestamptz(3)
+
+  courrier CourrierEntrant @relation(fields: [courrierId], references: [id], onDelete: Cascade)
+
+  @@map("photos")
+}
+
+/// Code du QR code envoyé au destinataire, utilisable une seule fois (NOT-02, RG-6).
+model CodeRetrait {
+  id              String    @id @default(uuid())
+  courrierId      String    @unique
+  token           String    @unique
+  utilise         Boolean   @default(false)
+  dateUtilisation DateTime? @db.Timestamptz(3)
+  creeLe          DateTime  @default(now()) @db.Timestamptz(3)
+
+  courrier CourrierEntrant @relation(fields: [courrierId], references: [id], onDelete: Cascade)
+
+  @@map("codes_retrait")
+}
+
+/// Historique de chaque message envoyé (NOT-03).
+model Notification {
+  id                String           @id @default(uuid())
+  courrierId        String?
+  destinataireEmail String
+  canal             Canal
+  type              TypeNotification
+  statutEnvoi       StatutEnvoi      @default(EN_ATTENTE)
+  erreur            String?
+  dateEnvoi         DateTime         @default(now()) @db.Timestamptz(3)
+
+  courrier CourrierEntrant? @relation(fields: [courrierId], references: [id])
+
+  @@index([courrierId])
+  @@map("notifications")
+}
+
+/// Preuve de remise : signature, pièce d'identité, date, IP et agent (RET-02 à RET-04).
+/// Un retrait peut couvrir plusieurs courriers remis avec une seule signature (RET-07).
+/// Un retrait enregistré n'est ni modifiable ni supprimable (RG-7).
+model Retrait {
+  id                      String    @id @default(uuid())
+  dateHeure               DateTime  @default(now()) @db.Timestamptz(3)
+  adresseIP               String
+  /// Chemin de l'image de la signature dans le stockage S3.
+  signatureUrl            String
+  typePiece               TypePiece
+  /// Quatre derniers caractères du numéro de la pièce : on ne garde jamais le numéro complet.
+  pieceDerniersCaracteres String    @db.VarChar(4)
+  nomRetirant             String
+  estMandataire           Boolean   @default(false)
+  membreId                String?
+  agentId                 String
+
+  membre    Membre?           @relation(fields: [membreId], references: [id])
+  agent     Utilisateur       @relation(fields: [agentId], references: [id])
+  courriers CourrierEntrant[]
+
+  @@map("retraits")
+}
+
+/// Anomalie constatée sur un courrier (ADM-03).
+model Incident {
+  id              String       @id @default(uuid())
+  courrierId      String
+  type            TypeIncident
+  description     String
+  dateDeclaration DateTime     @default(now()) @db.Timestamptz(3)
+  declareParId    String
+
+  courrier   CourrierEntrant @relation(fields: [courrierId], references: [id])
+  declarePar Utilisateur     @relation(fields: [declareParId], references: [id])
+
+  @@map("incidents")
+}
+
+// ─────────────────────────────────────────────
+// Courrier sortant (phase 2)
+// ─────────────────────────────────────────────
+
+model CourrierSortant {
+  id              String        @id @default(uuid())
+  numeroInterne   String        @unique
+  siteId          String
+  societeId       String
+  destinataire    String
+  adresse         String
+  numeroTracking  String?
+  statut          StatutSortant @default(PREPARE)
+  dateEnvoi       DateTime?     @db.Timestamptz(3)
+  scanUrl         String?
+  preuveDepotUrl  String?
+  transporteurId  String?
+  enregistreParId String
+  creeLe          DateTime      @default(now()) @db.Timestamptz(3)
+  modifieLe       DateTime      @updatedAt @db.Timestamptz(3)
+
+  site          Site          @relation(fields: [siteId], references: [id])
+  societe       Societe       @relation(fields: [societeId], references: [id])
+  transporteur  Transporteur? @relation(fields: [transporteurId], references: [id])
+  enregistrePar Utilisateur   @relation(fields: [enregistreParId], references: [id])
+
+  @@index([siteId])
+  @@map("courriers_sortants")
+}
+
+// ─────────────────────────────────────────────
+// Journal d'audit (ADM-02)
+// ─────────────────────────────────────────────
+
+/// Historique de toutes les actions. Lecture seule : aucune ligne n'est modifiée ni supprimée.
+model JournalAudit {
+  id            String   @id @default(uuid())
+  utilisateurId String?
+  siteId        String?
+  action        String
+  entite        String
+  entiteId      String?
+  valeursAvant  Json?
+  valeursApres  Json?
+  adresseIP     String?
+  dateHeure     DateTime @default(now()) @db.Timestamptz(3)
+
+  utilisateur Utilisateur? @relation(fields: [utilisateurId], references: [id])
+  site        Site?        @relation(fields: [siteId], references: [id])
+
+  @@index([entite, entiteId])
+  @@index([siteId, dateHeure])
+  @@map("journal_audit")
+}

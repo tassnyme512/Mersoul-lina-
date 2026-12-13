@@ -37,3 +37,16 @@ Garder seulement les services dans Docker : `docker compose up db storage mailpi
 cd backend && npm install --legacy-peer-deps && npm run start:dev     # terminal 1
 cd frontend && npm install && npm run dev          # terminal 2
 ```
+
+## Base de données
+
+Commandes à lancer dans `backend/` :
+
+| Commande | Rôle |
+|---|---|
+| `npm run db:migrate` | Applique les migrations (crée ou met à jour les tables) |
+| `npm run db:seed` | Ajoute les données de test |
+| `npm run db:studio` | Ouvre une interface web pour voir le contenu des tables |
+| `npm run db:reset` | Vide la base et réapplique toutes les migrations |
+
+Comptes de test (mot de passe `Mersoullina@2026`) : `admin@startupvillage.tn`, `manager.tunis@startupvillage.tn`, `accueil.tunis@startupvillage.tn`, `manager.charguia@startupvillage.tn`, `accueil.charguia@startupvillage.tn`.

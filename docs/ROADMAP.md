@@ -4,8 +4,8 @@ Chaque tâche commence une fois la précédente validée et commitée.
 
 | #   | Tâche                                                                           | Cahier des charges        | État            |
 | --- | ------------------------------------------------------------------------------- | ------------------------- | --------------- |
-| 1   | Structure du projet (backend, frontend, Docker)                                 | –                         | Fait, à valider |
-| 2   | Base de données : tables, liens, données de test                                | §5                        | À faire         |
+| 1   | Structure du projet (backend, frontend, Docker)                                 | –                         | Fait            |
+| 2   | Base de données : tables, liens, données de test                                | §5                        | Fait, à valider |
 | 3   | Connexion, rôles, accès limité à ses sites, journal d'audit                     | ADM-02, US-01             | À faire         |
 | 4   | Gestion des sites, sociétés, membres, utilisateurs, emplacements, transporteurs | ADM-01, US-10             | À faire         |
 | 5   | Front : composants de la charte, navigation, écran de connexion                 | US-01                     | À faire         |

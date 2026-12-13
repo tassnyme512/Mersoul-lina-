@@ -2,7 +2,9 @@ FROM node:22-alpine
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+# Le schéma Prisma est copié avant l'installation : npm ci génère le client Prisma (postinstall).
+COPY package.json package-lock.json prisma.config.ts ./
+COPY prisma ./prisma
 RUN npm ci --legacy-peer-deps
 
 COPY . .

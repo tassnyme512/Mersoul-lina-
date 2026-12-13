@@ -11,6 +11,8 @@ src/
 ├── main.ts              démarre le serveur
 ├── app.module.ts        liste toutes les fonctionnalités
 ├── common/              ce qui sert partout (énumérations, guards…)
+├── prisma/              accès à la base de données (PrismaService)
+├── generated/           client Prisma généré automatiquement (non versionné)
 ├── health/              route de test
 ├── auth/                (à venir) connexion
 ├── sites/               (à venir)
@@ -27,6 +29,17 @@ Chaque dossier de fonctionnalité contient toujours les mêmes fichiers :
 | `courriers.service.ts` | La logique métier |
 | `dto/` | La forme et la validation des données reçues |
 | `courriers.service.spec.ts` | Les tests |
+
+## Base de données (`backend/prisma/`)
+
+```
+prisma/
+├── schema.prisma        les tables, leurs champs et leurs liens
+├── migrations/          l'historique des changements de la base (créé par Prisma)
+└── seed.ts              les données de test
+```
+
+Toute modification de la base passe par `schema.prisma`, puis `npm run db:migrate -- --name <description>`.
 
 ## Frontend (`frontend/src/`)
 

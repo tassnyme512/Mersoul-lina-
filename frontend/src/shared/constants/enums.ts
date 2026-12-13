@@ -1,8 +1,7 @@
-/** Énumérations du cahier des charges (§5.3). Même contenu que backend/src/common/enums/index.ts : modifier les deux ensemble. */
 /**
- * Énumérations du modèle de données (cahier des charges, §5.3).
- * Écrites en objets `as const` pour être utilisables à l'exécution
- * (listes déroulantes, validations) et comme types TypeScript.
+ * Énumérations du cahier des charges (§5.3).
+ * Copie de celles générées par Prisma dans le backend (backend/prisma/schema.prisma) :
+ * si on en modifie une, il faut modifier l'autre.
  */
 
 export const Role = {
@@ -81,3 +80,19 @@ export const TypeIncident = {
   AUTRE: 'AUTRE',
 } as const;
 export type TypeIncident = (typeof TypeIncident)[keyof typeof TypeIncident];
+
+export const StatutEnvoi = {
+  EN_ATTENTE: 'EN_ATTENTE',
+  ENVOYE: 'ENVOYE',
+  ECHEC: 'ECHEC',
+} as const;
+export type StatutEnvoi = (typeof StatutEnvoi)[keyof typeof StatutEnvoi];
+
+export const TypePiece = {
+  CIN: 'CIN',
+  PASSEPORT: 'PASSEPORT',
+  PERMIS: 'PERMIS',
+  CARTE_SEJOUR: 'CARTE_SEJOUR',
+  AUTRE: 'AUTRE',
+} as const;
+export type TypePiece = (typeof TypePiece)[keyof typeof TypePiece];

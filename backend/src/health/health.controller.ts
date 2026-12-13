@@ -1,15 +1,24 @@
 import { Controller, Get } from '@nestjs/common';
-import { StatutCourrier } from '../common/enums/index.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
-/** Point de contrôle : vérifie que l'API répond et que les énumérations sont chargées. */
+/** Route de vérification : le serveur répond-il, et la base de données est-elle joignable ? */
 @Controller('health')
 export class HealthController {
+  constructor(private readonly prisma: PrismaService) {}
+
   @Get()
-  check() {
+  async check() {
+    let database: 'ok' | 'erreur' = 'ok';
+    try {
+      await this.prisma.$queryRaw`SELECT 1`;
+    } catch {
+      database = 'erreur';
+    }
+
     return {
       status: 'ok',
       service: 'mersoullina-api',
-      statuts: Object.keys(StatutCourrier).length,
+      database,
       timestamp: new Date().toISOString(),
     };
   }
