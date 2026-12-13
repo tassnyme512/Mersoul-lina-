@@ -327,7 +327,10 @@ model Notification {
   canal             Canal
   type              TypeNotification
   statutEnvoi       StatutEnvoi      @default(EN_ATTENTE)
+  /// Nombre d'essais d'envoi. Après 3 échecs, plus de nouvel essai automatique (renvoi manuel possible).
+  tentatives        Int              @default(0)
   erreur            String?
+  /// Date de création, puis date du dernier essai d'envoi.
   dateEnvoi         DateTime         @default(now()) @db.Timestamptz(3)
 
   courrier CourrierEntrant? @relation(fields: [courrierId], references: [id])

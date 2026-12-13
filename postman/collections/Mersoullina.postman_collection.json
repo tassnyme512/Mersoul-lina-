@@ -50,6 +50,10 @@
     {
       "key": "transporteurId",
       "value": ""
+    },
+    {
+      "key": "notificationId",
+      "value": ""
     }
   ],
   "item": [
@@ -104,6 +108,66 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/auth/moi"
+          }
+        },
+        {
+          "name": "Mot de passe oublié",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/auth/mot-de-passe-oublie",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "mot-de-passe-oublie"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"accueil.tunis@startupvillage.tn\"\n}"
+            },
+            "description": "Public. Répond toujours 200. L'email avec le lien arrive dans Mailpit (http://localhost:8025).",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Réinitialiser le mot de passe",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/auth/reinitialiser-mot-de-passe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "reinitialiser-mot-de-passe"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jeton\": \"<copier le jeton du lien reçu>\",\n  \"motDePasse\": \"Nouveau2026\"\n}"
+            },
+            "description": "Public. Le jeton est la partie après « jeton= » dans le lien de l'email. Valable 30 minutes, une seule fois.",
+            "auth": {
+              "type": "noauth"
+            }
           }
         }
       ]
@@ -655,6 +719,86 @@
               "raw": "{\n  \"dateReception\": \"2026-12-12T09:30:00.000Z\"\n}"
             },
             "description": "Manager ou super admin. La date ne peut pas être dans le futur. L'ancienne valeur est gardée dans le journal d'audit."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Historique",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/notifications?siteId={{siteId}}&statut=&courrierId=&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "siteId",
+                  "value": "{{siteId}}"
+                },
+                {
+                  "key": "statut",
+                  "value": ""
+                },
+                {
+                  "key": "courrierId",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Historique des emails (NOT-03). Filtres facultatifs : siteId, statut (EN_ATTENTE, ENVOYE, ECHEC), courrierId, type."
+          }
+        },
+        {
+          "name": "Compteurs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/notifications/compteurs?siteId={{siteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "compteurs"
+              ],
+              "query": [
+                {
+                  "key": "siteId",
+                  "value": "{{siteId}}"
+                }
+              ]
+            },
+            "description": "{ echecs, enAttente } : la pastille de la cloche."
+          }
+        },
+        {
+          "name": "Renvoyer",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/notifications/{{notificationId}}/renvoyer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "{{notificationId}}",
+                "renvoyer"
+              ]
+            },
+            "description": "Nouvel envoi immédiat, avec une nouvelle série de 3 essais. notificationId se trouve dans « Historique »."
           }
         }
       ]

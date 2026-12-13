@@ -1,14 +1,8 @@
 import type { Metadata } from 'next';
-import { EcranAVenir } from '@/shared/ui';
+import { PageNotifications } from '@/features/notifications/components/PageNotifications';
 
 export const metadata: Metadata = { title: "Notifications · Mersoul'lina" };
 
 export default function Page() {
-  return (
-    <EcranAVenir
-      titre="Notifications"
-      description="Alertes et messages de l’application."
-      tache={7}
-    />
-  );
+  return <PageNotifications />;
 }

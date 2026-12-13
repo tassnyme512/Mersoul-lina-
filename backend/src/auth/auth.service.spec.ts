@@ -1,4 +1,5 @@
-import { UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import { AuthService } from './auth.service.js';
 
@@ -25,8 +26,19 @@ function creerService(utilisateur: unknown) {
   const prisma = { utilisateur: { findUnique: vi.fn().mockResolvedValue(utilisateur) } };
   const jwt = { signAsync: vi.fn().mockResolvedValue('jeton-de-test') };
   const audit = { enregistrer: vi.fn().mockResolvedValue(undefined) };
-  const service = new AuthService(prisma as never, jwt as never, audit as never);
-  return { service, prisma, jwt, audit };
+  const mail = { envoyer: vi.fn().mockResolvedValue(undefined) };
+  const config = {
+    get: vi.fn((_cle: string, defaut?: unknown) => defaut),
+    getOrThrow: () => 'secret-test',
+  };
+  const service = new AuthService(
+    prisma as never,
+    jwt as never,
+    audit as never,
+    mail as never,
+    config as never,
+  );
+  return { service, prisma, jwt, audit, mail };
 }
 
 describe('AuthService.connexion', () => {
@@ -75,5 +87,70 @@ describe('AuthService.connexion', () => {
         null,
       ),
     ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+});
+
+/** Service avec un vrai JwtService, pour tester les liens de réinitialisation de bout en bout. */
+function creerServiceReinitialisation(utilisateur: ReturnType<typeof utilisateurEnBase>) {
+  const enBase = { ...utilisateur };
+  const prisma = {
+    utilisateur: {
+      findUnique: vi.fn().mockImplementation(() => Promise.resolve({ ...enBase })),
+      update: vi.fn().mockImplementation(({ data }: { data: { motDePasse: string } }) => {
+        enBase.motDePasse = data.motDePasse;
+        return Promise.resolve(enBase);
+      }),
+    },
+  };
+  const audit = { enregistrer: vi.fn().mockResolvedValue(undefined) };
+  const mail = { envoyer: vi.fn().mockResolvedValue(undefined) };
+  const config = {
+    get: vi.fn((_cle: string, defaut?: unknown) => defaut),
+    getOrThrow: () => 'secret-test',
+  };
+  const service = new AuthService(
+    prisma as never,
+    new JwtService({ secret: 'secret-test' }),
+    audit as never,
+    mail as never,
+    config as never,
+  );
+  return { service, prisma, mail, enBase };
+}
+
+/** Récupère le jeton dans le lien de l'email envoyé. */
+function jetonDuLien(mail: { envoyer: ReturnType<typeof vi.fn> }): string {
+  const texte: string = mail.envoyer.mock.calls[0][0].texte;
+  return decodeURIComponent(/jeton=([^\s]+)/.exec(texte)![1]);
+}
+
+describe('AuthService : mot de passe oublié', () => {
+  it("n'envoie rien pour un email inconnu, sans erreur", async () => {
+    const { service, mail } = creerService(null);
+    await expect(service.demanderReinitialisation('inconnu@x.tn', null)).resolves.toBeUndefined();
+    expect(mail.envoyer).not.toHaveBeenCalled();
+  });
+
+  it('le lien reçu permet de changer le mot de passe une seule fois', async () => {
+    const { service, mail, enBase } = creerServiceReinitialisation(utilisateurEnBase());
+    await service.demanderReinitialisation('accueil.tunis@startupvillage.tn', null);
+    expect(mail.envoyer).toHaveBeenCalledOnce();
+    const jeton = jetonDuLien(mail);
+
+    await service.reinitialiser(jeton, 'Nouveau2026', null);
+    expect(bcrypt.compareSync('Nouveau2026', enBase.motDePasse)).toBe(true);
+
+    // Le mot de passe a changé : le même lien ne marche plus.
+    await expect(service.reinitialiser(jeton, 'Encore2026', null)).rejects.toThrow(
+      BadRequestException,
+    );
+  });
+
+  it("refuse un jeton de session (il n'est pas fait pour ça)", async () => {
+    const { service } = creerServiceReinitialisation(utilisateurEnBase());
+    const jetonSession = await new JwtService({ secret: 'secret-test' }).signAsync({ sub: 'u1' });
+    await expect(service.reinitialiser(jetonSession, 'Nouveau2026', null)).rejects.toThrow(
+      BadRequestException,
+    );
   });
 });

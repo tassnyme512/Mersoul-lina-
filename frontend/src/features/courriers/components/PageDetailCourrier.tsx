@@ -3,7 +3,12 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { chargerPhoto, trouverCourrier, type Courrier } from '@/services/courriersService';
-import { TYPE_COURRIER_LABELS } from '@/shared/constants/labels';
+import {
+  listerNotifications,
+  renvoyerNotification,
+  type Notification,
+} from '@/services/notificationsService';
+import { TYPE_COURRIER_LABELS, TYPE_NOTIFICATION_LABELS } from '@/shared/constants/labels';
 import { Icone } from '@/shared/icones/Icone';
 import {
   Alerte,
@@ -12,6 +17,7 @@ import {
   EnTetePage,
   IconeTypeCourrier,
   Panneau,
+  PastilleEnvoi,
   PastilleStatut,
 } from '@/shared/ui';
 import styles from './courriers.module.css';
@@ -151,6 +157,11 @@ export function PageDetailCourrier({ id }: { id: string }) {
               <b>{courrier.societe.raisonSociale}</b>
             </div>
           </div>
+
+          <h2 className={styles.titreBloc} style={{ marginTop: 28 }}>
+            Notifications
+          </h2>
+          <HistoriqueNotifications courrierId={courrier.id} />
         </Panneau>
       </div>
     </>
@@ -179,4 +190,69 @@ function PhotoProtegee({ courrierId, photoId }: { courrierId: string; photoId: s
 
   // eslint-disable-next-line @next/next/no-img-element -- image privée chargée avec le jeton (blob:)
   return url ? <img src={url} alt="Photo de l'envoi" /> : null;
+}
+
+const FORMAT_DATE_COURT = new Intl.DateTimeFormat('fr-FR', {
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
+
+/** Emails envoyés pour ce courrier (NOT-03), avec un bouton « Renvoyer » si l'envoi a échoué. */
+function HistoriqueNotifications({ courrierId }: { courrierId: string }) {
+  const [notifications, setNotifications] = useState<Notification[] | null>(null);
+  const [renvoiEnCours, setRenvoiEnCours] = useState(false);
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    let annule = false;
+    listerNotifications({ courrierId })
+      .then((page) => !annule && setNotifications(page.elements))
+      .catch(() => !annule && setNotifications([]));
+    return () => {
+      annule = true;
+    };
+  }, [courrierId, version]);
+
+  async function renvoyer(id: string) {
+    setRenvoiEnCours(true);
+    try {
+      await renvoyerNotification(id);
+    } finally {
+      setRenvoiEnCours(false);
+      setVersion((v) => v + 1);
+    }
+  }
+
+  if (!notifications) return null;
+  if (notifications.length === 0) {
+    return (
+      <p style={{ margin: 0, color: 'var(--ml-text-secondary)' }}>
+        Aucune : le courrier n&apos;a pas encore été validé.
+      </p>
+    );
+  }
+  return (
+    <div className={styles.infos} style={{ gridTemplateColumns: '1fr' }}>
+      {notifications.map((notification) => (
+        <div key={notification.id} className={styles.info}>
+          <span>
+            {TYPE_NOTIFICATION_LABELS[notification.type]} ·{' '}
+            {FORMAT_DATE_COURT.format(new Date(notification.dateEnvoi))}
+          </span>
+          <PastilleEnvoi statut={notification.statutEnvoi} />
+          <span style={{ marginTop: 4 }}>{notification.destinataireEmail}</span>
+          {notification.statutEnvoi !== 'ENVOYE' && (
+            <Bouton
+              taille="petite"
+              disabled={renvoiEnCours}
+              onClick={() => renvoyer(notification.id)}
+            >
+              <Icone nom="renvoyer" taille={15} />
+              {renvoiEnCours ? 'Envoi…' : 'Renvoyer'}
+            </Bouton>
+          )}
+        </div>
+      ))}
+    </div>
+  );
 }

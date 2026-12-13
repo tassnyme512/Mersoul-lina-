@@ -92,6 +92,15 @@ const TRACES = {
   envoyer: <path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" />,
   etoile: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,
   coche: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  horloge: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </>
+  ),
+  renvoyer: (
+    <path d="M4 12a8 8 0 0113.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 01-13.7 5.6L4 15M4 20v-5h5" />
+  ),
   croix: <path d="M6 6l12 12M18 6L6 18" />,
   recherche: (
     <>

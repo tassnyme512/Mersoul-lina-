@@ -7,6 +7,7 @@ export { ControleSegmente, type OptionSegment } from './ControleSegmente';
 export { EnTetePage } from './EnTetePage';
 export { Logo } from './Logo';
 export { Panneau } from './Panneau';
+export { PastilleEnvoi } from './PastilleEnvoi';
 export { PastilleStatut } from './PastilleStatut';
 export { EcranAVenir } from './EcranAVenir';
 export { Anciennete, joursDepuis } from './Anciennete';

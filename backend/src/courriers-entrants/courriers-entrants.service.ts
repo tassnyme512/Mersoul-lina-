@@ -11,6 +11,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { StockageService } from '../stockage/stockage.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import type { UtilisateurConnecte } from '../auth/types/utilisateur-connecte.js';
 import { filtreParSites, verifierAccesSite } from '../common/acces-site/acces-site.js';
 import { versPrisma } from '../common/pagination/pagination.js';
@@ -60,6 +61,7 @@ export class CourriersEntrantsService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly stockage: StockageService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /**
@@ -291,7 +293,9 @@ export class CourriersEntrantsService {
     }
     this.audit.memoriserAvant({ statut: courrier.statut });
 
-    await this.prisma.$transaction([
+    const destinataireEmail =
+      courrier.membre?.email ?? (await this.emailSociete(courrier.societeId));
+    const [, , notification] = await this.prisma.$transaction([
       this.prisma.courrierEntrant.update({ where: { id }, data: { statut: 'NOTIFIE' } }),
       this.prisma.codeRetrait.create({
         // 32 octets aléatoires : impossible à deviner (exigence « QR code »).
@@ -302,11 +306,13 @@ export class CourriersEntrantsService {
           courrierId: id,
           canal: Canal.EMAIL,
           type: TypeNotification.ARRIVEE,
-          destinataireEmail:
-            courrier.membre?.email ?? (await this.emailSociete(courrier.societeId)),
+          destinataireEmail,
         },
       }),
     ]);
+    // L'email part tout de suite, sans faire attendre l'écran (US-03 : reçu en moins d'une minute).
+    // En cas d'échec, la tâche planifiée réessaie chaque minute.
+    this.notifications.envoyerEnArrierePlan(notification.id);
     return this.trouver(utilisateur, id);
   }
 

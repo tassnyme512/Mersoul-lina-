@@ -35,3 +35,19 @@ export function seConnecter(email: string, motDePasse: string) {
 export function chargerProfil() {
   return api<Profil>('/auth/moi');
 }
+
+/** POST /api/auth/mot-de-passe-oublie : envoie le lien par email (réponse identique si l'email est inconnu). */
+export function demanderReinitialisation(email: string) {
+  return api<{ message: string }>('/auth/mot-de-passe-oublie', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+/** POST /api/auth/reinitialiser-mot-de-passe : nouveau mot de passe, avec le jeton du lien reçu. */
+export function reinitialiserMotDePasse(jeton: string, motDePasse: string) {
+  return api<{ message: string; email: string }>('/auth/reinitialiser-mot-de-passe', {
+    method: 'POST',
+    body: JSON.stringify({ jeton, motDePasse }),
+  });
+}
