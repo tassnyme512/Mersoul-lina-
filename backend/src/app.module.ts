@@ -17,6 +17,7 @@ import { StockageModule } from './stockage/stockage.module.js';
 import { CourriersEntrantsModule } from './courriers-entrants/courriers-entrants.module.js';
 import { MailModule } from './mail/mail.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
+import { RetraitsModule } from './retraits/retraits.module.js';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { NotificationsModule } from './notifications/notifications.module.js';
     TransporteursModule,
     CourriersEntrantsModule,
     NotificationsModule,
+    RetraitsModule,
   ],
   providers: [
     // Traduit les erreurs de la base (doublon, élément introuvable…) en réponses HTTP claires.

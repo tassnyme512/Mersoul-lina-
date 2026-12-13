@@ -4,6 +4,7 @@ import type {
   StatutCourrier,
   TypeContrat,
   TypeCourrier,
+  TypePiece,
 } from '@/shared/constants/enums';
 import { api, apiFichier } from './api';
 import type { Page } from './referentielsService';
@@ -27,6 +28,16 @@ export interface Courrier {
   transporteur: { id: string; nom: string } | null;
   enregistrePar: { id: string; nom: string; prenom: string };
   photos: { id: string; dateCapture: string }[];
+  /** Renseigné une fois le courrier remis (tâche 8). */
+  retrait: {
+    id: string;
+    dateHeure: string;
+    nomRetirant: string;
+    estMandataire: boolean;
+    typePiece: TypePiece;
+    pieceDerniersCaracteres: string;
+    agent: { prenom: string; nom: string };
+  } | null;
 }
 
 export interface Compteurs {

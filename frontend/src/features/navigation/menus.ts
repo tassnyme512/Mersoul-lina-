@@ -35,7 +35,7 @@ export const MENUS: Record<Role, EntreeMenu[]> = {
 };
 
 /** Pages accessibles à tous les rôles, en plus de leur menu. */
-const PAGES_COMMUNES = ['/profil', '/notifications'];
+const PAGES_COMMUNES = ['/profil', '/notifications', '/retraits/preuve'];
 
 /** Un rôle peut-il ouvrir cette page ? Sinon, il est renvoyé vers sa page d'accueil. */
 export function pageAutorisee(role: Role, chemin: string): boolean {

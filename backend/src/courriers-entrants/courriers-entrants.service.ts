@@ -19,7 +19,7 @@ import { numeroSuivant, prefixeDuJour } from './numerotation.js';
 import type { CreerCourrierDto, ListerCourriersDto } from './dto/courrier.dto.js';
 
 /** Statuts d'un courrier encore physiquement à l'accueil. */
-const STATUTS_EN_STOCK: StatutCourrier[] = ['RECU', 'NOTIFIE', 'RELANCE', 'A_RETOURNER'];
+export const STATUTS_EN_STOCK: StatutCourrier[] = ['RECU', 'NOTIFIE', 'RELANCE', 'A_RETOURNER'];
 
 /** Photos : 5 au maximum par courrier, formats image courants. */
 export const PHOTOS_MAX = 5;
@@ -38,6 +38,18 @@ const AVEC_LIENS = {
   transporteur: { select: { id: true, nom: true } },
   enregistrePar: { select: { id: true, nom: true, prenom: true } },
   photos: { select: { id: true, dateCapture: true }, orderBy: { dateCapture: 'asc' } },
+  // Le retrait, une fois le courrier remis (tâche 8). Jamais la signature elle-même : elle a sa propre route.
+  retrait: {
+    select: {
+      id: true,
+      dateHeure: true,
+      nomRetirant: true,
+      estMandataire: true,
+      typePiece: true,
+      pieceDerniersCaracteres: true,
+      agent: { select: { prenom: true, nom: true } },
+    },
+  },
 } as const satisfies Prisma.CourrierEntrantInclude;
 
 type CourrierAvecLiens = Prisma.CourrierEntrantGetPayload<{ include: typeof AVEC_LIENS }>;

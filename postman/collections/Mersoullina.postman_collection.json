@@ -54,6 +54,14 @@
     {
       "key": "notificationId",
       "value": ""
+    },
+    {
+      "key": "codeRetrait",
+      "value": ""
+    },
+    {
+      "key": "retraitId",
+      "value": ""
     }
   ],
   "item": [
@@ -799,6 +807,148 @@
               ]
             },
             "description": "Nouvel envoi immédiat, avec une nouvelle série de 3 essais. notificationId se trouve dans « Historique »."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retraits",
+      "item": [
+        {
+          "name": "À remettre",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/retraits/a-remettre?siteId={{siteId}}&societeId=&recherche=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "retraits",
+                "a-remettre"
+              ],
+              "query": [
+                {
+                  "key": "siteId",
+                  "value": "{{siteId}}"
+                },
+                {
+                  "key": "societeId",
+                  "value": ""
+                },
+                {
+                  "key": "recherche",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Courriers qui attendent leur retrait (validés, relancés ou à retourner), les plus récents d'abord."
+          }
+        },
+        {
+          "name": "Par QR code",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/retraits/code/{{codeRetrait}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "retraits",
+                "code",
+                "{{codeRetrait}}"
+              ]
+            },
+            "description": "Le texte du QR code (colonne token de codes_retrait). 409 si le QR code a déjà servi, avec la date du retrait."
+          }
+        },
+        {
+          "name": "Par numéro",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/retraits/numero/TUN-20261213-0001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "retraits",
+                "numero",
+                "TUN-20261213-0001"
+              ]
+            },
+            "description": "Sans QR code : recherche par numéro interne."
+          }
+        },
+        {
+          "name": "Enregistrer la remise (réceptionniste)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/retraits",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "retraits"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courrierIds\": [\n    \"{{courrierId}}\"\n  ],\n  \"membreId\": \"{{membreId}}\",\n  \"typePiece\": \"CIN\",\n  \"pieceDerniersCaracteres\": \"4821\",\n  \"signature\": \"<data:image/png;base64,… — l'image de 1 pixel ci-dessous est refusée (trop petite) : utilisez l'écran>\"\n}"
+            },
+            "description": "Réservé à la réceptionniste. membreId = membre de la société qui retire ; sans membreId, donner nomRetirant (mandataire extérieur, interdit pour un document confidentiel). La signature est une image PNG en data URL : en pratique, faites la remise depuis l'écran « Retraits »."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('retraitId', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preuve de retrait",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/retraits/{{retraitId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "retraits",
+                "{{retraitId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Signature (image)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/retraits/{{retraitId}}/signature",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "retraits",
+                "{{retraitId}}",
+                "signature"
+              ]
+            }
           }
         }
       ]
