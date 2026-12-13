@@ -1,14 +1,14 @@
 # DESIGN.md — Mersoul'lina
 
 Application de bureau d'ordre (courrier entrant) pour Startup Village, sites de Tunis et de La Charguia.
-Maquette de référence : canvas « Mersoul'lina - Maquettes » (18 écrans). En cas de doute, la maquette fait foi.
+Maquette de référence : « Mersoul'lina - Maquettes » (18 écrans). En cas de doute, la maquette fait foi.
 
 ## 1. Principes
 
 - **Clair avant tout.** Chaque écran montre l'information nécessaire, pas plus. Peu de texte, des chiffres lisibles, des icônes.
 - **Glassmorphisme sobre.** Panneaux de verre translucide sur un fond lavande. Pas de lueur (glow), pas de dégradé violet criard, pas de gros chiffre décoratif sans contexte.
 - **Vivant, pas statique.** Les mouvements servent le sens (barres qui se remplissent, signature qui se dessine, scan qui balaie). Tout est désactivé avec `prefers-reduced-motion`.
-- **Pas d'allure « IA ».** Pas d'emoji, pas de cartes toutes identiques, pas de bulles flottantes, pas de grille de 4 chiffres identiques sans hiérarchie.
+- **Une interface sobre et soignée.** Pas d'emoji, pas de cartes toutes identiques, pas de bulles flottantes, pas de grille de 4 chiffres identiques sans hiérarchie.
 - **Navigation en haut.** Barre de verre : logo, 8 entrées, bascule de site (Tunis / La Charguia), notifications, avatar.
 
 ## 2. Couleurs
@@ -59,7 +59,7 @@ Ne jamais porter le sens par la couleur seule : toujours un libellé ou une icô
 - **Champ** : hauteur 52 px, rayon 14 px, icône à gauche, libellé 12.5 px au-dessus.
 - **Tableau** : sans bordures verticales, filet horizontal `rgba(20,20,43,.08)`, survol blanc translucide, ligne sélectionnée indigo 10 %.
 - **Avatar** : rond avec initiales, 5 teintes pastel (lavande, pêche, menthe, sable, lilas).
-- **Icônes** : trait 1.8 px, 24 px, bouts arrondis (jeu maison, voir `ic()` dans le générateur).
+- **Icônes** : trait 1.8 px, 24 px, bouts arrondis (jeu d'icônes maison).
 - **Jauge horizontale** : barre arrondie 8–14 px, animation `ml-grow`.
 - **QR code** : sur fond blanc, coins arrondis, mention « usage unique ».
 - **Barre d'action flottante** : fond encre, apparaît à la sélection de courriers (remise groupée).
