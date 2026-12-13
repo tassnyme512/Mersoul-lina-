@@ -50,9 +50,17 @@ Trois contrôles s'appliquent **automatiquement à toutes les routes**, dans cet
 | Lister seulement les données des sites de l'utilisateur | `where: { ...filtreParSites(utilisateur), ... }` |
 | Vérifier l'accès à un objet chargé par son id | `verifierAccesSite(utilisateur, objet.siteId)` |
 | Nom de l'entité dans le journal d'audit | `@AuditEntite('Societe')` sur le contrôleur |
-| Enregistrer une action précise (avec valeurs avant/après) | injecter `AuditService` et appeler `enregistrer(...)` |
+| Inscrire les valeurs **avant** une modification ou suppression | `this.audit.memoriserAvant(objetAvant)` dans le service, avant le changement |
+| Enregistrer une action précise hors requête HTTP | injecter `AuditService` et appeler `enregistrer(...)` |
 
 Toute route POST, PUT, PATCH ou DELETE qui réussit est **inscrite automatiquement** dans le journal d'audit.
+
+## Conventions de l'API
+
+- **Listes paginées** : `?page=1&taille=20` (100 au maximum). Réponse : `{ elements, total, page, taille }`. Utiliser `PaginationDto` et `versPrisma()` de `common/pagination`.
+- **Supprimer = désactiver** : `DELETE` met `actif: false` sur les sociétés, membres, utilisateurs, emplacements et transporteurs. Leur historique est conservé. Réactivation : `PATCH` avec `{ "actif": true }`. Les listes n'affichent que les éléments actifs, sauf avec `?actif=false`.
+- **Erreurs de la base traduites automatiquement** (`common/filters/prisma-exception.filter.ts`) : valeur en double → 409, élément introuvable → 404, suppression bloquée par des données liées → 409.
+- **Validation** : chaque route qui reçoit des données a un DTO (`dto/`) avec des règles `class-validator`. Un champ inconnu est refusé (400).
 
 ## Base de données (`backend/prisma/`)
 
