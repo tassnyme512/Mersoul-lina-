@@ -168,6 +168,11 @@
   border: 1px solid rgba(255, 255, 255, 0.7);
 }
 
+.segment:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .segment {
   border: 0;
   background: transparent;

@@ -10,7 +10,7 @@ import { StockageService } from '../stockage/stockage.service.js';
 import { filtreParSites, verifierAccesSite } from '../common/acces-site/acces-site.js';
 import { versPrisma, type Page } from '../common/pagination/pagination.js';
 import type { UtilisateurConnecte } from '../auth/types/utilisateur-connecte.js';
-import { emailArrivee } from './modeles-email.js';
+import { emailArrivee, emailConfirmationRetrait } from './modeles-email.js';
 import type { CompteursNotificationsDto, ListerNotificationsDto } from './dto/notification.dto.js';
 
 /** Après 3 échecs, plus de nouvel essai automatique : il faut cliquer sur « Renvoyer ». */
@@ -122,11 +122,18 @@ export class NotificationsService {
   /** Renvoi manuel depuis l'écran « Notifications » (après 3 échecs, ou si le destinataire ne l'a pas reçu). */
   async renvoyer(utilisateur: UtilisateurConnecte, id: string) {
     const notification = await this.charger(utilisateur, id);
-    if (
-      notification.courrier &&
-      !['NOTIFIE', 'RELANCE'].includes(await this.statutCourrier(notification.courrier.id))
-    ) {
-      throw new BadRequestException("Ce courrier n'attend plus de retrait : rien à renvoyer.");
+    if (notification.courrier) {
+      const statut = await this.statutCourrier(notification.courrier.id);
+      // L'avis d'arrivée n'a de sens que tant que le courrier attend ; la confirmation, une fois remis.
+      const pertinent =
+        notification.type === TypeNotification.CONFIRMATION_RETRAIT
+          ? statut === 'RETIRE'
+          : ['NOTIFIE', 'RELANCE', 'A_RETOURNER'].includes(statut);
+      if (!pertinent) {
+        throw new BadRequestException(
+          "Cet email n'est plus d'actualité pour ce courrier : rien à renvoyer.",
+        );
+      }
     }
     // On repart d'une nouvelle série d'essais.
     await this.prisma.notification.update({
@@ -224,8 +231,14 @@ export class NotificationsService {
     if (!courrier) {
       throw new Error("Cette notification n'est liée à aucun courrier.");
     }
+    if (notification.type === TypeNotification.CONFIRMATION_RETRAIT) {
+      return {
+        a: notification.destinataireEmail,
+        ...(await this.contenuConfirmation(courrier.id)),
+      };
+    }
     if (notification.type !== TypeNotification.ARRIVEE) {
-      // Les relances (tâche 9) et la confirmation de retrait (tâche 8) auront leur propre modèle.
+      // Les relances (tâche 9) auront leur propre modèle.
       throw new Error(`Modèle d'email non disponible pour le type ${notification.type}.`);
     }
     if (!courrier.codeRetrait) {
@@ -290,6 +303,46 @@ export class NotificationsService {
       cidPhotos,
     });
     return { a: notification.destinataireEmail, ...contenu, piecesJointes };
+  }
+
+  /** Contenu de l'email de confirmation de retrait (pas de QR code ni de photo). */
+  private async contenuConfirmation(courrierId: string) {
+    const courrier = await this.prisma.courrierEntrant.findUniqueOrThrow({
+      where: { id: courrierId },
+      select: {
+        numeroInterne: true,
+        type: true,
+        site: { select: { nom: true } },
+        societe: { select: { raisonSociale: true } },
+        membre: { select: { prenom: true } },
+        retrait: {
+          select: {
+            dateHeure: true,
+            nomRetirant: true,
+            estMandataire: true,
+            typePiece: true,
+            pieceDerniersCaracteres: true,
+            agent: { select: { prenom: true, nom: true } },
+          },
+        },
+      },
+    });
+    const retrait = courrier.retrait;
+    if (!retrait) {
+      throw new Error("Ce courrier n'a pas de retrait enregistré.");
+    }
+    return emailConfirmationRetrait({
+      salutation: courrier.membre?.prenom ?? courrier.societe.raisonSociale,
+      type: courrier.type,
+      numeroInterne: courrier.numeroInterne,
+      nomRetirant: retrait.nomRetirant,
+      estMandataire: retrait.estMandataire,
+      agent: `${retrait.agent.prenom} ${retrait.agent.nom}`,
+      typePiece: retrait.typePiece,
+      pieceDerniersCaracteres: retrait.pieceDerniersCaracteres,
+      dateHeure: retrait.dateHeure,
+      siteNom: courrier.site.nom,
+    });
   }
 }
 

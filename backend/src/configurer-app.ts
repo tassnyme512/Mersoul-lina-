@@ -1,4 +1,5 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 
 /**
  * Réglages communs de l'application, utilisés au démarrage (main.ts)
@@ -7,6 +8,9 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 export function configurerApp(app: INestApplication) {
   // Toutes les routes commencent par /api (ex. : GET /api/health).
   app.setGlobalPrefix('api');
+
+  // Corps JSON jusqu'à 1 Mo : la signature d'un retrait est envoyée comme une petite image (PNG en base64).
+  (app as NestExpressApplication).useBodyParser('json', { limit: '1mb' });
 
   // Autorise le frontend à appeler le backend depuis le navigateur.
   app.enableCors({ origin: process.env.FRONTEND_URL ?? 'http://localhost:3000' });

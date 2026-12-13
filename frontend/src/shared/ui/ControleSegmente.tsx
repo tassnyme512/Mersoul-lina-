@@ -3,6 +3,8 @@ import styles from './ui.module.css';
 export interface OptionSegment<V extends string> {
   valeur: V;
   libelle: string;
+  /** Option visible mais impossible à choisir (ex. « Un mandataire » pour un document confidentiel). */
+  desactive?: boolean;
 }
 
 interface ControleSegmenteProps<V extends string> {
@@ -28,6 +30,7 @@ export function ControleSegmente<V extends string>({
           type="button"
           className={styles.segment}
           aria-pressed={option.valeur === valeur}
+          disabled={option.desactive}
           onClick={() => onChange(option.valeur)}
         >
           {option.libelle}

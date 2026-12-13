@@ -138,6 +138,66 @@ export function emailArrivee(d: DonneesArrivee): { sujet: string; html: string; 
   return { sujet, html, texte };
 }
 
+const TYPE_PIECE_EN_CLAIR: Record<string, string> = {
+  CIN: 'CIN',
+  PASSEPORT: 'Passeport',
+  PERMIS: 'Permis de conduire',
+  CARTE_SEJOUR: 'Carte de séjour',
+  AUTRE: "Pièce d'identité",
+};
+
+export interface DonneesConfirmationRetrait {
+  salutation: string;
+  type: TypeCourrier;
+  numeroInterne: string;
+  nomRetirant: string;
+  estMandataire: boolean;
+  agent: string;
+  typePiece: string;
+  pieceDerniersCaracteres: string;
+  dateHeure: Date;
+  siteNom: string;
+}
+
+/** Email de confirmation de retrait (RET-05, US-07) : date et heure du retrait, QR code désormais invalide. */
+export function emailConfirmationRetrait(d: DonneesConfirmationRetrait): {
+  sujet: string;
+  html: string;
+  texte: string;
+} {
+  const quoi = TYPE_EN_PHRASE[d.type].replace(/^(un|une) /, '');
+  const remisA = d.estMandataire ? `${d.nomRetirant} (mandataire)` : d.nomRetirant;
+  const quand = FORMAT_DATE.format(d.dateHeure);
+  const piece = `${TYPE_PIECE_EN_CLAIR[d.typePiece] ?? d.typePiece} ••• ${d.pieceDerniersCaracteres}`;
+  const sujet = `Retrait confirmé : ${d.numeroInterne}`;
+  const feminin = d.type === 'LETTRE';
+  const html = cadre(
+    sujet,
+    `<p style="margin:0 0 14px;">Bonjour ${echapper(d.salutation)},</p>
+     <p style="margin:0 0 18px;">Votre ${quoi} a bien été remis${feminin ? 'e' : ''} à <b>${echapper(remisA)}</b> le ${quand}, à l'accueil de ${echapper(d.siteNom)}. Son QR code n'est plus valable.</p>
+     <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;font-size:14px;">
+       ${ligne('Numéro', echapper(d.numeroInterne))}
+       ${ligne('Remis par', echapper(d.agent))}
+       ${ligne('Pièce vérifiée', echapper(piece))}
+       ${ligne('Date et heure', quand)}
+     </table>
+     <p style="margin:18px 0 0;color:${GRIS};font-size:13px;">Vous n'êtes pas à l'origine de ce retrait ? Contactez l'accueil de Startup Village dans les 48 heures.</p>`,
+  );
+  const texte = [
+    `Bonjour ${d.salutation},`,
+    '',
+    `Votre ${quoi} a bien été remis${feminin ? 'e' : ''} à ${remisA} le ${quand}, à l'accueil de ${d.siteNom}. Son QR code n'est plus valable.`,
+    '',
+    `Numéro : ${d.numeroInterne}`,
+    `Remis par : ${d.agent}`,
+    `Pièce vérifiée : ${piece}`,
+    `Date et heure : ${quand}`,
+    '',
+    "Vous n'êtes pas à l'origine de ce retrait ? Contactez l'accueil de Startup Village dans les 48 heures.",
+  ].join('\n');
+  return { sujet, html, texte };
+}
+
 /** Email « Mot de passe oublié » : lien valable 30 minutes, utilisable une seule fois. */
 export function emailReinitialisation(
   prenom: string,

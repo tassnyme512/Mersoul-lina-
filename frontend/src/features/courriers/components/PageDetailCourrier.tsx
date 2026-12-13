@@ -8,7 +8,13 @@ import {
   renvoyerNotification,
   type Notification,
 } from '@/services/notificationsService';
-import { TYPE_COURRIER_LABELS, TYPE_NOTIFICATION_LABELS } from '@/shared/constants/labels';
+import { useAuth } from '@/shared/auth/AuthProvider';
+import type { StatutCourrier } from '@/shared/constants/enums';
+import {
+  TYPE_COURRIER_LABELS,
+  TYPE_NOTIFICATION_LABELS,
+  TYPE_PIECE_LABELS,
+} from '@/shared/constants/labels';
 import { Icone } from '@/shared/icones/Icone';
 import {
   Alerte,
@@ -22,10 +28,14 @@ import {
 } from '@/shared/ui';
 import styles from './courriers.module.css';
 
+/** Un courrier qui attend son retrait (validé, relancé ou à retourner). */
+const STATUTS_REMETTABLES: StatutCourrier[] = ['NOTIFIE', 'RELANCE', 'A_RETOURNER'];
+
 const FORMAT_DATE = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
 
 /** Fiche d'un courrier. Les actions (relancer, remettre, incident) arriveront avec les tâches suivantes. */
 export function PageDetailCourrier({ id }: { id: string }) {
+  const { utilisateur } = useAuth();
   const [courrier, setCourrier] = useState<Courrier | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -57,12 +67,23 @@ export function PageDetailCourrier({ id }: { id: string }) {
         titre={courrier.numeroInterne}
         sousTitre={`Reçu le ${FORMAT_DATE.format(new Date(courrier.dateReception))} · enregistré par ${courrier.enregistrePar.prenom} ${courrier.enregistrePar.nom}`}
         actions={
-          <Link href="/courriers">
-            <Bouton>
-              <Icone nom="chevronGauche" />
-              Tous les courriers
-            </Bouton>
-          </Link>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <Link href="/courriers">
+              <Bouton>
+                <Icone nom="chevronGauche" />
+                Tous les courriers
+              </Bouton>
+            </Link>
+            {utilisateur?.role === 'RECEPTIONNISTE' &&
+              STATUTS_REMETTABLES.includes(courrier.statut) && (
+                <Link href={`/retraits/remise?courriers=${courrier.id}`}>
+                  <Bouton variante="primaire">
+                    <Icone nom="personne" taille={16} />
+                    Remettre ce courrier
+                  </Bouton>
+                </Link>
+              )}
+          </div>
         }
       />
 
@@ -157,6 +178,38 @@ export function PageDetailCourrier({ id }: { id: string }) {
               <b>{courrier.societe.raisonSociale}</b>
             </div>
           </div>
+
+          {courrier.retrait && (
+            <>
+              <h2 className={styles.titreBloc} style={{ marginTop: 28 }}>
+                Retrait
+              </h2>
+              <div className={styles.infos} style={{ gridTemplateColumns: '1fr' }}>
+                <div className={styles.info}>
+                  <span>Remis à</span>
+                  <b>
+                    {courrier.retrait.nomRetirant}
+                    {courrier.retrait.estMandataire ? ' (mandataire)' : ''}
+                  </b>
+                </div>
+                <div className={styles.info}>
+                  <span>Le</span>
+                  <b>{FORMAT_DATE.format(new Date(courrier.retrait.dateHeure))}</b>
+                </div>
+                <div className={styles.info}>
+                  <span>Pièce vérifiée · remis par</span>
+                  <b>
+                    {TYPE_PIECE_LABELS[courrier.retrait.typePiece]} ••
+                    {courrier.retrait.pieceDerniersCaracteres} · {courrier.retrait.agent.prenom}{' '}
+                    {courrier.retrait.agent.nom}
+                  </b>
+                </div>
+                <Link href={`/retraits/preuve/${courrier.retrait.id}`}>
+                  <Bouton taille="petite">Voir la preuve de retrait</Bouton>
+                </Link>
+              </div>
+            </>
+          )}
 
           <h2 className={styles.titreBloc} style={{ marginTop: 28 }}>
             Notifications

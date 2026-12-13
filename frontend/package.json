@@ -11,6 +11,7 @@
     "format": "prettier --write src"
   },
   "dependencies": {
+    "jsqr": "^1.4.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -21,7 +22,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
-    "typescript": "^5",
-    "prettier": "^3.10.2"
+    "prettier": "^3.10.2",
+    "typescript": "^5"
   }
 }

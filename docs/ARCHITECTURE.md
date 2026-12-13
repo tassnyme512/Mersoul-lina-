@@ -19,6 +19,7 @@ src/
 ├── stockage/            enregistrement des photos (S3 : RustFS en local)
 ├── mail/                envoi des emails par SMTP (Mailpit en local)
 ├── notifications/       emails aux destinataires, nouvel essai automatique, historique
+├── retraits/            remise au comptoir : QR code, identité, signature, preuve
 ├── sites/ societes/ membres/ utilisateurs/ emplacements/ transporteurs/
 ├── courriers-entrants/  réception, numérotation, photos, validation
 └── ...
@@ -82,6 +83,15 @@ Un document confidentiel n'a ni photo ni description, et l'API ne les renvoie ja
 - **QR code** : il contient le `token` de `CodeRetrait` (32 octets aléatoires). L'écran de scan (tâche 8) lira ce texte.
 - **Mot de passe oublié** : lien valable 30 minutes. Il est signé avec l'empreinte du mot de passe actuel : dès que le mot de passe change, le lien ne marche plus.
 
+## Retrait d'un courrier (tâche 8)
+
+1. **Trouver le courrier** : `GET /retraits/code/:code` (texte du QR code) ou `GET /retraits/numero/:numero`. Un QR code déjà utilisé renvoie 409 avec la date du retrait (RG-6).
+2. **Remise** : `POST /retraits` avec les courriers (une seule société, une seule signature), la personne qui retire (`membreId`, ou `nomRetirant` pour un mandataire extérieur), la pièce (type + 4 derniers caractères) et la signature (PNG en data URL).
+3. **En une transaction** : création du `Retrait` (heure du serveur, adresse IP, agent), courriers `RETIRE`, QR codes `utilise = true`, une notification `CONFIRMATION_RETRAIT` par courrier. La signature est rangée dans le stockage S3 (`retraits/<uuid>.png`).
+4. Un `Retrait` ne peut ni être modifié ni supprimé : un déclencheur PostgreSQL le refuse (RG-7).
+
+Règle RG-5 : un document confidentiel n'est remis qu'à son destinataire nommé (ou à un membre de la société s'il est adressé à toute la société), jamais à un mandataire extérieur.
+
 ## Base de données (`backend/prisma/`)
 
 ```
@@ -108,7 +118,8 @@ src/
 │   ├── navigation/          barre de navigation, menus par rôle, bascule de site
 │   ├── reception/           écran « Nouveau courrier » (5 étapes + récapitulatif)
 │   ├── courriers/           liste des courriers et fiche d'un courrier
-│   └── notifications/       historique des emails envoyés
+│   ├── notifications/       historique des emails envoyés
+│   └── retraits/            scan du QR code (caméra), remise au comptoir, signature, preuve
 ├── services/                appels au backend : api.ts + un fichier par fonctionnalité
 ├── shared/
 │   ├── ui/                  composants de la charte : Panneau, Bouton, Champ, PastilleStatut…
