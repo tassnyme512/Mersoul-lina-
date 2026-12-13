@@ -12,14 +12,26 @@ body {
   min-height: 100%;
 }
 
+html {
+  scrollbar-color: #e2e3fc transparent;
+}
+
 body {
-  color: var(--ml-text-on-glass);
+  color: var(--ml-ink);
   font-family: var(--ml-font-body);
   font-size: 15px;
   -webkit-font-smoothing: antialiased;
   background:
-    radial-gradient(40rem 30rem at 0% 0%, rgba(169, 171, 255, 0.35), transparent 70%),
-    radial-gradient(36rem 28rem at 100% 40%, rgba(169, 171, 255, 0.28), transparent 70%),
+    radial-gradient(
+      1100px 520px at 18% -12%,
+      rgba(169, 172, 255, 0.55) 0%,
+      rgba(169, 172, 255, 0) 70%
+    ),
+    radial-gradient(
+      900px 600px at 100% 30%,
+      rgba(205, 190, 255, 0.35) 0%,
+      rgba(205, 190, 255, 0) 65%
+    ),
     var(--ml-bg);
   background-attachment: fixed;
 }
@@ -27,6 +39,7 @@ body {
 h1,
 h2,
 h3 {
+  margin: 0;
   color: var(--ml-ink);
   font-family: var(--ml-font-display);
   font-weight: 700;
@@ -35,6 +48,71 @@ h3 {
 
 a {
   color: var(--ml-link);
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--ml-indigo);
+  color: #ffffff;
+}
+
+input,
+textarea {
+  caret-color: var(--ml-indigo);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ml-indigo);
+  outline-offset: 2px;
+}
+
+/* Animations de la charte (DESIGN.md §6) */
+@keyframes ml-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ml-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes ml-dot {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-3px);
+  }
+  60% {
+    transform: translateY(0.5px);
+  }
+}
+
+@keyframes ml-flap {
+  0%,
+  70%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+  80% {
+    stroke-dashoffset: 30;
+  }
+  90% {
+    stroke-dashoffset: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

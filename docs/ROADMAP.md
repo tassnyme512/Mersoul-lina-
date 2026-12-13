@@ -7,8 +7,8 @@ Chaque tâche commence une fois la précédente validée et commitée.
 | 1   | Structure du projet (backend, frontend, Docker)                                 | –                         | Fait            |
 | 2   | Base de données : tables, liens, données de test                                | §5                        | Fait            |
 | 3   | Connexion, rôles, accès limité à ses sites, journal d'audit                     | ADM-02, US-01             | Fait            |
-| 4   | Gestion des sites, sociétés, membres, utilisateurs, emplacements, transporteurs | ADM-01, US-10             | Fait, à valider |
-| 5   | Front : composants de la charte, navigation, écran de connexion                 | US-01                     | À faire         |
+| 4   | Gestion des sites, sociétés, membres, utilisateurs, emplacements, transporteurs | ADM-01, US-10             | Fait            |
+| 5   | Front : composants de la charte, navigation, écran de connexion                 | US-01                     | Fait, à valider |
 | 6   | Réception d'un courrier                                                         | REC-01 à 09, US-02        | À faire         |
 | 7   | Email de notification avec QR code                                              | NOT-01 à 03, US-03, US-04 | À faire         |
 | 8   | Retrait : scan, identité, signature                                             | RET-01 à 05, US-05 à 07   | À faire         |

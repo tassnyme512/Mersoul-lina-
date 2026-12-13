@@ -77,16 +77,27 @@ Toute modification de la base passe par `schema.prisma`, puis `npm run db:migrat
 
 ```
 src/
-├── app/                 les pages (une adresse = un dossier)
-├── features/            une fonctionnalité = un dossier
-│   └── courriers/
-│       ├── components/  petits composants de la fonctionnalité
-│       ├── sections/    blocs de la page
-│       └── Courriers.tsx
-├── services/            appels au backend (api.ts + un fichier par fonctionnalité)
-├── shared/              composants et constantes communs
-├── styles/              global.css + variables.css (couleurs de DESIGN.md)
-└── assets/              icônes et images
+├── app/                     les pages (une adresse = un dossier), très courtes
+│   ├── connexion/           /connexion (publique)
+│   ├── composants/          /composants : catalogue des composants de la charte
+│   └── (app)/               pages après connexion, sous la barre de navigation
+│       ├── layout.tsx       vérifie la connexion et le rôle, affiche la barre
+│       └── courriers/…      (les parenthèses ne font pas partie de l'adresse)
+├── features/                une fonctionnalité = un dossier
+│   ├── auth/                écran de connexion
+│   └── navigation/          barre de navigation, menus par rôle, bascule de site
+├── services/                appels au backend : api.ts + un fichier par fonctionnalité
+├── shared/
+│   ├── ui/                  composants de la charte : Panneau, Bouton, Champ, PastilleStatut…
+│   ├── icones/              jeu d'icônes maison
+│   ├── auth/                session : useAuth() (utilisateur connecté), useSite() (site choisi)
+│   └── constants/           listes du cahier des charges + libellés français
+└── styles/                  global.css + variables.css (couleurs de DESIGN.md)
 ```
 
-Chaque page de `app/` affiche simplement le composant de `features/` correspondant.
+Règles :
+- Une page de `app/` affiche simplement le composant de `features/` correspondant.
+- Une fonctionnalité n'importe jamais une autre fonctionnalité ; ce qui est commun va dans `shared/`.
+- Les composants visuels viennent toujours de `@/shared/ui` ; les couleurs, de `variables.css`. Avant de créer un nouveau composant, vérifier le catalogue `/composants`.
+- Les appels au backend passent toujours par `api()` de `services/api.ts`, qui ajoute le jeton et traduit les erreurs.
+- Utilisateur connecté : `const { utilisateur } = useAuth()`. Site choisi dans la barre : `const { siteSelectionne } = useSite()`.

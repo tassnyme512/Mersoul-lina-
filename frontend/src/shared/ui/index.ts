@@ -1,0 +1,11 @@
+// Point d'entrée des composants de la charte : import { Bouton, Champ } from '@/shared/ui';
+export { Alerte } from './Alerte';
+export { Avatar } from './Avatar';
+export { Bouton } from './Bouton';
+export { Champ } from './Champ';
+export { ControleSegmente, type OptionSegment } from './ControleSegmente';
+export { EnTetePage } from './EnTetePage';
+export { Logo } from './Logo';
+export { Panneau } from './Panneau';
+export { PastilleStatut } from './PastilleStatut';
+export { EcranAVenir } from './EcranAVenir';

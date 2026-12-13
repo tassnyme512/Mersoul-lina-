@@ -35,7 +35,19 @@
   --ml-age-15: #e04848;
 
   /* Panneau de verre */
-  --ml-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.32));
+  --ml-glass-bg: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.66) 0%,
+    rgba(255, 255, 255, 0.32) 100%
+  );
+  --ml-glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --ml-dark-panel: linear-gradient(135deg, rgba(28, 28, 60, 0.94) 0%, rgba(20, 20, 43, 0.88) 100%);
+  --ml-indigo-hover: #4a4ed8;
+  --ml-indigo-soft: #d9daff;
+  --ml-success: #2e8b57;
+  --ml-danger: #e04848;
+  --ml-danger-bg: #f9dede;
+  --ml-danger-fg: #a12c2c;
   --ml-glass-border: rgba(255, 255, 255, 0.75);
   --ml-glass-blur: blur(28px) saturate(170%);
   --ml-glass-shadow: 0 18px 44px rgba(20, 20, 43, 0.09);
