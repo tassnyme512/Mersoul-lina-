@@ -265,6 +265,8 @@ model CourrierEntrant {
   priorite        Priorite        @default(NORMALE)
   confidentialite Confidentialite @default(STANDARD)
   statut          StatutCourrier  @default(RECU)
+  /// « Garder N jours de plus » (manager) : pas de nouvelle proposition de retour avant cette date.
+  retourReporteAu DateTime?       @db.Timestamptz(3)
   /// Un courrier peut être adressé à la société seule : le membre est alors vide.
   societeId       String
   membreId        String?

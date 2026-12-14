@@ -20,8 +20,8 @@ export const TYPE_COURRIER_LABELS: Record<TypeCourrier, string> = {
 
 export const TYPE_NOTIFICATION_LABELS: Record<TypeNotification, string> = {
   ARRIVEE: 'Arrivée',
-  RELANCE_1: 'Relance J+3',
-  RELANCE_2: 'Relance J+7',
+  RELANCE_1: '1re relance',
+  RELANCE_2: '2e relance',
   ALERTE_MANAGER: 'Alerte manager',
   CONFIRMATION_RETRAIT: 'Confirmation de retrait',
 };

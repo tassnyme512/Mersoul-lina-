@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { UtilisateurCourant } from '../auth/decorators/utilisateur-courant.decorator.js';
 import type { UtilisateurConnecte } from '../auth/types/utilisateur-connecte.js';
-import { AuditEntite } from '../audit/decorators/audit.decorators.js';
+import { AuditAction, AuditEntite } from '../audit/decorators/audit.decorators.js';
 import { NotificationsService } from './notifications.service.js';
 import { CompteursNotificationsDto, ListerNotificationsDto } from './dto/notification.dto.js';
 
@@ -42,6 +42,7 @@ export class NotificationsController {
   }
 
   /** POST /api/notifications/:id/renvoyer : nouvel envoi immédiat, avec une nouvelle série de 3 essais. */
+  @AuditAction('RENVOI')
   @Post(':id/renvoyer')
   @HttpCode(HttpStatus.OK)
   renvoyer(

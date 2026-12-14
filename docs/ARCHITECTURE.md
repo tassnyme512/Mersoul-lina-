@@ -20,6 +20,7 @@ src/
 ├── mail/                envoi des emails par SMTP (Mailpit en local)
 ├── notifications/       emails aux destinataires, nouvel essai automatique, historique
 ├── retraits/            remise au comptoir : QR code, identité, signature, preuve
+├── relances/            tâche quotidienne : relances, alerte au manager, retours
 ├── sites/ societes/ membres/ utilisateurs/ emplacements/ transporteurs/
 ├── courriers-entrants/  réception, numérotation, photos, validation
 └── ...
@@ -92,6 +93,16 @@ Un document confidentiel n'a ni photo ni description, et l'API ne les renvoie ja
 
 Règle RG-5 : un document confidentiel n'est remis qu'à son destinataire nommé (ou à un membre de la société s'il est adressé à toute la société), jamais à un mandataire extérieur.
 
+## Relances automatiques (tâche 9)
+
+- **Quand** : chaque jour à 06:00, heure de Tunis (`@Cron` dans `relances/relances.service.ts`). Le bouton « Lancer maintenant » de l'écran Relances fait la même chose tout de suite.
+- **Quoi** (délais du site, `parametres_site`) : relance 1 à J+3 et relance 2 à J+7 (email au destinataire, avec le QR code), alerte à chaque manager du site à J+10, statut `A_RETOURNER` à J+15.
+- **Jours calendaires à Tunis** (RG-3), à partir de la date de réception : `relances/calendrier.ts`.
+- **Pas de doublon** : une étape déjà envoyée (notification du même type) n'est jamais renvoyée ; après plusieurs jours sans exécution, seule la relance la plus avancée part.
+- **Le manager décide du retour** : « Valider le retour » (`RETOURNE`) ou « Garder N jours de plus » (`retourReporteAu`).
+- **Traçabilité** (RG-2) : chaque exécution inscrit un bilan par site dans le journal d'audit (action `TACHE_RELANCES`).
+- **Journal d'audit** : `@AuditAction('NOM')` sur une route donne un nom d'action précis (ex. `VALIDATION`, `VALIDATION_RETOUR`) au lieu de CREATION/MODIFICATION.
+
 ## Base de données (`backend/prisma/`)
 
 ```
@@ -119,7 +130,8 @@ src/
 │   ├── reception/           écran « Nouveau courrier » (5 étapes + récapitulatif)
 │   ├── courriers/           liste des courriers et fiche d'un courrier
 │   ├── notifications/       historique des emails envoyés
-│   └── retraits/            scan du QR code (caméra), remise au comptoir, signature, preuve
+│   ├── retraits/            scan du QR code (caméra), remise au comptoir, signature, preuve
+│   └── relances/            écran « Relances et non-retrait » (manager)
 ├── services/                appels au backend : api.ts + un fichier par fonctionnalité
 ├── shared/
 │   ├── ui/                  composants de la charte : Panneau, Bouton, Champ, PastilleStatut…

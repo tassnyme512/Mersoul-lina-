@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { chargerPhoto, trouverCourrier, type Courrier } from '@/services/courriersService';
+import {
+  chargerPhoto,
+  corrigerDateReception,
+  trouverCourrier,
+  type Courrier,
+} from '@/services/courriersService';
 import {
   listerNotifications,
   renvoyerNotification,
@@ -98,6 +103,16 @@ export function PageDetailCourrier({ id }: { id: string }) {
             <div className={styles.info}>
               <span>Ancienneté</span>
               <Anciennete dateReception={courrier.dateReception} />
+              {courrier.retourReporteAu && (
+                <span style={{ marginTop: 6 }}>
+                  Retour reporté au {FORMAT_DATE.format(new Date(courrier.retourReporteAu))}
+                </span>
+              )}
+              {(utilisateur?.role === 'MANAGER' || utilisateur?.role === 'SUPER_ADMIN') &&
+                !courrier.retrait &&
+                courrier.statut !== 'RETOURNE' && (
+                  <CorrectionDate courrier={courrier} onCorrige={setCourrier} />
+                )}
             </div>
             <div className={styles.info}>
               <span>Type</span>
@@ -306,6 +321,83 @@ function HistoriqueNotifications({ courrierId }: { courrierId: string }) {
           )}
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Valeur d'un champ « date et heure » (heure locale du poste) pour un instant donné. */
+function versChampDate(instant: Date) {
+  const decalage = instant.getTimezoneOffset() * 60_000;
+  return new Date(instant.getTime() - decalage).toISOString().slice(0, 16);
+}
+
+/**
+ * Correction de la date de réception (manager, RG-2 : correction manuelle réservée au manager et tracée).
+ * Sert après une erreur de saisie ; les relances se recalculent à partir de la nouvelle date.
+ */
+function CorrectionDate({
+  courrier,
+  onCorrige,
+}: {
+  courrier: Courrier;
+  onCorrige: (c: Courrier) => void;
+}) {
+  const [ouvert, setOuvert] = useState(false);
+  const [valeur, setValeur] = useState(() => versChampDate(new Date(courrier.dateReception)));
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [enCours, setEnCours] = useState(false);
+
+  async function enregistrer() {
+    setEnCours(true);
+    setErreur(null);
+    try {
+      onCorrige(await corrigerDateReception(courrier.id, new Date(valeur).toISOString()));
+      setOuvert(false);
+    } catch (e) {
+      setErreur(e instanceof Error ? e.message : 'Correction impossible.');
+    } finally {
+      setEnCours(false);
+    }
+  }
+
+  if (!ouvert) {
+    return (
+      <div style={{ marginTop: 8 }}>
+        <Bouton taille="petite" onClick={() => setOuvert(true)}>
+          Corriger la date de réception
+        </Bouton>
+      </div>
+    );
+  }
+  return (
+    <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <input
+        type="datetime-local"
+        aria-label="Nouvelle date de réception"
+        value={valeur}
+        max={versChampDate(new Date())}
+        onChange={(e) => setValeur(e.target.value)}
+        style={{
+          padding: 8,
+          borderRadius: 10,
+          border: '1px solid var(--ml-hairline)',
+          font: 'inherit',
+        }}
+      />
+      {erreur && <Alerte>{erreur}</Alerte>}
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Bouton
+          variante="primaire"
+          taille="petite"
+          onClick={enregistrer}
+          disabled={enCours || !valeur}
+        >
+          {enCours ? 'Enregistrement…' : 'Enregistrer'}
+        </Bouton>
+        <Bouton taille="petite" onClick={() => setOuvert(false)}>
+          Annuler
+        </Bouton>
+      </div>
     </div>
   );
 }
