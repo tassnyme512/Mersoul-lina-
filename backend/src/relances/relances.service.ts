@@ -303,37 +303,7 @@ export class RelancesService {
       else if (e === 'A_RETOURNER') etapes.aRetourner++;
     }
 
-    // Dernière exécution : on additionne les bilans des sites traités lors de ce passage.
-    const derniere = await this.prisma.journalAudit.findFirst({
-      where: { action: ACTION_AUDIT, siteId: { in: siteIds } },
-      orderBy: { dateHeure: 'desc' },
-    });
-    let derniereExecution = null;
-    if (derniere) {
-      const passage = (derniere.valeursApres as Record<string, unknown> | null)?.passage;
-      const memePassage = passage
-        ? await this.prisma.journalAudit.findMany({
-            where: {
-              action: ACTION_AUDIT,
-              siteId: { in: siteIds },
-              valeursApres: { path: ['passage'], equals: passage as string },
-            },
-          })
-        : [derniere];
-      const total = { relances: 0, alertes: 0, retours: 0 };
-      for (const entree of memePassage) {
-        const v = (entree.valeursApres ?? {}) as Record<string, number>;
-        total.relances += (v.relances1 ?? 0) + (v.relances2 ?? 0);
-        total.alertes += v.alertes ?? 0;
-        total.retours += v.retours ?? 0;
-      }
-      const valeurs = (derniere.valeursApres ?? {}) as Record<string, unknown>;
-      derniereExecution = {
-        date: derniere.dateHeure,
-        manuelle: valeurs.declenchement === 'MANUEL',
-        ...total,
-      };
-    }
+    const derniereExecution = await this.derniereExecution(siteIds);
 
     const delais =
       siteIds.length === 1 ? (await this.delaisDesSites(siteIds)).get(siteIds[0])! : null;
@@ -348,6 +318,39 @@ export class RelancesService {
         delaiAlerteManager: delais.delaiAlerteManager,
         delaiRetour: delais.delaiRetour,
       },
+    };
+  }
+
+  /** Dernière exécution sur ces sites : on additionne les bilans des sites traités lors du même passage. */
+  async derniereExecution(siteIds: string[]) {
+    const derniere = await this.prisma.journalAudit.findFirst({
+      where: { action: ACTION_AUDIT, siteId: { in: siteIds } },
+      orderBy: { dateHeure: 'desc' },
+    });
+    if (!derniere) return null;
+
+    const passage = (derniere.valeursApres as Record<string, unknown> | null)?.passage;
+    const memePassage = passage
+      ? await this.prisma.journalAudit.findMany({
+          where: {
+            action: ACTION_AUDIT,
+            siteId: { in: siteIds },
+            valeursApres: { path: ['passage'], equals: passage as string },
+          },
+        })
+      : [derniere];
+    const total = { relances: 0, alertes: 0, retours: 0 };
+    for (const entree of memePassage) {
+      const v = (entree.valeursApres ?? {}) as Record<string, number>;
+      total.relances += (v.relances1 ?? 0) + (v.relances2 ?? 0);
+      total.alertes += v.alertes ?? 0;
+      total.retours += v.retours ?? 0;
+    }
+    const valeurs = (derniere.valeursApres ?? {}) as Record<string, unknown>;
+    return {
+      date: derniere.dateHeure,
+      manuelle: valeurs.declenchement === 'MANUEL',
+      ...total,
     };
   }
 

@@ -1,14 +1,8 @@
 import type { Metadata } from 'next';
-import { EcranAVenir } from '@/shared/ui';
+import { EcranTableauDeBord } from '@/features/tableau-de-bord/components/PageTableauDeBord';
 
 export const metadata: Metadata = { title: "Tableau de bord · Mersoul'lina" };
 
 export default function Page() {
-  return (
-    <EcranAVenir
-      titre="Tableau de bord"
-      description="Indicateurs du site : volume reçu, courriers en attente, temps moyen de retrait."
-      tache={10}
-    />
-  );
+  return <EcranTableauDeBord />;
 }

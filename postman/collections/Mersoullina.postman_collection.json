@@ -1112,6 +1112,49 @@
           }
         }
       ]
+    },
+    {
+      "name": "Tableau de bord",
+      "item": [
+        {
+          "name": "Tableau de bord d'un site",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tableau-de-bord?siteId={{siteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tableau-de-bord"
+              ],
+              "query": [
+                {
+                  "key": "siteId",
+                  "value": "{{siteId}}"
+                }
+              ]
+            },
+            "description": "Manager ou super admin. Courriers en attente (dont plus de 7 jours, par statut, courbe 14 jours), volume reçu par jour (30 jours), temps moyen de retrait, sociétés par volume, ce qu'il reste à traiter."
+          }
+        },
+        {
+          "name": "Vue globale (tous les sites)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tableau-de-bord",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tableau-de-bord"
+              ]
+            },
+            "description": "Super admin : tous les sites, avec la comparaison des sites (parSite), le taux d'incident et les comptes inactifs depuis 30 jours. Un manager reçoit ses propres sites."
+          }
+        }
+      ]
     }
   ]
 }

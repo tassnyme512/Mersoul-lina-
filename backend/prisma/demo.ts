@@ -5,6 +5,9 @@
  * - Les courriers de démonstration ont un numéro qui finit par 9xxx (ex. TUN-20261211-9003).
  * - Relancer le script remplace les courriers de démonstration non retirés par des neufs,
  *   avec des dates recalculées à partir d'aujourd'hui.
+ * - Il ajoute aussi un historique de 30 jours (numéros en 8xxx) : des courriers reçus puis retirés,
+ *   pour que le tableau de bord ait des courbes. Relancé, il ne complète que les jours manquants
+ *   (un retrait est définitif : on ne le supprime jamais).
  * - À utiliser en développement seulement.
  */
 import { randomBytes } from 'node:crypto';
@@ -199,6 +202,149 @@ function jourCompact(instant: Date): string {
     .replaceAll('-', '');
 }
 
+/** Tirage pseudo-aléatoire reproductible (mêmes chiffres à chaque lancement pour un même jour). */
+function tirage(graine: string): number {
+  let h = 2166136261;
+  for (const c of graine) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return ((h >>> 0) % 10000) / 10000;
+}
+
+const TYPES_HISTORIQUE: TypeCourrier[] = [
+  'LETTRE',
+  'LETTRE',
+  'LETTRE',
+  'COLIS',
+  'COLIS',
+  'RECOMMANDE',
+];
+
+/**
+ * Historique des 30 derniers jours : des courriers reçus chaque jour ouvré puis retirés
+ * (la plupart en moins de 24 h, certains après 2 ou 3 jours), et quelques incidents.
+ */
+async function historique(
+  sites: Record<string, { id: string; code: string }>,
+  agents: Record<'TUN' | 'CHA', { id: string }>,
+) {
+  const maintenant = Date.now();
+  let crees = 0;
+  let retires = 0;
+  for (const code of ['TUN', 'CHA'] as const) {
+    const site = sites[code];
+    const membres = await prisma.membre.findMany({
+      where: { actif: true, societe: { siteId: site.id } },
+      include: { societe: true },
+      orderBy: { email: 'asc' },
+    });
+    const emplacements = await prisma.emplacement.findMany({
+      where: { siteId: site.id, actif: true, code: { in: ['A1', 'A2', 'B1'] } },
+    });
+    if (!membres.length || !emplacements.length) continue;
+
+    for (let ilYa = 30; ilYa >= 1; ilYa--) {
+      const jour = new Date(maintenant - ilYa * JOUR);
+      const compact = jourCompact(jour);
+      // Déjà fait lors d'un lancement précédent ?
+      const deja = await prisma.courrierEntrant.count({
+        where: { siteId: site.id, numeroInterne: { startsWith: `${code}-${compact}-8` } },
+      });
+      if (deja) continue;
+
+      const jourSemaine = new Date(
+        `${compact.slice(0, 4)}-${compact.slice(4, 6)}-${compact.slice(6)}T12:00:00Z`,
+      ).getUTCDay();
+      const weekEnd = jourSemaine === 0 || jourSemaine === 6;
+      const base = code === 'TUN' ? 6 : 3;
+      const nombre = weekEnd ? 0 : Math.round(base * (0.5 + tirage(`${code}${compact}`)));
+
+      for (let n = 0; n < nombre; n++) {
+        const graine = `${code}${compact}${n}`;
+        const membre = membres[Math.floor(tirage(`m${graine}`) * membres.length)];
+        // Reçu entre 8 h et 16 h (heure de Tunis).
+        const minuitTunis = Date.parse(
+          `${compact.slice(0, 4)}-${compact.slice(4, 6)}-${compact.slice(6)}T00:00:00+01:00`,
+        );
+        const dateReception = new Date(
+          minuitTunis + (8 + tirage(`h${graine}`) * 8) * 60 * 60 * 1000,
+        );
+        // Délai de retrait : 60 % dans la journée, 25 % le lendemain, 15 % après 2 à 4 jours.
+        const t = tirage(`r${graine}`);
+        const heures =
+          t < 0.6 ? 1 + t * 30 : t < 0.85 ? 24 + (t - 0.6) * 90 : 50 + (t - 0.85) * 400;
+        const dateRetrait = new Date(dateReception.getTime() + heures * 60 * 60 * 1000);
+        const retire = dateRetrait.getTime() < maintenant;
+
+        const type = TYPES_HISTORIQUE[Math.floor(tirage(`t${graine}`) * TYPES_HISTORIQUE.length)];
+        const courrier = await prisma.courrierEntrant.create({
+          data: {
+            numeroInterne: `${code}-${compact}-${8001 + n}`,
+            siteId: site.id,
+            type,
+            priorite: 'NORMALE',
+            confidentialite: 'STANDARD',
+            statut: retire ? 'RETIRE' : 'NOTIFIE',
+            dateReception,
+            societeId: membre.societeId,
+            membreId: membre.id,
+            emplacementId: emplacements[n % emplacements.length].id,
+            enregistreParId: agents[code].id,
+          },
+        });
+        await prisma.notification.create({
+          data: {
+            courrierId: courrier.id,
+            canal: 'EMAIL',
+            type: 'ARRIVEE',
+            destinataireEmail: membre.email,
+            statutEnvoi: 'ENVOYE',
+            tentatives: 1,
+            dateEnvoi: dateReception,
+          },
+        });
+        crees++;
+        if (retire) {
+          // Pas de vraie signature pour ces retraits : la preuve s'affiche sans image.
+          await prisma.retrait.create({
+            data: {
+              dateHeure: dateRetrait,
+              adresseIP: '127.0.0.1',
+              signatureUrl: 'retraits/demonstration.png',
+              typePiece: 'CIN',
+              pieceDerniersCaracteres: String(1000 + Math.floor(tirage(`p${graine}`) * 9000)),
+              nomRetirant: `${membre.prenom} ${membre.nom}`,
+              membreId: membre.id,
+              agentId: agents[code].id,
+              courriers: { connect: { id: courrier.id } },
+            },
+          });
+          retires++;
+        } else {
+          await prisma.codeRetrait.create({
+            data: {
+              courrierId: courrier.id,
+              token: randomBytes(32).toString('base64url'),
+              creeLe: dateReception,
+            },
+          });
+        }
+        // Un incident de temps en temps (colis abîmé), pour le taux d'incident.
+        if (type === 'COLIS' && tirage(`i${graine}`) < 0.12) {
+          await prisma.incident.create({
+            data: {
+              courrierId: courrier.id,
+              type: 'ENDOMMAGE',
+              description: 'Carton abîmé à la livraison.',
+              dateDeclaration: dateReception,
+              declareParId: agents[code].id,
+            },
+          });
+        }
+      }
+    }
+  }
+  console.log(`Historique : ${crees} courriers ajoutés sur 30 jours, dont ${retires} retirés.`);
+}
+
 async function main() {
   // 1. On retire les anciens courriers de démonstration (sauf ceux qui ont été remis : un retrait est définitif).
   const anciens = await prisma.courrierEntrant.findMany({
@@ -301,6 +447,7 @@ async function main() {
     console.log(`  ${numeroInterne}  J+${String(demo.jours).padEnd(2)}  ${demo.role}`);
   }
   console.log(`\n${COURRIERS.length} courriers de démonstration créés.`);
+  await historique(sites, agents);
 }
 
 main()

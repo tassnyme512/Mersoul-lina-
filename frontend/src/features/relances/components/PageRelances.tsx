@@ -19,6 +19,7 @@ import { useSite } from '@/shared/auth/SiteProvider';
 import { TYPE_COURRIER_LABELS } from '@/shared/constants/labels';
 import { Icone, type NomIcone } from '@/shared/icones/Icone';
 import { Alerte, Avatar, Bouton, EnTetePage, Panneau, PastilleStatut } from '@/shared/ui';
+import { telechargerCsv } from '@/shared/utils/csv';
 import styles from './relances.module.css';
 
 const JOUR_COURT = new Intl.DateTimeFormat('fr-FR', {
@@ -39,17 +40,6 @@ const LIBELLE_ACTION: Record<string, string> = {
   RELANCE_2: 'Relance 2',
   ALERTE_MANAGER: 'Alerte manager',
 };
-
-/** Une fiche CSV lisible par Excel (séparateur « ; », accents conservés). */
-function telechargerCsv(nomFichier: string, lignes: string[][]) {
-  const echapper = (valeur: string) => `"${valeur.replace(/"/g, '""')}"`;
-  const contenu = '﻿' + lignes.map((ligne) => ligne.map(echapper).join(';')).join('\r\n');
-  const lien = document.createElement('a');
-  lien.href = URL.createObjectURL(new Blob([contenu], { type: 'text/csv;charset=utf-8' }));
-  lien.download = nomFichier;
-  lien.click();
-  URL.revokeObjectURL(lien.href);
-}
 
 function nomDe(courrier: {
   membre: { prenom: string; nom: string } | null;
