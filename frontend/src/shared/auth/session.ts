@@ -1,34 +1,34 @@
 /**
- * Stockage du jeton de connexion dans le navigateur.
- * - « Rester connecté sur ce poste » coché : localStorage (le jeton survit à la fermeture du navigateur).
- * - Non coché : sessionStorage (le jeton disparaît à la fermeture de l'onglet).
- * Dans les deux cas, le jeton expire de toute façon après 8 heures côté serveur.
+ * Storage of the login token in the browser.
+ * - "Stay signed in on this computer" checked: localStorage (the token survives closing the browser).
+ * - Not checked: sessionStorage (the token disappears when the tab is closed).
+ * In both cases, the token expires after 8 hours on the server side anyway.
  */
-const CLE = 'mersoullina.jeton';
+const KEY = 'mersoullina.jeton';
 
-export function lireJeton(): string | null {
+export function readToken(): string | null {
   if (typeof window === 'undefined') return null;
   try {
-    return sessionStorage.getItem(CLE) ?? localStorage.getItem(CLE);
+    return sessionStorage.getItem(KEY) ?? localStorage.getItem(KEY);
   } catch {
     return null;
   }
 }
 
-export function enregistrerJeton(jeton: string, resterConnecte: boolean): void {
+export function saveToken(token: string, staySignedIn: boolean): void {
   try {
-    effacerJeton();
-    (resterConnecte ? localStorage : sessionStorage).setItem(CLE, jeton);
+    clearToken();
+    (staySignedIn ? localStorage : sessionStorage).setItem(KEY, token);
   } catch {
-    // Stockage indisponible (navigation privée stricte) : la session ne durera que le temps de la page.
+    // Storage unavailable (strict private browsing): the session only lasts as long as the page.
   }
 }
 
-export function effacerJeton(): void {
+export function clearToken(): void {
   try {
-    sessionStorage.removeItem(CLE);
-    localStorage.removeItem(CLE);
+    sessionStorage.removeItem(KEY);
+    localStorage.removeItem(KEY);
   } catch {
-    // Rien à effacer.
+    // Nothing to clear.
   }
 }

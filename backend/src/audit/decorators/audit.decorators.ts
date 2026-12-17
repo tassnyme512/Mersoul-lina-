@@ -1,31 +1,31 @@
 import { SetMetadata } from '@nestjs/common';
 
-export const CLE_AUDIT_ENTITE = 'audit:entite';
-export const CLE_SANS_AUDIT = 'audit:ignorer';
-export const CLE_AUDIT_ACTION = 'audit:action';
+export const AUDIT_ENTITY_KEY = 'audit:entite';
+export const SKIP_AUDIT_KEY = 'audit:ignorer';
+export const AUDIT_ACTION_KEY = 'audit:action';
 
 /**
- * Nom de l'entité inscrit dans le journal d'audit pour les routes d'un contrôleur.
- * Sans ce décorateur, le nom du contrôleur est utilisé (SocietesController → "Societes").
+ * Entity name written to the audit log for the routes of a controller.
+ * Without this decorator, the controller name is used (CompaniesController → "Companies").
  *
  * @example
- * @AuditEntite('Societe')
- * @Controller('societes')
+ * @AuditEntity('Company')
+ * @Controller('companies')
  */
-export const AuditEntite = (entite: string) => SetMetadata(CLE_AUDIT_ENTITE, entite);
+export const AuditEntity = (entity: string) => SetMetadata(AUDIT_ENTITY_KEY, entity);
 
 /**
- * Désactive l'enregistrement automatique pour une route
- * (quand le service enregistre lui-même une entrée plus précise, comme la connexion).
+ * Disables automatic recording for a route
+ * (when the service records a more precise entry itself, such as the login).
  */
-export const SansAudit = () => SetMetadata(CLE_SANS_AUDIT, true);
+export const SkipAudit = () => SetMetadata(SKIP_AUDIT_KEY, true);
 
 /**
- * Nom de l'action inscrit dans le journal, quand la méthode HTTP ne suffit pas à la décrire.
- * Sans ce décorateur : POST → CREATION, PUT/PATCH → MODIFICATION, DELETE → SUPPRESSION.
+ * Action name written to the log, when the HTTP method is not enough to describe it.
+ * Without this decorator: POST → CREATION, PUT/PATCH → UPDATE, DELETE → DELETION.
  *
  * @example
- * @AuditAction('VALIDATION_RETOUR')
- * @Post('courriers/:id/valider-retour')
+ * @AuditAction('RETURN_VALIDATION')
+ * @Post('mails/:id/confirm-return')
  */
-export const AuditAction = (action: string) => SetMetadata(CLE_AUDIT_ACTION, action);
+export const AuditAction = (action: string) => SetMetadata(AUDIT_ACTION_KEY, action);

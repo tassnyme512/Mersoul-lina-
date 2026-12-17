@@ -2,7 +2,7 @@ import { Test } from '@nestjs/testing';
 import { HealthController } from './health.controller.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
-async function creerController(queryRaw: () => Promise<unknown>) {
+async function createController(queryRaw: () => Promise<unknown>) {
   const moduleRef = await Test.createTestingModule({
     controllers: [HealthController],
     providers: [{ provide: PrismaService, useValue: { $queryRaw: queryRaw } }],
@@ -11,21 +11,21 @@ async function creerController(queryRaw: () => Promise<unknown>) {
 }
 
 describe('HealthController', () => {
-  it('indique database ok quand la base répond', async () => {
-    const controller = await creerController(vi.fn().mockResolvedValue([{ '?column?': 1 }]));
+  it('reports database ok when the database answers', async () => {
+    const controller = await createController(vi.fn().mockResolvedValue([{ '?column?': 1 }]));
     const result = await controller.check();
 
     expect(result.status).toBe('ok');
     expect(result.database).toBe('ok');
   });
 
-  it('indique database erreur quand la base ne répond pas', async () => {
-    const controller = await creerController(
-      vi.fn().mockRejectedValue(new Error('connexion refusée')),
+  it('reports database error when the database does not answer', async () => {
+    const controller = await createController(
+      vi.fn().mockRejectedValue(new Error('connection refused')),
     );
     const result = await controller.check();
 
     expect(result.status).toBe('ok');
-    expect(result.database).toBe('erreur');
+    expect(result.database).toBe('error');
   });
 });

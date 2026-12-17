@@ -9,11 +9,11 @@ import { RolesGuard } from './guards/roles.guard.js';
 import { SiteGuard } from './guards/site.guard.js';
 
 /**
- * Connexion et sécurité.
- * Les trois gardes s'appliquent à toutes les routes de l'API, dans cet ordre :
- * 1. JwtAuthGuard : l'utilisateur est-il connecté ?
- * 2. RolesGuard   : son rôle lui permet-il cette action ?
- * 3. SiteGuard    : a-t-il accès au site concerné ?
+ * Login and security.
+ * The three guards apply to every API route, in this order:
+ * 1. JwtAuthGuard: is the user signed in?
+ * 2. RolesGuard  : does their role allow this action?
+ * 3. SiteGuard   : do they have access to the site concerned?
  */
 @Module({
   imports: [
@@ -22,11 +22,11 @@ import { SiteGuard } from './guards/site.guard.js';
       useFactory: (config: ConfigService): JwtModuleOptions => {
         const secret = config.get<string>('JWT_SECRET');
         if (!secret) {
-          throw new Error('JWT_SECRET est manquant dans le fichier .env.');
+          throw new Error('JWT_SECRET is missing from the .env file.');
         }
         return {
           secret,
-          // Durée de vie d'une session (ex. "8h"). Après, l'utilisateur doit se reconnecter.
+          // Session lifetime (e.g. "8h"). After that, the user must sign in again.
           signOptions: {
             expiresIn: config.get('JWT_EXPIRES_IN', '8h') as unknown as number,
           },

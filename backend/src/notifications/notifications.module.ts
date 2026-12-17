@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { NotificationsController } from './notifications.controller.js';
 import { NotificationsService } from './notifications.service.js';
 
-/** Notifications aux destinataires : envoi des emails, nouvel essai automatique, historique. */
+/** Notifications to recipients: email sending, automatic retry, history. */
 @Module({
   controllers: [NotificationsController],
   providers: [NotificationsService],

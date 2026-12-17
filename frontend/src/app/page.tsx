@@ -3,18 +3,18 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/shared/auth/AuthProvider';
-import { PAGE_ACCUEIL } from '@/shared/auth/roles';
+import { HOME_PAGE } from '@/shared/auth/roles';
 
-/** Adresse « / » : envoie vers la page d'accueil du rôle, ou vers la connexion. */
+/** URL "/": redirects to the role's home page, or to the login. */
 export default function Page() {
-  const { utilisateur, chargement } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!chargement) {
-      router.replace(utilisateur ? PAGE_ACCUEIL[utilisateur.role] : '/connexion');
+    if (!loading) {
+      router.replace(user ? HOME_PAGE[user.role] : '/login');
     }
-  }, [chargement, utilisateur, router]);
+  }, [loading, user, router]);
 
   return null;
 }

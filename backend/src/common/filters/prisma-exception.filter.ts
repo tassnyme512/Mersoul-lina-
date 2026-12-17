@@ -2,49 +2,49 @@ import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from '@nestjs/commo
 import { Prisma } from '../../generated/prisma/client.js';
 
 /**
- * Traduit les erreurs de la base de données en réponses HTTP claires,
- * au lieu d'une erreur 500 incompréhensible pour le frontend.
+ * Turns database errors into clear HTTP responses,
+ * instead of a 500 error the frontend cannot make sense of.
  */
 @Catch(Prisma.PrismaClientKnownRequestError)
 export class PrismaExceptionFilter implements ExceptionFilter {
-  catch(erreur: Prisma.PrismaClientKnownRequestError, hote: ArgumentsHost) {
-    const reponse = hote.switchToHttp().getResponse();
-    const { statut, message } = traduire(erreur);
-    reponse.status(statut).json({ statusCode: statut, message });
+  catch(error: Prisma.PrismaClientKnownRequestError, host: ArgumentsHost) {
+    const response = host.switchToHttp().getResponse();
+    const { status, message } = translate(error);
+    response.status(status).json({ statusCode: status, message });
   }
 }
 
-function traduire(erreur: Prisma.PrismaClientKnownRequestError) {
-  switch (erreur.code) {
-    // Valeur déjà utilisée sur un champ unique (email, code, matricule fiscal…).
+function translate(error: Prisma.PrismaClientKnownRequestError) {
+  switch (error.code) {
+    // Value already used on a unique field (email, code, tax id…).
     case 'P2002': {
-      const champs = champsConcernes(erreur);
+      const fields = affectedFields(error);
       return {
-        statut: HttpStatus.CONFLICT,
-        message: champs ? `Cette valeur existe déjà (${champs}).` : 'Cette valeur existe déjà.',
+        status: HttpStatus.CONFLICT,
+        message: fields ? `Cette valeur existe déjà (${fields}).` : 'Cette valeur existe déjà.',
       };
     }
-    // Suppression impossible : d'autres données y sont liées.
+    // Cannot delete: other data is linked to it.
     case 'P2003':
       return {
-        statut: HttpStatus.CONFLICT,
+        status: HttpStatus.CONFLICT,
         message: 'Impossible : des données y sont encore liées. Désactivez-le plutôt.',
       };
     // Enregistrement introuvable.
     case 'P2025':
-      return { statut: HttpStatus.NOT_FOUND, message: 'Élément introuvable.' };
+      return { status: HttpStatus.NOT_FOUND, message: 'Élément introuvable.' };
     default:
-      return { statut: HttpStatus.INTERNAL_SERVER_ERROR, message: 'Erreur de base de données.' };
+      return { status: HttpStatus.INTERNAL_SERVER_ERROR, message: 'Erreur de base de données.' };
   }
 }
 
-function champsConcernes(erreur: Prisma.PrismaClientKnownRequestError): string | null {
-  const meta = erreur.meta as Record<string, unknown> | undefined;
-  const cible =
+function affectedFields(error: Prisma.PrismaClientKnownRequestError): string | null {
+  const meta = error.meta as Record<string, unknown> | undefined;
+  const target =
     meta?.target ??
     (meta?.driverAdapterError as { cause?: { constraint?: { fields?: string[] } } })?.cause
       ?.constraint?.fields;
-  if (Array.isArray(cible)) return cible.join(', ');
-  if (typeof cible === 'string') return cible;
+  if (Array.isArray(target)) return target.join(', ');
+  if (typeof target === 'string') return target;
   return null;
 }

@@ -1,4 +1,4 @@
-# Dépendances
+# Dependencies
 node_modules/
 
 # Builds
@@ -13,12 +13,12 @@ coverage/
 .env
 .env.local
 
-# Rapports de suivi (personnels)
+# Progress reports (personal)
 rapports/
 
-# Divers
+# Misc
 .DS_Store
 *.log
 
-# Configuration locale de l'éditeur
+# Local editor configuration
 .claude/

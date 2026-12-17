@@ -9,86 +9,80 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { EVENEMENT_SESSION_EXPIREE } from '@/services/api';
-import { chargerProfil, seConnecter, type Profil } from '@/services/authService';
-import { effacerJeton, enregistrerJeton, lireJeton } from './session';
+import { SESSION_EXPIRED_EVENT } from '@/services/api';
+import { loadProfile, logIn, type Profile } from '@/services/authService';
+import { clearToken, saveToken, readToken } from './session';
 
-interface ContexteAuth {
-  /** L'utilisateur connecté, ou null s'il n'y en a pas. */
-  utilisateur: Profil | null;
-  /** true pendant la vérification de la session au chargement de la page. */
-  chargement: boolean;
-  connexion: (email: string, motDePasse: string, resterConnecte: boolean) => Promise<Profil>;
-  deconnexion: () => void;
+interface AuthContext {
+  /** The signed-in user, or null if there is none. */
+  user: Profile | null;
+  /** true while the session is being checked when the page loads. */
+  loading: boolean;
+  login: (email: string, password: string, staySignedIn: boolean) => Promise<Profile>;
+  logout: () => void;
 }
 
-const Contexte = createContext<ContexteAuth | null>(null);
+const Context = createContext<AuthContext | null>(null);
 
 /**
- * Garde en mémoire l'utilisateur connecté pour toute l'application.
- * Au chargement, s'il existe un jeton, on redemande le profil au backend pour vérifier qu'il est encore valide.
+ * Keeps the signed-in user in memory for the whole application.
+ * On load, if a token exists, the profile is requested again from the backend to check that it is still valid.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [utilisateur, setUtilisateur] = useState<Profil | null>(null);
-  const [chargement, setChargement] = useState(true);
+  const [user, setUser] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const deconnexion = useCallback(() => {
-    effacerJeton();
-    setUtilisateur(null);
+  const logout = useCallback(() => {
+    clearToken();
+    setUser(null);
   }, []);
 
   useEffect(() => {
-    let annule = false;
-    verifierSession().then((profil) => {
-      if (annule) return;
-      setUtilisateur(profil);
-      setChargement(false);
+    let cancelled = false;
+    checkSession().then((profile) => {
+      if (cancelled) return;
+      setUser(profile);
+      setLoading(false);
     });
     return () => {
-      annule = true;
+      cancelled = true;
     };
   }, []);
 
-  // Jeton expiré ou compte désactivé pendant l'utilisation : retour à l'écran de connexion.
+  // Token expired or account deactivated during use: back to the login screen.
   useEffect(() => {
-    window.addEventListener(EVENEMENT_SESSION_EXPIREE, deconnexion);
-    return () => window.removeEventListener(EVENEMENT_SESSION_EXPIREE, deconnexion);
-  }, [deconnexion]);
+    window.addEventListener(SESSION_EXPIRED_EVENT, logout);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, logout);
+  }, [logout]);
 
-  const connexion = useCallback(
-    async (email: string, motDePasse: string, resterConnecte: boolean) => {
-      const reponse = await seConnecter(email, motDePasse);
-      enregistrerJeton(reponse.accessToken, resterConnecte);
-      setUtilisateur(reponse.utilisateur);
-      return reponse.utilisateur;
-    },
-    [],
-  );
+  const login = useCallback(async (email: string, password: string, staySignedIn: boolean) => {
+    const response = await logIn(email, password);
+    saveToken(response.accessToken, staySignedIn);
+    setUser(response.user);
+    return response.user;
+  }, []);
 
-  const valeur = useMemo(
-    () => ({ utilisateur, chargement, connexion, deconnexion }),
-    [utilisateur, chargement, connexion, deconnexion],
-  );
+  const value = useMemo(() => ({ user, loading, login, logout }), [user, loading, login, logout]);
 
-  return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>;
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
-/** Relit le profil si un jeton existe. Jeton absent, expiré ou refusé : pas de session (null). */
-async function verifierSession(): Promise<Profil | null> {
-  if (!lireJeton()) return null;
+/** Reloads the profile if a token exists. Token missing, expired or refused: no session (null). */
+async function checkSession(): Promise<Profile | null> {
+  if (!readToken()) return null;
   try {
-    return await chargerProfil();
+    return await loadProfile();
   } catch {
-    effacerJeton();
+    clearToken();
     return null;
   }
 }
 
-/** Accès à la session dans n'importe quel composant client : const { utilisateur } = useAuth(); */
-export function useAuth(): ContexteAuth {
-  const contexte = useContext(Contexte);
-  if (!contexte) {
-    throw new Error('useAuth doit être utilisé à l’intérieur de <AuthProvider>.');
+/** Access to the session in any client component: const { user } = useAuth(); */
+export function useAuth(): AuthContext {
+  const context = useContext(Context);
+  if (!context) {
+    throw new Error('useAuth must be used inside <AuthProvider>.');
   }
-  return contexte;
+  return context;
 }

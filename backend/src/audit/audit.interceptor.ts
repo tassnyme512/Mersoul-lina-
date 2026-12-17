@@ -1,28 +1,28 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Observable, tap } from 'rxjs';
-import { AuditService, type ContexteAudit } from './audit.service.js';
+import { AuditService, type AuditContext } from './audit.service.js';
 import {
-  CLE_AUDIT_ACTION,
-  CLE_AUDIT_ENTITE,
-  CLE_SANS_AUDIT,
+  AUDIT_ACTION_KEY,
+  AUDIT_ENTITY_KEY,
+  SKIP_AUDIT_KEY,
 } from './decorators/audit.decorators.js';
-import type { UtilisateurConnecte } from '../auth/types/utilisateur-connecte.js';
+import type { AuthUser } from '../auth/types/auth-user.js';
 
-/** Méthode HTTP → nom de l'action inscrit dans le journal. */
+/** HTTP method → action name written to the log. */
 const ACTIONS: Record<string, string> = {
   POST: 'CREATION',
-  PUT: 'MODIFICATION',
-  PATCH: 'MODIFICATION',
-  DELETE: 'SUPPRESSION',
+  PUT: 'UPDATE',
+  PATCH: 'UPDATE',
+  DELETE: 'DELETION',
 };
 
 /**
- * Enregistre automatiquement dans le journal d'audit chaque action qui modifie des données
- * (POST, PUT, PATCH, DELETE), une fois qu'elle a réussi. Les simples lectures (GET) ne sont pas tracées.
+ * Automatically records in the audit log every action that changes data
+ * (POST, PUT, PATCH, DELETE), once it has succeeded. Plain reads (GET) are not logged.
  *
- * Enregistré : l'auteur, l'action, l'entité, son identifiant, le site, l'adresse IP,
- * l'état après l'action et, si le service l'a mémorisé (audit.memoriserAvant), l'état avant.
+ * Recorded: the author, the action, the entity, its id, the site, the IP address,
+ * the state after the action and, if the service remembered it (audit.rememberBefore), the state before.
  */
 @Injectable()
 export class AuditInterceptor implements NestInterceptor {
@@ -31,60 +31,60 @@ export class AuditInterceptor implements NestInterceptor {
     private readonly reflector: Reflector,
   ) {}
 
-  intercept(contexte: ExecutionContext, suite: CallHandler): Observable<unknown> {
-    const requete = contexte.switchToHttp().getRequest();
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    const request = context.switchToHttp().getRequest();
     const action =
-      this.reflector.getAllAndOverride<string>(CLE_AUDIT_ACTION, [
-        contexte.getHandler(),
-        contexte.getClass(),
-      ]) ?? ACTIONS[requete.method as string];
-    const ignorer = this.reflector.getAllAndOverride<boolean>(CLE_SANS_AUDIT, [
-      contexte.getHandler(),
-      contexte.getClass(),
+      this.reflector.getAllAndOverride<string>(AUDIT_ACTION_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]) ?? ACTIONS[request.method as string];
+    const ignore = this.reflector.getAllAndOverride<boolean>(SKIP_AUDIT_KEY, [
+      context.getHandler(),
+      context.getClass(),
     ]);
 
-    if (!action || ignorer) {
-      return suite.handle();
+    if (!action || ignore) {
+      return next.handle();
     }
 
-    const entite =
-      this.reflector.getAllAndOverride<string>(CLE_AUDIT_ENTITE, [
-        contexte.getHandler(),
-        contexte.getClass(),
-      ]) ?? contexte.getClass().name.replace(/Controller$/, '');
+    const entity =
+      this.reflector.getAllAndOverride<string>(AUDIT_ENTITY_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]) ?? context.getClass().name.replace(/Controller$/, '');
 
-    const memoire: ContexteAudit = {};
+    const memory: AuditContext = {};
 
-    // Le traitement de la requête s'exécute « dans » la mémoire de cette requête,
-    // pour que le service puisse y déposer les valeurs avant modification.
-    return new Observable((abonne) =>
-      this.audit.contexte.run(memoire, () =>
-        suite
+    // The request is handled "inside" this request's memory,
+    // so the service can store the values from before the change there.
+    return new Observable((subscribed) =>
+      this.audit.context.run(memory, () =>
+        next
           .handle()
           .pipe(
-            tap((reponse) => {
-              const utilisateur: UtilisateurConnecte | undefined = requete.utilisateur;
-              const resultat = (reponse ?? {}) as Record<string, unknown>;
-              const avant = (memoire.valeursAvant ?? {}) as Record<string, unknown>;
+            tap((response) => {
+              const user: AuthUser | undefined = request.user;
+              const result = (response ?? {}) as Record<string, unknown>;
+              const before = (memory.valuesBefore ?? {}) as Record<string, unknown>;
 
-              void this.audit.enregistrer({
+              void this.audit.save({
                 action,
-                entite,
-                entiteId: (resultat.id as string) ?? requete.params?.id ?? null,
-                utilisateurId: utilisateur?.id ?? null,
+                entity,
+                entityId: (result.id as string) ?? request.params?.id ?? null,
+                userId: user?.id ?? null,
                 siteId:
-                  requete.params?.siteId ??
-                  requete.body?.siteId ??
-                  (resultat.siteId as string) ??
-                  (avant.siteId as string) ??
+                  request.params?.siteId ??
+                  request.body?.siteId ??
+                  (result.siteId as string) ??
+                  (before.siteId as string) ??
                   null,
-                valeursAvant: memoire.valeursAvant,
-                valeursApres: reponse,
-                adresseIP: requete.ip ?? null,
+                valuesBefore: memory.valuesBefore,
+                valuesAfter: response,
+                ipAddress: request.ip ?? null,
               });
             }),
           )
-          .subscribe(abonne),
+          .subscribe(subscribed),
       ),
     );
   }

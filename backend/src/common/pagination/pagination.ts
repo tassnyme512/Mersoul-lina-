@@ -1,7 +1,7 @@
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 
-/** Paramètres de pagination communs à toutes les listes : ?page=1&taille=20 */
+/** Pagination parameters shared by every list: ?page=1&size=20 */
 export class PaginationDto {
   @IsOptional()
   @Type(() => Number)
@@ -14,20 +14,20 @@ export class PaginationDto {
   @IsInt()
   @Min(1)
   @Max(100)
-  taille?: number;
+  size?: number;
 }
 
-/** Forme de toutes les réponses de liste. */
+/** Shape of every list response. */
 export interface Page<T> {
   elements: T[];
   total: number;
   page: number;
-  taille: number;
+  size: number;
 }
 
-/** Convertit page/taille en skip/take pour Prisma. */
-export function versPrisma(pagination: PaginationDto) {
+/** Converts page/size to skip/take for Prisma. */
+export function toPrisma(pagination: PaginationDto) {
   const page = pagination.page ?? 1;
-  const taille = pagination.taille ?? 20;
-  return { page, taille, skip: (page - 1) * taille, take: taille };
+  const size = pagination.size ?? 20;
+  return { page, size, skip: (page - 1) * size, take: size };
 }

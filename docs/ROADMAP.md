@@ -1,17 +1,18 @@
-# Feuille de route du MVP
+# MVP roadmap
 
-Chaque tâche commence une fois la précédente validée et commitée.
+Each task starts once the previous one has been validated and committed.
 
-| #   | Tâche                                                                           | Cahier des charges        | État            |
-| --- | ------------------------------------------------------------------------------- | ------------------------- | --------------- |
-| 1   | Structure du projet (backend, frontend, Docker)                                 | –                         | Fait            |
-| 2   | Base de données : tables, liens, données de test                                | §5                        | Fait            |
-| 3   | Connexion, rôles, accès limité à ses sites, journal d'audit                     | ADM-02, US-01             | Fait            |
-| 4   | Gestion des sites, sociétés, membres, utilisateurs, emplacements, transporteurs | ADM-01, US-10             | Fait            |
-| 5   | Front : composants de la charte, navigation, écran de connexion                 | US-01                     | Fait            |
-| 6   | Réception d'un courrier                                                         | REC-01 à 09, US-02        | Fait            |
-| 7   | Email de notification avec QR code                                              | NOT-01 à 03, US-03, US-04 | Fait            |
-| 8   | Retrait : scan, identité, signature                                             | RET-01 à 05, US-05 à 07   | Fait            |
-| 9   | Relances automatiques                                                           | REL-01 à 05, US-08        | Fait            |
-| 10  | Tableau de bord                                                                 | DASH-01 à 03, US-09       | Fait, à valider |
-| 11  | Fonctions secondaires (P2)                                                      | P2                        | À faire         |
+| #   | Task                                                                    | Specification             | Status              |
+| --- | ----------------------------------------------------------------------- | ------------------------- | ------------------- |
+| 1   | Project structure (backend, frontend, Docker)                           | –                         | Done                |
+| 2   | Database: tables, relations, test data                                  | §5                        | Done                |
+| 3   | Login, roles, access limited to one's sites, audit log                  | ADM-02, US-01             | Done                |
+| 4   | Management of sites, companies, members, users, locations, carriers     | ADM-01, US-10             | Done                |
+| 5   | Frontend: design system components, navigation, login screen            | US-01                     | Done                |
+| 6   | Mail reception                                                          | REC-01 to 09, US-02       | Done                |
+| 7   | Notification email with QR code                                         | NOT-01 to 03, US-03, US-04 | Done               |
+| 8   | Pickup: scan, identity, signature                                       | RET-01 to 05, US-05 to 07 | Done                |
+| 9   | Automatic reminders                                                     | REL-01 to 05, US-08       | Done                |
+| 10  | Dashboard                                                               | DASH-01 to 03, US-09      | Done                |
+| –   | Code, database and documentation in English (interface stays in French) | –                         | Done, to be checked |
+| 11  | Secondary features (P2)                                                 | P2                        | To do               |

@@ -11,62 +11,59 @@ import {
 } from '@nestjs/common';
 import { Role } from '../generated/prisma/enums.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
-import { UtilisateurCourant } from '../auth/decorators/utilisateur-courant.decorator.js';
-import type { UtilisateurConnecte } from '../auth/types/utilisateur-connecte.js';
-import { AuditEntite } from '../audit/decorators/audit.decorators.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import type { AuthUser } from '../auth/types/auth-user.js';
+import { AuditEntity } from '../audit/decorators/audit.decorators.js';
 import { SitesService } from './sites.service.js';
-import { CreerSiteDto, ModifierSiteDto, ParametresSiteDto } from './dto/site.dto.js';
+import { CreateSiteDto, UpdateSiteDto, SiteSettingsDto } from './dto/site.dto.js';
 
 /**
- * Sites et délais de relance (ADM-01, REL-05).
- * Lecture : tout utilisateur connecté, sur ses sites. Écriture : super administrateur.
- * Le paramètre s'appelle :siteId pour que le SiteGuard vérifie l'accès automatiquement.
+ * Sites and reminder delays (ADM-01, REL-05).
+ * Read: any signed-in user, on their sites. Write: super administrator.
+ * The parameter is called :siteId so that SiteGuard checks access automatically.
  */
-@AuditEntite('Site')
+@AuditEntity('Site')
 @Controller('sites')
 export class SitesController {
   constructor(private readonly sites: SitesService) {}
 
   @Get()
-  lister(@UtilisateurCourant() utilisateur: UtilisateurConnecte) {
-    return this.sites.lister(utilisateur);
+  list(@CurrentUser() user: AuthUser) {
+    return this.sites.list(user);
   }
 
   @Get(':siteId')
-  trouver(@Param('siteId', ParseUUIDPipe) siteId: string) {
-    return this.sites.trouver(siteId);
+  find(@Param('siteId', ParseUUIDPipe) siteId: string) {
+    return this.sites.find(siteId);
   }
 
   @Post()
   @Roles(Role.SUPER_ADMIN)
-  creer(@Body() donnees: CreerSiteDto) {
-    return this.sites.creer(donnees);
+  create(@Body() data: CreateSiteDto) {
+    return this.sites.create(data);
   }
 
   @Patch(':siteId')
   @Roles(Role.SUPER_ADMIN)
-  modifier(@Param('siteId', ParseUUIDPipe) siteId: string, @Body() donnees: ModifierSiteDto) {
-    return this.sites.modifier(siteId, donnees);
+  update(@Param('siteId', ParseUUIDPipe) siteId: string, @Body() data: UpdateSiteDto) {
+    return this.sites.update(siteId, data);
   }
 
   @Delete(':siteId')
   @Roles(Role.SUPER_ADMIN)
-  supprimer(@Param('siteId', ParseUUIDPipe) siteId: string) {
-    return this.sites.supprimer(siteId);
+  remove(@Param('siteId', ParseUUIDPipe) siteId: string) {
+    return this.sites.remove(siteId);
   }
 
-  @Get(':siteId/parametres')
-  parametres(@Param('siteId', ParseUUIDPipe) siteId: string) {
-    return this.sites.parametres(siteId);
+  @Get(':siteId/settings')
+  settings(@Param('siteId', ParseUUIDPipe) siteId: string) {
+    return this.sites.settings(siteId);
   }
 
-  @Put(':siteId/parametres')
+  @Put(':siteId/settings')
   @Roles(Role.SUPER_ADMIN)
-  @AuditEntite('ParametreSite')
-  modifierParametres(
-    @Param('siteId', ParseUUIDPipe) siteId: string,
-    @Body() donnees: ParametresSiteDto,
-  ) {
-    return this.sites.modifierParametres(siteId, donnees);
+  @AuditEntity('SiteSettings')
+  updateSettings(@Param('siteId', ParseUUIDPipe) siteId: string, @Body() data: SiteSettingsDto) {
+    return this.sites.updateSettings(siteId, data);
   }
 }

@@ -8,47 +8,38 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { UtilisateurCourant } from '../auth/decorators/utilisateur-courant.decorator.js';
-import type { UtilisateurConnecte } from '../auth/types/utilisateur-connecte.js';
-import { AuditAction, AuditEntite } from '../audit/decorators/audit.decorators.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import type { AuthUser } from '../auth/types/auth-user.js';
+import { AuditAction, AuditEntity } from '../audit/decorators/audit.decorators.js';
 import { NotificationsService } from './notifications.service.js';
-import { CompteursNotificationsDto, ListerNotificationsDto } from './dto/notification.dto.js';
+import { NotificationCountersDto, ListNotificationsDto } from './dto/notification.dto.js';
 
 /**
- * Historique des notifications (NOT-03).
- * Tous les rôles connectés y ont accès, pour les courriers de leurs sites uniquement.
+ * Notification history (NOT-03).
+ * Every signed-in role can use it, for the mail of their sites only.
  */
-@AuditEntite('Notification')
+@AuditEntity('Notification')
 @Controller('notifications')
 export class NotificationsController {
   constructor(private readonly notifications: NotificationsService) {}
 
   /** GET /api/notifications?siteId=&statut=ECHEC&courrierId=&page=1 */
   @Get()
-  lister(
-    @UtilisateurCourant() utilisateur: UtilisateurConnecte,
-    @Query() filtres: ListerNotificationsDto,
-  ) {
-    return this.notifications.lister(utilisateur, filtres);
+  list(@CurrentUser() user: AuthUser, @Query() filters: ListNotificationsDto) {
+    return this.notifications.list(user, filters);
   }
 
-  /** GET /api/notifications/compteurs?siteId= → { echecs, enAttente } (pastille de la cloche). */
-  @Get('compteurs')
-  compteurs(
-    @UtilisateurCourant() utilisateur: UtilisateurConnecte,
-    @Query() filtres: CompteursNotificationsDto,
-  ) {
-    return this.notifications.compteurs(utilisateur, filtres);
+  /** GET /api/notifications/counters?siteId= → { failures, pending } (bell badge). */
+  @Get('counters')
+  counters(@CurrentUser() user: AuthUser, @Query() filters: NotificationCountersDto) {
+    return this.notifications.counters(user, filters);
   }
 
-  /** POST /api/notifications/:id/renvoyer : nouvel envoi immédiat, avec une nouvelle série de 3 essais. */
-  @AuditAction('RENVOI')
-  @Post(':id/renvoyer')
+  /** POST /api/notifications/:id/resend: immediate new send, with a new series of 3 attempts. */
+  @AuditAction('RESEND')
+  @Post(':id/resend')
   @HttpCode(HttpStatus.OK)
-  renvoyer(
-    @UtilisateurCourant() utilisateur: UtilisateurConnecte,
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
-    return this.notifications.renvoyer(utilisateur, id);
+  resend(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.notifications.resend(user, id);
   }
 }

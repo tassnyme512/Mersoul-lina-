@@ -1,57 +1,69 @@
 # Mersoul'lina
 
-Mersoul'lina est une application de bureau d'ordre pour un espace de travail partagé. Elle suit chaque courrier et chaque colis reçu pour les sociétés hébergées, de son arrivée à l'accueil jusqu'à son retrait signé par le destinataire.
+Mersoul'lina is a mail-room application for a shared workspace. It tracks every letter and parcel received for the hosted companies, from its arrival at the front desk to its pickup, signed by the recipient.
 
-## Le problème
+## The problem
 
-Un espace de travail partagé accueille de nombreuses sociétés sur plusieurs sites, en bureau privé, en open space ou en domiciliation. Chaque jour, l'accueil reçoit des lettres, des colis et des recommandés pour ces sociétés. Il faut savoir ce qui est arrivé, prévenir la bonne personne, relancer quand rien n'est récupéré, et prouver qui a retiré quoi et quand.
+A shared workspace hosts many companies across several sites, in private offices, open spaces or as a registered address (domiciliation). Every day, the front desk receives letters, parcels and registered mail for these companies. It has to know what has arrived, notify the right person, send reminders when nothing is collected, and prove who picked up what and when.
 
-## Ce que fait l'application
+## What the application does
 
-- **Réception** : l'accueil enregistre chaque courrier entrant (lettre, colis, recommandé, cadeau, document confidentiel), avec sa société destinataire, son transporteur, des photos, son emplacement de rangement, sa priorité et son niveau de confidentialité.
-- **Notification** : le destinataire est prévenu par email, avec un QR code qui servira à retirer son courrier.
-- **Retrait** : au comptoir, l'accueil scanne le code, vérifie la pièce d'identité (CIN, passeport, permis, carte de séjour) et recueille une signature. Le retrait est enregistré comme preuve.
-- **Relances** : un courrier qui n'est pas récupéré déclenche des rappels automatiques, puis une alerte au manager du site. Il peut ensuite être marqué « à retourner ».
-- **Incidents** : un courrier endommagé, perdu ou mal adressé est signalé et suivi.
-- **Courrier sortant** : les envois préparés pour les sociétés sont suivis jusqu'à leur livraison.
-- **Tableau de bord** : chaque site voit le volume reçu, les courriers en attente et les retards.
-- **Traçabilité** : chaque action importante est inscrite dans un journal d'audit.
+- **Reception**: the front desk records each incoming item (letter, parcel, registered mail, gift, confidential document), with its recipient company, its carrier, photos, its storage location, its priority and its confidentiality level.
+- **Notification**: the recipient is notified by email, with a QR code used to collect the item.
+- **Pickup**: at the counter, the front desk scans the code, checks the ID document (national ID card, passport, driving license, residence permit) and collects a signature. The pickup is recorded as proof.
+- **Reminders**: an item that is not collected triggers automatic reminders, then an alert to the site manager. It can then be marked "to return".
+- **Incidents**: a damaged, lost or misaddressed item is reported and tracked.
+- **Outgoing mail**: items prepared for the companies are tracked until delivery.
+- **Dashboard**: each site sees the volume received, the pending mail and the delays.
+- **Traceability**: every important action is written to an audit log.
 
-Le cycle de vie d'un courrier est le suivant : reçu → notifié → relancé → retiré, ou à retourner → retourné.
+The lifecycle of an item is: received → notified → reminded → picked up, or to return → returned.
 
-## Qui l'utilise
+## Who uses it
 
-| Rôle | Ce qu'il fait |
+| Role | What they do |
 | --- | --- |
-| Réceptionniste | Enregistre les arrivées et remet les courriers, sur son site |
-| Manager | Supervise un site : sociétés, emplacements, retards, alertes |
-| Super administrateur | Gère tous les sites, les utilisateurs et les paramètres |
+| Receptionist | Records arrivals and hands over mail, on their site |
+| Manager | Supervises a site: companies, locations, delays, alerts |
+| Super administrator | Manages every site, the users and the settings |
 
-Chaque utilisateur ne voit que les sites auxquels il est rattaché.
+Each user only sees the sites they are assigned to.
 
-## Technique
+The user interface is in French (the users' language); the code, the database and the documentation are in English.
 
-- **Backend** : API NestJS (TypeScript), base PostgreSQL via Prisma
-- **Frontend** : Next.js (React, TypeScript)
-- **Services** : stockage de fichiers compatible S3 (RustFS) pour les photos et signatures, Mailpit pour tester les emails
-- Le tout s'exécute avec Docker Compose
+## Tech stack
+
+- **Backend**: NestJS API (TypeScript), PostgreSQL database through Prisma
+- **Frontend**: Next.js (React, TypeScript)
+- **Services**: S3-compatible file storage (RustFS) for photos and signatures, Mailpit to test emails
+- Everything runs with Docker Compose
 
 ```
 Mersoul-lina-/
-├── backend/             API NestJS
-├── frontend/            interface Next.js
-├── docs/                architecture et feuille de route
-├── postman/             requêtes pour tester l'API
-├── docker-compose.yml   services du projet
-└── DESIGN.md            charte graphique
+├── backend/             NestJS API
+├── frontend/            Next.js interface
+├── docs/                architecture and roadmap
+├── postman/             requests to test the API
+├── docker-compose.yml   project services
+└── DESIGN.md            design system
 ```
 
-## Tester l'API
+## Getting started
 
-Importer `postman/collections/Mersoullina.postman_collection.json` dans Postman, puis lancer **Auth / Connexion** : le jeton est enregistré automatiquement pour les autres requêtes.
+1. Copy the environment file: `cp .env.example .env`
+2. Start the services: `docker compose up -d db storage mailpit`
+3. Backend (in `backend/`): `npm install --legacy-peer-deps`, `npm run db:migrate`, `npm run db:seed`, then `npm run start:dev`
+4. Frontend (in `frontend/`): `npm install`, then `npm run dev`, and open http://localhost:3000
+5. Optional demo data (reminders, 30-day history): `npm run db:demo` in `backend/`
 
-Tests du backend (dans `backend/`) : `npm test` (tests unitaires) et `npm run test:e2e` (tests de bout en bout ; la base Docker doit tourner avec les données de test).
+Test accounts (password `Mersoullina@2026`): `admin@startupvillage.tn`, `manager.tunis@startupvillage.tn`, `accueil.tunis@startupvillage.tn`.
 
-## État du projet
+## Testing the API
 
-Le projet est en cours de développement. La structure et la base de données sont en place, les fonctionnalités arrivent étape par étape : voir [docs/ROADMAP.md](docs/ROADMAP.md). L'organisation du code est décrite dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Import `postman/collections/Mersoullina.postman_collection.json` into Postman, then run **Auth / Login**: the token is saved automatically for the other requests.
+
+Backend tests (in `backend/`): `npm test` (unit tests) and `npm run test:e2e` (end-to-end tests; the Docker database must be running with the test data).
+
+## Project status
+
+The project is under development. The structure and the database are in place, and features arrive step by step: see [docs/ROADMAP.md](docs/ROADMAP.md). The code organization is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

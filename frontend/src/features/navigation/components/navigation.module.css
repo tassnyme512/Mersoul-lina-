@@ -1,6 +1,6 @@
-/* Barre de navigation (DESIGN.md §1 et §4 : barre de verre en haut). */
+/* Navigation bar (DESIGN.md §1 and §4: glass bar at the top). */
 
-.cadre {
+.frame {
   min-height: 100vh;
   padding: 20px;
   display: flex;
@@ -8,7 +8,7 @@
   gap: 16px;
 }
 
-.contenu {
+.content {
   width: 100%;
   max-width: var(--ml-max-width);
   margin: 0 auto;
@@ -17,7 +17,7 @@
   gap: 16px;
 }
 
-.barre {
+.bar {
   width: 100%;
   max-width: var(--ml-max-width);
   margin: 0 auto;
@@ -29,7 +29,7 @@
   gap: 14px;
 }
 
-.lienLogo {
+.logoLink {
   color: var(--ml-ink);
 }
 
@@ -40,7 +40,7 @@
   margin: 0 auto;
 }
 
-.entree {
+.entry {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -53,12 +53,12 @@
   transition: background 0.2s ease;
 }
 
-.entree:hover {
+.entry:hover {
   background: rgba(255, 255, 255, 0.6);
   color: var(--ml-ink);
 }
 
-.entree[aria-current='page'] {
+.entry[aria-current='page'] {
   background: var(--ml-indigo);
   color: #ffffff;
   box-shadow: 0 6px 16px rgba(20, 20, 43, 0.25);
@@ -71,7 +71,7 @@
   margin-left: auto;
 }
 
-/* Tablette : logo et actions sur la première ligne, menu sur la deuxième. */
+/* Tablet: logo and actions on the first row, menu on the second. */
 @media (max-width: 1200px) {
   .menu {
     order: 3;
@@ -81,7 +81,7 @@
   }
 }
 
-.rond {
+.round {
   position: relative;
   width: 40px;
   height: 40px;
@@ -94,7 +94,7 @@
   color: var(--ml-ink);
 }
 
-.pastilleCloche {
+.bellBadge {
   position: absolute;
   top: -4px;
   right: -4px;
@@ -112,11 +112,11 @@
   box-shadow: 0 0 0 2px #ffffff;
 }
 
-.compte {
+.account {
   position: relative;
 }
 
-.boutonCompte {
+.accountButton {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -129,7 +129,7 @@
   cursor: pointer;
 }
 
-.menuCompte {
+.accountMenu {
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
@@ -146,23 +146,23 @@
   box-shadow: 0 18px 44px rgba(20, 20, 43, 0.14);
 }
 
-.identite {
+.identity {
   padding: 10px 12px;
   border-bottom: 1px solid var(--ml-hairline);
   margin-bottom: 4px;
 }
 
-.identite strong {
+.identity strong {
   display: block;
   font-size: 14px;
 }
 
-.identite span {
+.identity span {
   font-size: 12.5px;
   color: var(--ml-text-secondary);
 }
 
-.actionCompte {
+.accountAction {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -176,11 +176,11 @@
   cursor: pointer;
 }
 
-.actionCompte:hover {
+.accountAction:hover {
   background: rgba(91, 95, 239, 0.08);
 }
 
-.chargement {
+.loading {
   min-height: 100vh;
   display: flex;
   align-items: center;

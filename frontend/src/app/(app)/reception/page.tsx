@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { PageNouveauCourrier } from '@/features/reception/components/PageNouveauCourrier';
+import { NewMailPage } from '@/features/reception/components/NewMailPage';
 
 export const metadata: Metadata = { title: "Nouveau courrier · Mersoul'lina" };
 
 export default function Page() {
-  return <PageNouveauCourrier />;
+  return <NewMailPage />;
 }

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { PageNotifications } from '@/features/notifications/components/PageNotifications';
+import { NotificationsPage } from '@/features/notifications/components/NotificationsPage';
 
 export const metadata: Metadata = { title: "Notifications · Mersoul'lina" };
 
 export default function Page() {
-  return <PageNotifications />;
+  return <NotificationsPage />;
 }

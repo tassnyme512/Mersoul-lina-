@@ -1,273 +1,275 @@
 /**
- * Données de test pour le développement.
- * Lancer : npm run db:seed
- * Le script peut être relancé sans créer de doublons (upsert sur les champs uniques).
+ * Test data for development.
+ * Run: npm run db:seed
+ * The script can be run again without creating duplicates (upsert on the unique fields).
  */
 import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
-import { PrismaClient, Role, TypeContrat } from '../src/generated/prisma/client.js';
+import { PrismaClient, Role, ContractType } from '../src/generated/prisma/client.js';
 
 try {
   process.loadEnvFile('../.env');
 } catch {
-  // Variables déjà fournies par l'environnement (Docker).
+  // Variables already provided by the environment (Docker).
 }
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
-/** Mot de passe commun à tous les comptes de test. Ne jamais l'utiliser en production. */
-const MOT_DE_PASSE_TEST = 'Mersoullina@2026';
+/** Password shared by every test account. Never use it in production. */
+const TEST_PASSWORD = 'Mersoullina@2026';
 
 const SITES = [
   {
     code: 'TUN',
-    nom: 'Startup Village Tunis',
-    adresse: 'Rue du Lac Biwa, Les Berges du Lac',
-    ville: 'Tunis',
-    telephone: '+216 71 000 001',
-    horairesRetrait: 'Du lundi au vendredi, 9h – 18h',
+    name: 'Startup Village Tunis',
+    address: 'Rue du Lac Biwa, Les Berges du Lac',
+    city: 'Tunis',
+    phone: '+216 71 000 001',
+    pickupHours: 'Du lundi au vendredi, 9h – 18h',
   },
   {
     code: 'CHA',
-    nom: 'Startup Village La Charguia',
-    adresse: 'Rue de l’Énergie solaire, Charguia 1',
-    ville: 'Tunis',
-    telephone: '+216 71 000 002',
-    horairesRetrait: 'Du lundi au vendredi, 8h30 – 17h30',
+    name: 'Startup Village La Charguia',
+    address: 'Rue de l’Énergie solaire, Charguia 1',
+    city: 'Tunis',
+    phone: '+216 71 000 002',
+    pickupHours: 'Du lundi au vendredi, 8h30 – 17h30',
   },
 ];
 
-const EMPLACEMENTS = [
-  { code: 'A1', libelle: 'Étagère A – niveau 1', capacite: 20 },
-  { code: 'A2', libelle: 'Étagère A – niveau 2', capacite: 20 },
-  { code: 'B1', libelle: 'Étagère B – colis volumineux', capacite: 8 },
-  { code: 'S1', libelle: 'Armoire sécurisée', capacite: 10 },
+const LOCATIONS = [
+  { code: 'A1', label: 'Étagère A – niveau 1', capacity: 20 },
+  { code: 'A2', label: 'Étagère A – niveau 2', capacity: 20 },
+  { code: 'B1', label: 'Étagère B – colis volumineux', capacity: 8 },
+  { code: 'S1', label: 'Armoire sécurisée', capacity: 10 },
 ];
 
-const TRANSPORTEURS = [
-  { nom: 'La Poste Tunisienne', urlSuivi: 'https://www.poste.tn' },
-  { nom: 'Rapid-Poste', urlSuivi: 'https://www.poste.tn' },
-  { nom: 'Aramex', urlSuivi: 'https://www.aramex.com/track' },
-  { nom: 'DHL Express', urlSuivi: 'https://www.dhl.com/tn-fr/home/suivi.html' },
+const CARRIERS = [
+  { name: 'La Poste Tunisienne', trackingUrl: 'https://www.poste.tn' },
+  { name: 'Rapid-Poste', trackingUrl: 'https://www.poste.tn' },
+  { name: 'Aramex', trackingUrl: 'https://www.aramex.com/track' },
+  { name: 'DHL Express', trackingUrl: 'https://www.dhl.com/tn-fr/home/suivi.html' },
 ];
 
-const SOCIETES: Record<
+const COMPANIES: Record<
   string,
   {
-    raisonSociale: string;
-    matriculeFiscal: string;
+    companyName: string;
+    taxId: string;
     email: string;
-    numeroBureau: string | null;
-    typeContrat: TypeContrat;
-    membres: { prenom: string; nom: string; email: string }[];
+    officeNumber: string | null;
+    contractType: ContractType;
+    members: { firstName: string; lastName: string; email: string }[];
   }[]
 > = {
-  // Sociétés réelles liées à Startup Village (noms publics). Matricules, bureaux et membres : fictifs.
-  // Emails en .test : aucun vrai email ne peut partir vers ces entreprises, même par erreur.
+  // Real companies linked to Startup Village (public names). Tax ids, offices and members: fictional.
+  // Emails end in .test: no real email can go to these companies, even by mistake.
   TUN: [
     {
-      raisonSociale: 'Medianet',
-      matriculeFiscal: '1234567A/A/M/000',
+      companyName: 'Medianet',
+      taxId: '1234567A/A/M/000',
       email: 'contact@medianet.test',
-      numeroBureau: 'B-101',
-      typeContrat: TypeContrat.BUREAU_PRIVE,
-      membres: [
-        { prenom: 'Sarra', nom: 'Ben Ali', email: 'sarra.benali@medianet.test' },
-        { prenom: 'Youssef', nom: 'Trabelsi', email: 'youssef.trabelsi@medianet.test' },
+      officeNumber: 'B-101',
+      contractType: ContractType.PRIVATE_OFFICE,
+      members: [
+        { firstName: 'Sarra', lastName: 'Ben Ali', email: 'sarra.benali@medianet.test' },
+        { firstName: 'Youssef', lastName: 'Trabelsi', email: 'youssef.trabelsi@medianet.test' },
       ],
     },
     {
-      raisonSociale: 'IFM',
-      matriculeFiscal: '2345678B/A/M/000',
+      companyName: 'IFM',
+      taxId: '2345678B/A/M/000',
       email: 'contact@ifm.test',
-      numeroBureau: 'B-108',
-      typeContrat: TypeContrat.BUREAU_PRIVE,
-      membres: [
-        { prenom: 'Amine', nom: 'Gharbi', email: 'amine.gharbi@ifm.test' },
-        { prenom: 'Rim', nom: 'Hadded', email: 'rim.hadded@ifm.test' },
+      officeNumber: 'B-108',
+      contractType: ContractType.PRIVATE_OFFICE,
+      members: [
+        { firstName: 'Amine', lastName: 'Gharbi', email: 'amine.gharbi@ifm.test' },
+        { firstName: 'Rim', lastName: 'Hadded', email: 'rim.hadded@ifm.test' },
       ],
     },
     {
-      raisonSociale: 'Cochef',
-      matriculeFiscal: '3456789C/A/M/000',
+      companyName: 'Cochef',
+      taxId: '3456789C/A/M/000',
       email: 'contact@cochef.test',
-      numeroBureau: 'OS-12',
-      typeContrat: TypeContrat.OPEN_SPACE,
-      membres: [{ prenom: 'Leila', nom: 'Mansour', email: 'leila.mansour@cochef.test' }],
+      officeNumber: 'OS-12',
+      contractType: ContractType.OPEN_SPACE,
+      members: [{ firstName: 'Leila', lastName: 'Mansour', email: 'leila.mansour@cochef.test' }],
     },
     {
-      raisonSociale: 'WYNKD',
-      matriculeFiscal: '6789012F/A/M/000',
+      companyName: 'WYNKD',
+      taxId: '6789012F/A/M/000',
       email: 'hello@wynkd.test',
-      numeroBureau: 'OS-15',
-      typeContrat: TypeContrat.OPEN_SPACE,
-      membres: [{ prenom: 'Salma', nom: 'Dridi', email: 'salma.dridi@wynkd.test' }],
+      officeNumber: 'OS-15',
+      contractType: ContractType.OPEN_SPACE,
+      members: [{ firstName: 'Salma', lastName: 'Dridi', email: 'salma.dridi@wynkd.test' }],
     },
     {
-      raisonSociale: 'Emely',
-      matriculeFiscal: '7890123G/A/M/000',
+      companyName: 'Emely',
+      taxId: '7890123G/A/M/000',
       email: 'contact@emely.test',
-      numeroBureau: null,
-      typeContrat: TypeContrat.DOMICILIATION,
-      membres: [{ prenom: 'Hela', nom: 'Ben Salah', email: 'hela.bensalah@emely.test' }],
+      officeNumber: null,
+      contractType: ContractType.DOMICILIATION,
+      members: [{ firstName: 'Hela', lastName: 'Ben Salah', email: 'hela.bensalah@emely.test' }],
     },
   ],
   CHA: [
     {
-      raisonSociale: 'Keef',
-      matriculeFiscal: '4567890D/A/M/000',
+      companyName: 'Keef',
+      taxId: '4567890D/A/M/000',
       email: 'team@keef.test',
-      numeroBureau: 'C-201',
-      typeContrat: TypeContrat.BUREAU_PRIVE,
-      membres: [
-        { prenom: 'Mehdi', nom: 'Jaziri', email: 'mehdi.jaziri@keef.test' },
-        { prenom: 'Ines', nom: 'Bouaziz', email: 'ines.bouaziz@keef.test' },
+      officeNumber: 'C-201',
+      contractType: ContractType.PRIVATE_OFFICE,
+      members: [
+        { firstName: 'Mehdi', lastName: 'Jaziri', email: 'mehdi.jaziri@keef.test' },
+        { firstName: 'Ines', lastName: 'Bouaziz', email: 'ines.bouaziz@keef.test' },
       ],
     },
     {
-      raisonSociale: 'Vegana',
-      matriculeFiscal: '5678901E/A/M/000',
+      companyName: 'Vegana',
+      taxId: '5678901E/A/M/000',
       email: 'contact@vegana.test',
-      numeroBureau: 'C-204',
-      typeContrat: TypeContrat.BUREAU_PRIVE,
-      membres: [{ prenom: 'Karim', nom: 'Hammami', email: 'karim.hammami@vegana.test' }],
+      officeNumber: 'C-204',
+      contractType: ContractType.PRIVATE_OFFICE,
+      members: [{ firstName: 'Karim', lastName: 'Hammami', email: 'karim.hammami@vegana.test' }],
     },
     {
-      raisonSociale: 'Citrustech',
-      matriculeFiscal: '9012345J/A/M/000',
+      companyName: 'Citrustech',
+      taxId: '9012345J/A/M/000',
       email: 'contact@citrustech.test',
-      numeroBureau: 'OS-03',
-      typeContrat: TypeContrat.OPEN_SPACE,
-      membres: [{ prenom: 'Bilel', nom: 'Mejri', email: 'bilel.mejri@citrustech.test' }],
+      officeNumber: 'OS-03',
+      contractType: ContractType.OPEN_SPACE,
+      members: [{ firstName: 'Bilel', lastName: 'Mejri', email: 'bilel.mejri@citrustech.test' }],
     },
     {
-      raisonSociale: 'Weefarm',
-      matriculeFiscal: '8901234H/A/M/000',
+      companyName: 'Weefarm',
+      taxId: '8901234H/A/M/000',
       email: 'contact@weefarm.test',
-      numeroBureau: null,
-      typeContrat: TypeContrat.DOMICILIATION,
-      membres: [{ prenom: 'Yasmine', nom: 'Ferchichi', email: 'yasmine.ferchichi@weefarm.test' }],
+      officeNumber: null,
+      contractType: ContractType.DOMICILIATION,
+      members: [
+        { firstName: 'Yasmine', lastName: 'Ferchichi', email: 'yasmine.ferchichi@weefarm.test' },
+      ],
     },
   ],
 };
 
 async function main() {
-  const motDePasse = await bcrypt.hash(MOT_DE_PASSE_TEST, 10);
-  const sitesParCode: Record<string, string> = {};
+  const password = await bcrypt.hash(TEST_PASSWORD, 10);
+  const sitesByCode: Record<string, string> = {};
 
-  // 1. Sites, paramètres de relance et emplacements
-  for (const donnees of SITES) {
+  // 1. Sites, reminder settings and locations
+  for (const data of SITES) {
     const site = await prisma.site.upsert({
-      where: { code: donnees.code },
-      update: donnees,
-      create: { ...donnees, parametres: { create: {} } },
+      where: { code: data.code },
+      update: data,
+      create: { ...data, settings: { create: {} } },
     });
-    sitesParCode[site.code] = site.id;
+    sitesByCode[site.code] = site.id;
 
-    for (const emplacement of EMPLACEMENTS) {
-      await prisma.emplacement.upsert({
-        where: { siteId_code: { siteId: site.id, code: emplacement.code } },
-        update: emplacement,
-        create: { ...emplacement, siteId: site.id },
+    for (const location of LOCATIONS) {
+      await prisma.location.upsert({
+        where: { siteId_code: { siteId: site.id, code: location.code } },
+        update: location,
+        create: { ...location, siteId: site.id },
       });
     }
   }
 
-  // 2. Transporteurs (communs à tous les sites)
-  for (const transporteur of TRANSPORTEURS) {
-    await prisma.transporteur.upsert({
-      where: { nom: transporteur.nom },
-      update: transporteur,
-      create: transporteur,
+  // 2. Carriers (shared by every site)
+  for (const carrier of CARRIERS) {
+    await prisma.carrier.upsert({
+      where: { name: carrier.name },
+      update: carrier,
+      create: carrier,
     });
   }
 
-  // 3. Sociétés et membres
-  for (const [codeSite, societes] of Object.entries(SOCIETES)) {
-    for (const { membres, ...donnees } of societes) {
-      const societe = await prisma.societe.upsert({
-        where: { matriculeFiscal: donnees.matriculeFiscal },
-        update: donnees,
-        create: { ...donnees, siteId: sitesParCode[codeSite] },
+  // 3. Companies and members
+  for (const [siteCode, companies] of Object.entries(COMPANIES)) {
+    for (const { members, ...data } of companies) {
+      const company = await prisma.company.upsert({
+        where: { taxId: data.taxId },
+        update: data,
+        create: { ...data, siteId: sitesByCode[siteCode] },
       });
 
-      for (const membre of membres) {
-        await prisma.membre.upsert({
-          where: { societeId_email: { societeId: societe.id, email: membre.email } },
-          update: membre,
-          create: { ...membre, societeId: societe.id },
+      for (const member of members) {
+        await prisma.member.upsert({
+          where: { companyId_email: { companyId: company.id, email: member.email } },
+          update: member,
+          create: { ...member, companyId: company.id },
         });
       }
 
-      // Les membres retirés de cette liste sont désactivés (pas supprimés : ils peuvent avoir des courriers).
-      await prisma.membre.updateMany({
-        where: { societeId: societe.id, email: { notIn: membres.map((m) => m.email) } },
-        data: { actif: false },
+      // Members removed from this list are deactivated (not deleted: they may have mail).
+      await prisma.member.updateMany({
+        where: { companyId: company.id, email: { notIn: members.map((m) => m.email) } },
+        data: { active: false },
       });
     }
   }
 
-  // 4. Utilisateurs : un super admin (tous les sites), puis un manager et un réceptionniste par site
-  const utilisateurs = [
+  // 4. Users: a super admin (every site), then a manager and a receptionist per site
+  const users = [
     {
-      prenom: 'Admin',
-      nom: 'Système',
+      firstName: 'Admin',
+      lastName: 'Système',
       email: 'admin@startupvillage.tn',
       role: Role.SUPER_ADMIN,
       sites: ['TUN', 'CHA'],
     },
     {
-      prenom: 'Nadia',
-      nom: 'Khelifi',
+      firstName: 'Nadia',
+      lastName: 'Khelifi',
       email: 'manager.tunis@startupvillage.tn',
       role: Role.MANAGER,
       sites: ['TUN'],
     },
     {
-      prenom: 'Omar',
-      nom: 'Saidi',
+      firstName: 'Omar',
+      lastName: 'Saidi',
       email: 'manager.charguia@startupvillage.tn',
       role: Role.MANAGER,
       sites: ['CHA'],
     },
     {
-      prenom: 'Rania',
-      nom: 'Ayari',
+      firstName: 'Rania',
+      lastName: 'Ayari',
       email: 'accueil.tunis@startupvillage.tn',
-      role: Role.RECEPTIONNISTE,
+      role: Role.RECEPTIONIST,
       sites: ['TUN'],
     },
     {
-      prenom: 'Hatem',
-      nom: 'Chaabane',
+      firstName: 'Hatem',
+      lastName: 'Chaabane',
       email: 'accueil.charguia@startupvillage.tn',
-      role: Role.RECEPTIONNISTE,
+      role: Role.RECEPTIONIST,
       sites: ['CHA'],
     },
   ];
 
-  for (const { sites, ...donnees } of utilisateurs) {
-    const liens = sites.map((code) => ({ id: sitesParCode[code] }));
-    await prisma.utilisateur.upsert({
-      where: { email: donnees.email },
-      update: { ...donnees, sites: { set: liens } },
-      create: { ...donnees, motDePasse, sites: { connect: liens } },
+  for (const { sites, ...data } of users) {
+    const links = sites.map((code) => ({ id: sitesByCode[code] }));
+    await prisma.user.upsert({
+      where: { email: data.email },
+      update: { ...data, sites: { set: links } },
+      create: { ...data, password, sites: { connect: links } },
     });
   }
 
-  console.log('Données de test créées :');
+  console.log('Test data created:');
   console.log(
-    `- ${SITES.length} sites, ${EMPLACEMENTS.length} emplacements par site, ${TRANSPORTEURS.length} transporteurs`,
+    `- ${SITES.length} sites, ${LOCATIONS.length} locations per site, ${CARRIERS.length} carriers`,
   );
-  console.log(`- ${Object.values(SOCIETES).flat().length} sociétés et leurs membres`);
-  console.log(`- ${utilisateurs.length} utilisateurs (mot de passe : ${MOT_DE_PASSE_TEST})`);
+  console.log(`- ${Object.values(COMPANIES).flat().length} companies and their members`);
+  console.log(`- ${users.length} users (password: ${TEST_PASSWORD})`);
 }
 
 main()
-  .catch((erreur) => {
-    console.error(erreur);
+  .catch((error) => {
+    console.error(error);
     process.exitCode = 1;
   })
   .finally(() => prisma.$disconnect());

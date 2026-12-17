@@ -1,53 +1,53 @@
 import type { Role } from '@/shared/constants/enums';
 import { api } from './api';
 
-export interface SiteResume {
+export interface SiteSummary {
   id: string;
   code: string;
-  nom: string;
+  name: string;
 }
 
-/** Profil de l'utilisateur connecté, tel que renvoyé par le backend (jamais de mot de passe). */
-export interface Profil {
+/** Profile of the signed-in user, as returned by the backend (never a password). */
+export interface Profile {
   id: string;
-  nom: string;
-  prenom: string;
+  lastName: string;
+  firstName: string;
   email: string;
   role: Role;
-  actif: boolean;
-  sites: SiteResume[];
+  active: boolean;
+  sites: SiteSummary[];
 }
 
-export interface ReponseConnexion {
+export interface LoginResponse {
   accessToken: string;
-  utilisateur: Profil;
+  user: Profile;
 }
 
 /** POST /api/auth/connexion */
-export function seConnecter(email: string, motDePasse: string) {
-  return api<ReponseConnexion>('/auth/connexion', {
+export function logIn(email: string, password: string) {
+  return api<LoginResponse>('/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ email, motDePasse }),
+    body: JSON.stringify({ email, password }),
   });
 }
 
 /** GET /api/auth/moi */
-export function chargerProfil() {
-  return api<Profil>('/auth/moi');
+export function loadProfile() {
+  return api<Profile>('/auth/me');
 }
 
-/** POST /api/auth/mot-de-passe-oublie : envoie le lien par email (réponse identique si l'email est inconnu). */
-export function demanderReinitialisation(email: string) {
-  return api<{ message: string }>('/auth/mot-de-passe-oublie', {
+/** POST /api/auth/forgot-password: sends the link by email (same response if the email is unknown). */
+export function requestReset(email: string) {
+  return api<{ message: string }>('/auth/forgot-password', {
     method: 'POST',
     body: JSON.stringify({ email }),
   });
 }
 
-/** POST /api/auth/reinitialiser-mot-de-passe : nouveau mot de passe, avec le jeton du lien reçu. */
-export function reinitialiserMotDePasse(jeton: string, motDePasse: string) {
-  return api<{ message: string; email: string }>('/auth/reinitialiser-mot-de-passe', {
+/** POST /api/auth/reset-password: new password, with the token from the received link. */
+export function resetPassword(token: string, password: string) {
+  return api<{ message: string; email: string }>('/auth/reset-password', {
     method: 'POST',
-    body: JSON.stringify({ jeton, motDePasse }),
+    body: JSON.stringify({ token, password }),
   });
 }

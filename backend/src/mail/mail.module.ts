@@ -1,7 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { MailService } from './mail.service.js';
 
-/** Global : MailService est disponible dans toutes les fonctionnalités (notifications, mot de passe…). */
+/** Global: MailService is available to every feature (notifications, password…). */
 @Global()
 @Module({
   providers: [MailService],

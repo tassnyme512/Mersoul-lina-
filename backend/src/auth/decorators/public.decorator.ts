@@ -1,13 +1,13 @@
 import { SetMetadata } from '@nestjs/common';
 
-export const CLE_PUBLIC = 'public';
+export const PUBLIC_KEY = 'public';
 
 /**
- * Rend une route accessible sans être connecté.
- * Par défaut, toutes les routes de l'API exigent une connexion.
+ * Makes a route reachable without being signed in.
+ * By default, every API route requires a login.
  *
  * @example
  * @Public()
  * @Get('health')
  */
-export const Public = () => SetMetadata(CLE_PUBLIC, true);
+export const Public = () => SetMetadata(PUBLIC_KEY, true);

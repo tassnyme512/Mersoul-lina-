@@ -4,99 +4,99 @@ import { Reflector } from '@nestjs/core';
 import { defer, lastValueFrom, of } from 'rxjs';
 import { AuditInterceptor } from './audit.interceptor.js';
 
-class SocietesController {}
+class CompaniesController {}
 
-function preparer(
-  methode: string,
-  metadonnees: Record<string, unknown> = {},
-  traitement?: (audit: { memoriserAvant: (valeur: unknown) => void }) => unknown,
+function prepare(
+  method: string,
+  metadata: Record<string, unknown> = {},
+  processing?: (audit: { rememberBefore: (value: unknown) => void }) => unknown,
 ) {
-  const contexteAudit = new AsyncLocalStorage<{ valeursAvant?: unknown }>();
+  const auditContext = new AsyncLocalStorage<{ valuesBefore?: unknown }>();
   const audit = {
-    enregistrer: vi.fn().mockResolvedValue(undefined),
-    contexte: contexteAudit,
-    memoriserAvant: (valeur: unknown) => {
-      const memoire = contexteAudit.getStore();
-      if (memoire) memoire.valeursAvant = valeur;
+    save: vi.fn().mockResolvedValue(undefined),
+    context: auditContext,
+    rememberBefore: (value: unknown) => {
+      const memory = auditContext.getStore();
+      if (memory) memory.valuesBefore = value;
     },
   };
   const reflector = {
-    getAllAndOverride: vi.fn((cle: string) => metadonnees[cle]),
+    getAllAndOverride: vi.fn((key: string) => metadata[key]),
   } as unknown as Reflector;
-  const intercepteur = new AuditInterceptor(audit as never, reflector);
+  const interceptor = new AuditInterceptor(audit as never, reflector);
 
-  const requete = {
-    method: methode,
+  const request = {
+    method: method,
     ip: '10.0.0.5',
     params: {},
-    body: { siteId: 'site-tunis', raisonSociale: 'Nouvelle SARL' },
-    utilisateur: { id: 'u1' },
+    body: { siteId: 'site-tunis', companyName: 'Nouvelle SARL' },
+    user: { id: 'u1' },
   };
-  const contexte = {
-    switchToHttp: () => ({ getRequest: () => requete }),
+  const context = {
+    switchToHttp: () => ({ getRequest: () => request }),
     getHandler: () => undefined,
-    getClass: () => SocietesController,
+    getClass: () => CompaniesController,
   } as unknown as ExecutionContext;
-  const suite: CallHandler = {
+  const next: CallHandler = {
     handle: () =>
       defer(() => {
-        traitement?.(audit);
-        return of({ id: 'soc-1', siteId: 'site-tunis', motDePasse: 'ne-doit-pas-sortir' });
+        processing?.(audit);
+        return of({ id: 'soc-1', siteId: 'site-tunis', password: 'ne-doit-pas-sortir' });
       }),
   };
 
-  return { audit, intercepteur, contexte, suite };
+  return { audit, interceptor, context, next };
 }
 
 describe('AuditInterceptor', () => {
-  it('enregistre une création (POST) avec auteur, entité, site et IP', async () => {
-    const { audit, intercepteur, contexte, suite } = preparer('POST');
-    await lastValueFrom(intercepteur.intercept(contexte, suite));
+  it('records a creation (POST) with author, entity, site and IP', async () => {
+    const { audit, interceptor, context, next } = prepare('POST');
+    await lastValueFrom(interceptor.intercept(context, next));
 
-    expect(audit.enregistrer).toHaveBeenCalledWith(
+    expect(audit.save).toHaveBeenCalledWith(
       expect.objectContaining({
         action: 'CREATION',
-        entite: 'Societes',
-        entiteId: 'soc-1',
-        utilisateurId: 'u1',
+        entity: 'Companies',
+        entityId: 'soc-1',
+        userId: 'u1',
         siteId: 'site-tunis',
-        adresseIP: '10.0.0.5',
+        ipAddress: '10.0.0.5',
       }),
     );
   });
 
-  it('utilise le nom d’action de @AuditAction() à la place de la méthode HTTP', async () => {
-    const { audit, intercepteur, contexte, suite } = preparer('POST', {
-      'audit:action': 'VALIDATION_RETOUR',
+  it('uses the action name from @AuditAction() instead of the HTTP method', async () => {
+    const { audit, interceptor, context, next } = prepare('POST', {
+      'audit:action': 'RETURN_VALIDATION',
     });
-    await lastValueFrom(intercepteur.intercept(contexte, suite));
-    expect(audit.enregistrer).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'VALIDATION_RETOUR' }),
+    await lastValueFrom(interceptor.intercept(context, next));
+    expect(audit.save).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'RETURN_VALIDATION' }),
     );
   });
 
-  it('n’enregistre pas les lectures (GET)', async () => {
-    const { audit, intercepteur, contexte, suite } = preparer('GET');
-    await lastValueFrom(intercepteur.intercept(contexte, suite));
-    expect(audit.enregistrer).not.toHaveBeenCalled();
+  it('does not record reads (GET)', async () => {
+    const { audit, interceptor, context, next } = prepare('GET');
+    await lastValueFrom(interceptor.intercept(context, next));
+    expect(audit.save).not.toHaveBeenCalled();
   });
 
-  it('respecte @SansAudit()', async () => {
-    const { audit, intercepteur, contexte, suite } = preparer('POST', { 'audit:ignorer': true });
-    await lastValueFrom(intercepteur.intercept(contexte, suite));
-    expect(audit.enregistrer).not.toHaveBeenCalled();
+  it('respects @SkipAudit()', async () => {
+    const { audit, interceptor, context, next } = prepare('POST', { 'audit:ignorer': true });
+    await lastValueFrom(interceptor.intercept(context, next));
+    expect(audit.save).not.toHaveBeenCalled();
   });
 
-  it('inscrit les valeurs avant mémorisées par le service (modification)', async () => {
-    const { audit, intercepteur, contexte, suite } = preparer('PATCH', {}, (service) =>
-      service.memoriserAvant({ raisonSociale: 'Ancien nom' }),
+  it('records the "before" values remembered by the service (update)', async () => {
+    const { audit, interceptor, context, next } = prepare('PATCH', {}, (service) =>
+      service.rememberBefore({ companyName: 'Ancien nom' }),
     );
-    await lastValueFrom(intercepteur.intercept(contexte, suite));
+    await lastValueFrom(interceptor.intercept(context, next));
 
-    expect(audit.enregistrer).toHaveBeenCalledWith(
+    expect(audit.save).toHaveBeenCalledWith(
       expect.objectContaining({
-        action: 'MODIFICATION',
-        valeursAvant: { raisonSociale: 'Ancien nom' },
+        action: 'UPDATE',
+        valuesBefore: { companyName: 'Ancien nom' },
       }),
     );
   });

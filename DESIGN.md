@@ -1,101 +1,102 @@
 # DESIGN.md — Mersoul'lina
 
-Application de bureau d'ordre (courrier entrant) pour Startup Village, sites de Tunis et de La Charguia.
-Maquette de référence : « Mersoul'lina - Maquettes » (18 écrans). En cas de doute, la maquette fait foi.
+Mail-room application (incoming mail) for Startup Village, Tunis and La Charguia sites.
+Reference mockup: "Mersoul'lina - Maquettes" (18 screens). When in doubt, the mockup wins.
+The interface is in French: the labels quoted below are the texts shown on screen.
 
-## 1. Principes
+## 1. Principles
 
-- **Clair avant tout.** Chaque écran montre l'information nécessaire, pas plus. Peu de texte, des chiffres lisibles, des icônes.
-- **Glassmorphisme sobre.** Panneaux de verre translucide sur un fond lavande. Pas de lueur (glow), pas de dégradé violet criard, pas de gros chiffre décoratif sans contexte.
-- **Vivant, pas statique.** Les mouvements servent le sens (barres qui se remplissent, signature qui se dessine, scan qui balaie). Tout est désactivé avec `prefers-reduced-motion`.
-- **Une interface sobre et soignée.** Pas d'emoji, pas de cartes toutes identiques, pas de bulles flottantes, pas de grille de 4 chiffres identiques sans hiérarchie.
-- **Navigation en haut.** Barre de verre : logo, 8 entrées, bascule de site (Tunis / La Charguia), notifications, avatar.
+- **Clarity first.** Each screen shows the information needed, no more. Little text, readable figures, icons.
+- **Restrained glassmorphism.** Translucent glass panels on a lavender background. No glow, no garish purple gradient, no big decorative number without context.
+- **Alive, not static.** Motion serves meaning (bars that fill up, a signature that draws itself, a scan that sweeps). Everything is disabled with `prefers-reduced-motion`.
+- **A restrained, polished interface.** No emoji, no identical cards, no floating bubbles, no grid of 4 identical numbers without hierarchy.
+- **Navigation at the top.** Glass bar: logo, 8 entries, site switch (Tunis / La Charguia), notifications, avatar.
 
-## 2. Couleurs
+## 2. Colors
 
-| Rôle | Valeur |
+| Role | Value |
 |---|---|
-| Encre (texte, boutons sombres) | `#14142B` |
-| Texte secondaire | `#55577A` (contraste ≥ 4,5:1 sur le fond) |
-| Texte courant sur verre | `#2A2B45` |
-| Indigo (action principale, données) | `#5B5FEF` |
-| Lavande (donnée secondaire, accents) | `#A9ABFF` |
-| Lien | `#3B3DB8` |
-| Fond de page | `#ECEDF6` + deux halos lavande (haut gauche, droite) |
+| Ink (text, dark buttons) | `#14142B` |
+| Secondary text | `#55577A` (contrast ≥ 4.5:1 on the background) |
+| Body text on glass | `#2A2B45` |
+| Indigo (primary action, data) | `#5B5FEF` |
+| Lavender (secondary data, accents) | `#A9ABFF` |
+| Link | `#3B3DB8` |
+| Page background | `#ECEDF6` + two lavender halos (top left, right) |
 
-### Statuts de courrier (`StatutCourrier`)
+### Mail statuses (`MailStatus`)
 
-| Statut | Fond | Texte |
+| Status | Background | Text |
 |---|---|---|
-| Reçu | `#E7E8F2` | `#3A3B5C` |
-| Notifié | `#E2E3FC` | `#4046C8` |
-| Relancé | `#FBEBCB` | `#8A5A0B` |
-| Retiré | `#DDF1E4` | `#22663E` |
-| À retourner | `#F9DEDE` | `#A12C2C` |
-| Retourné | `#E7E8F2` | `#55577A` |
+| Received ("Reçu") | `#E7E8F2` | `#3A3B5C` |
+| Notified ("Notifié") | `#E2E3FC` | `#4046C8` |
+| Reminded ("Relancé") | `#FBEBCB` | `#8A5A0B` |
+| Picked up ("Retiré") | `#DDF1E4` | `#22663E` |
+| To return ("À retourner") | `#F9DEDE` | `#A12C2C` |
+| Returned ("Retourné") | `#E7E8F2` | `#55577A` |
 
-### Ancienneté (relances)
+### Age (reminders)
 
-0–2 jours `#5B5FEF` · J+3 `#E0A93B` · J+7 `#D68C1E` · J+10 `#E2693D` · J+15 `#E04848`
+0–2 days `#5B5FEF` · D+3 `#E0A93B` · D+7 `#D68C1E` · D+10 `#E2693D` · D+15 `#E04848`
 
-Ne jamais porter le sens par la couleur seule : toujours un libellé ou une icône à côté.
+Never carry meaning through color alone: always a label or an icon next to it.
 
-## 3. Typographie
+## 3. Typography
 
-- **Titres, chiffres clés :** Bricolage Grotesque, 700, interlettrage −0.02 à −0.035em.
-- **Texte, tableaux, formulaires :** Schibsted Grotesk, 400–700.
-- Titre de page 40 px · titre de carte 19 px · texte 14–15 px · légendes 12.5 px.
-- **Minimum 12 px.** Chiffres en `font-variant-numeric: tabular-nums`.
-- En-têtes de tableau : 12 px, majuscules, interlettrage 0.04em, `#55577A`.
+- **Titles, key figures:** Bricolage Grotesque, 700, letter spacing −0.02 to −0.035em.
+- **Text, tables, forms:** Schibsted Grotesk, 400–700.
+- Page title 40 px · card title 19 px · text 14–15 px · captions 12.5 px.
+- **Minimum 12 px.** Figures in `font-variant-numeric: tabular-nums`.
+- Table headers: 12 px, uppercase, letter spacing 0.04em, `#55577A`.
 
-## 4. Composants
+## 4. Components
 
-- **Panneau de verre `.g`** : dégradé blanc 66 % → 32 %, `backdrop-filter: blur(28px) saturate(170%)`, bordure blanche 75 %, reflet intérieur, ombre `0 18px 44px rgba(20,20,43,.09)`, rayon 28 px.
-- **Barre de navigation** : verre, rayon 22 px. Entrée active en pastille encre. Pastille indigo pour les compteurs (Courriers 37, Relances 8).
-- **Bouton** : pilule. Primaire indigo, sombre encre, secondaire verre. Petit format 13 px.
-- **Pastille de statut** : pilule avec point coloré, voir tableau des statuts.
-- **Onglets secondaires** (Administration) : pilule de verre, onglet actif encre.
-- **Contrôle segmenté** : 7 jours / 30 jours, Normale / Urgente, Standard / Confidentiel.
-- **Champ** : hauteur 52 px, rayon 14 px, icône à gauche, libellé 12.5 px au-dessus.
-- **Tableau** : sans bordures verticales, filet horizontal `rgba(20,20,43,.08)`, survol blanc translucide, ligne sélectionnée indigo 10 %.
-- **Avatar** : rond avec initiales, 5 teintes pastel (lavande, pêche, menthe, sable, lilas).
-- **Icônes** : trait 1.8 px, 24 px, bouts arrondis (jeu d'icônes maison).
-- **Jauge horizontale** : barre arrondie 8–14 px, animation `ml-grow`.
-- **QR code** : sur fond blanc, coins arrondis, mention « usage unique ».
-- **Barre d'action flottante** : fond encre, apparaît à la sélection de courriers (remise groupée).
+- **Glass panel `.g`**: white gradient 66% → 32%, `backdrop-filter: blur(28px) saturate(170%)`, 75% white border, inner highlight, shadow `0 18px 44px rgba(20,20,43,.09)`, radius 28 px.
+- **Navigation bar**: glass, radius 22 px. Active entry as an ink pill. Indigo badge for counters (Courriers 37, Relances 8).
+- **Button**: pill. Primary indigo, dark ink, secondary glass. Small size 13 px.
+- **Status badge**: pill with a colored dot, see the status table.
+- **Secondary tabs** (Administration): glass pill, active tab ink.
+- **Segmented control**: 7 jours / 30 jours, Normale / Urgente, Standard / Confidentiel.
+- **Field**: height 52 px, radius 14 px, icon on the left, 12.5 px label above.
+- **Table**: no vertical borders, horizontal rule `rgba(20,20,43,.08)`, translucent white hover, selected row 10% indigo.
+- **Avatar**: round with initials, 5 pastel tints (lavender, peach, mint, sand, lilac).
+- **Icons**: 1.8 px stroke, 24 px, rounded ends (in-house icon set).
+- **Horizontal gauge**: rounded bar 8–14 px, `ml-grow` animation.
+- **QR code**: on a white background, rounded corners, "usage unique" notice.
+- **Floating action bar**: ink background, appears when mails are selected (grouped handover).
 
-## 5. Mise en page
+## 5. Layout
 
-- Largeur maximale 1400 px, marges 20 px, grille de 12 colonnes, espace 16 px.
-- Ordre type d'un écran : titre + action principale, chiffres clés, graphique ou liste principale, tâches à traiter, tableau récent.
-- Le bouton de l'action principale est toujours en haut à droite (Nouveau courrier, Exporter en CSV).
+- Maximum width 1400 px, 20 px margins, 12-column grid, 16 px gap.
+- Typical screen order: title + primary action, key figures, chart or main list, tasks to handle, recent table.
+- The primary action button is always at the top right (Nouveau courrier, Exporter en CSV).
 
-## 6. Mouvement
+## 6. Motion
 
-`ml-rise` (barres), `ml-grow` (jauges), `ml-draw` (signature, tracés), `ml-pop` (apparition), `ml-scan` (numérisation), `ml-dot` et `ml-flap` (logo), survol des tuiles : léger relèvement de 4 px.
-Durées de 0.25 s (survol) à 1.6 s (tracés). Rien ne boucle sans raison.
+`ml-rise` (bars), `ml-grow` (gauges), `ml-draw` (signature, strokes), `ml-pop` (appearance), `ml-scan` (scanning), `ml-dot` and `ml-flap` (logo), tile hover: slight 4 px lift.
+Durations from 0.25 s (hover) to 1.6 s (strokes). Nothing loops without a reason.
 
 ## 7. Logo
 
-Une enveloppe dont le rabat dessine un M ; le point lavande en haut à droite signifie « un courrier pour nous ». Pastille encre, rayon 32 %, animation lente du point et du rabat.
+An envelope whose flap draws an M; the lavender dot at the top right means "a mail for us". Ink badge, 32% radius, slow animation of the dot and the flap.
 
-## 8. Écrans (18)
+## 8. Screens (18)
 
-| Groupe | Écrans |
+| Group | Screens |
 |---|---|
-| Accès et pilotage | Connexion · Tableau de bord · Courriers |
-| Suivi | Détail d'un courrier · Relances et non-retrait · Courrier sortant |
-| Réception | Nouveau courrier (5 étapes) · Numérisation (domiciliation) · Email au membre |
-| Retrait | Scanner le QR code · Remise et signature · Preuve de remise |
-| Sociétés | Sociétés et membres (import CSV) |
-| Administration | Équipe et droits · Sites et délais · Emplacements et transporteurs · Incidents · Journal d'audit |
+| Access and overview | Login · Dashboard · Mail |
+| Follow-up | Mail detail · Reminders and uncollected mail · Outgoing mail |
+| Reception | New mail (5 steps) · Scanning (domiciliation) · Email to the member |
+| Pickup | Scan the QR code · Handover and signature · Proof of handover |
+| Companies | Companies and members (CSV import) |
+| Administration | Team and rights · Sites and delays · Locations and carriers · Incidents · Audit log |
 
-Correspondance avec le cahier des charges : REC (Nouveau courrier, Numérisation), NOT (Email, Détail), RET (Scan, Remise, Preuve), REL (Relances, Sites), SOR (Sortants), DASH (Tableau de bord), ADM (Équipe, Sociétés, Emplacements, Incidents, Audit).
+Mapping to the specification: REC (New mail, Scanning), NOT (Email, Detail), RET (Scan, Handover, Proof), REL (Reminders, Sites), SOR (Outgoing), DASH (Dashboard), ADM (Team, Companies, Locations, Incidents, Audit).
 
-## 9. À ne pas faire
+## 9. Do not
 
-- Pas de vue d'emplacements en bulles ni de salle 3D : l'emplacement se choisit avec des tuiles de remplissage.
-- Pas de texte sous 12 px, pas de contraste sous 4,5:1.
-- Pas d'effet de lueur, pas de gros chiffres sans libellé.
-- Pas de nouvelles couleurs de statut : réutiliser le tableau du §2.
-- Un document confidentiel n'affiche ni photo ni description (règle métier, à respecter aussi dans l'interface).
+- No bubble view of locations and no 3D room: the location is chosen with fill tiles.
+- No text under 12 px, no contrast under 4.5:1.
+- No glow effect, no big numbers without a label.
+- No new status colors: reuse the table in §2.
+- A confidential document shows neither a photo nor a description (business rule, to be respected in the interface too).
