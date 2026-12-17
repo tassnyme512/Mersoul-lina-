@@ -1,5 +1,8 @@
-import { PartialType } from '@nestjs/mapped-types';
+import { OmitType, PartialType } from '@nestjs/mapped-types';
+import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsBoolean,
   IsEmail,
   IsEnum,
@@ -7,10 +10,29 @@ import {
   IsString,
   IsUUID,
   MinLength,
+  ValidateNested,
 } from 'class-validator';
 import { ContractType } from '../../generated/prisma/enums.js';
 import { PaginationDto } from '../../common/pagination/pagination.js';
 import { ToBoolean } from '../../common/dto/active-filter.js';
+
+/** A first member, entered on the "New company" screen. */
+export class NewMemberDto {
+  @IsString()
+  @MinLength(1)
+  lastName: string;
+
+  @IsString()
+  @MinLength(1)
+  firstName: string;
+
+  @IsEmail()
+  email: string;
+
+  @IsOptional()
+  @IsString()
+  phone?: string;
+}
 
 export class CreateCompanyDto {
   @IsUUID()
@@ -37,10 +59,20 @@ export class CreateCompanyDto {
 
   @IsEnum(ContractType)
   contractType: ContractType;
+
+  /** Optional: members created together with the company. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(100)
+  @ValidateNested({ each: true })
+  @Type(() => NewMemberDto)
+  members?: NewMemberDto[];
 }
 
 /** Update: every field is optional, and a company can be reactivated (active: true). */
-export class UpdateCompanyDto extends PartialType(CreateCompanyDto) {
+export class UpdateCompanyDto extends PartialType(
+  OmitType(CreateCompanyDto, ['members'] as const),
+) {
   @IsOptional()
   @IsBoolean()
   active?: boolean;

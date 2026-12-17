@@ -5,6 +5,7 @@ import { AuditService } from '../audit/audit.service.js';
 import type { AuthUser } from '../auth/types/auth-user.js';
 import { filterBySites, checkSiteAccess } from '../common/site-access/site-access.js';
 import { toPrisma, type Page } from '../common/pagination/pagination.js';
+import { IN_STOCK_STATUSES } from '../incoming-mails/incoming-mails.service.js';
 import { MemberEntity } from './entities/member.entity.js';
 import type { CreateMemberDto, ListMembersDto, UpdateMemberDto } from './dto/member.dto.js';
 
@@ -16,7 +17,10 @@ export class MembersService {
   ) {}
 
   /** A member has no siteId: we filter on their company's site. */
-  async list(user: AuthUser, filters: ListMembersDto): Promise<Page<MemberEntity>> {
+  async list(
+    user: AuthUser,
+    filters: ListMembersDto,
+  ): Promise<Page<MemberEntity & { pendingCount: number }>> {
     const { page, size, skip, take } = toPrisma(filters);
     const search = filters.search?.trim();
     const where: Prisma.MemberWhereInput = {
@@ -43,10 +47,22 @@ export class MembersService {
         orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
         skip,
         take,
+        // Mail still waiting at the front desk for this member (companies screen).
+        include: {
+          _count: { select: { mails: { where: { status: { in: IN_STOCK_STATUSES } } } } },
+        },
       }),
       this.prisma.member.count({ where }),
     ]);
-    return { elements: rows.map((row) => new MemberEntity(row)), total, page, size };
+    return {
+      elements: rows.map(({ _count, ...row }) => ({
+        ...new MemberEntity(row),
+        pendingCount: _count.mails,
+      })),
+      total,
+      page,
+      size,
+    };
   }
 
   async find(user: AuthUser, id: string) {

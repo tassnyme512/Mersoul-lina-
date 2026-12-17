@@ -335,6 +335,36 @@ export function resetEmail(
   return { subject, html, text };
 }
 
+/** Email sent to a new staff account: link to choose a first password (valid 7 days). */
+export function invitationEmail(
+  firstName: string,
+  link: string,
+): {
+  subject: string;
+  html: string;
+  text: string;
+} {
+  const subject = "Votre compte Mersoul'lina";
+  const html = frame(
+    subject,
+    `<p style="margin:0 0 14px;">Bonjour ${escape(firstName)},</p>
+     <p style="margin:0 0 18px;">Un compte Mersoul'lina vient d'être créé pour vous. Cliquez sur le bouton ci-dessous pour choisir votre mot de passe et vous connecter.</p>
+     <p style="margin:24px 0;text-align:center;">
+       <a href="${escape(link)}" style="display:inline-block;padding:14px 26px;border-radius:999px;background:${INDIGO};color:#ffffff;font-weight:bold;text-decoration:none;">Activer mon compte</a>
+     </p>
+     <p style="margin:0;color:${GRAY};font-size:13px;">Ce lien est valable 7 jours et ne fonctionne qu'une fois.</p>`,
+  );
+  const text = [
+    `Bonjour ${firstName},`,
+    '',
+    "Un compte Mersoul'lina vient d'être créé pour vous. Ouvrez ce lien pour choisir votre mot de passe :",
+    link,
+    '',
+    "Ce lien est valable 7 jours et ne fonctionne qu'une fois.",
+  ].join('\n');
+  return { subject, html, text };
+}
+
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

@@ -20,6 +20,8 @@ interface AuthContext {
   loading: boolean;
   login: (email: string, password: string, staySignedIn: boolean) => Promise<Profile>;
   logout: () => void;
+  /** Replaces the profile kept in memory (e.g. after a name change on the "My account" screen). */
+  updateProfile: (profile: Profile) => void;
 }
 
 const Context = createContext<AuthContext | null>(null);
@@ -62,7 +64,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return response.user;
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, logout }), [user, loading, login, logout]);
+  const updateProfile = useCallback((profile: Profile) => setUser(profile), []);
+
+  const value = useMemo(
+    () => ({ user, loading, login, logout, updateProfile }),
+    [user, loading, login, logout, updateProfile],
+  );
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

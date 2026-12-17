@@ -31,7 +31,7 @@ export class StorageService implements OnModuleInit {
     this.client = new S3Client({
       endpoint: config.get<string>('S3_ENDPOINT', 'http://localhost:9000'),
       region: 'us-east-1',
-      forcePathStyle: true, // Obligatoire pour RustFS / MinIO : http://hote/bucket/cle
+      forcePathStyle: true, // Required for RustFS / MinIO: http://host/bucket/key
       credentials: {
         accessKeyId: config.get<string>('S3_ACCESS_KEY', ''),
         secretAccessKey: config.get<string>('S3_SECRET_KEY', ''),

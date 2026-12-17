@@ -16,7 +16,7 @@ import { PrismaService } from '../src/prisma/prisma.service.js';
 import { MailService } from '../src/mail/mail.service.js';
 
 const PASSWORD = 'Mersoullina@2026';
-/** Plus petite image PNG valide (1 × 1 pixel). */
+/** Smallest valid PNG image (1 × 1 pixel). */
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
   'base64',

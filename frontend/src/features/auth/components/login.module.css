@@ -8,7 +8,7 @@
   gap: 20px;
 }
 
-/* ── Panneau de marque (gauche) ─────────────────── */
+/* ── Brand panel (left) ────────────────────────── */
 .brand {
   flex: 1 1 520px;
   min-height: 620px;
@@ -100,7 +100,7 @@
   animation: ml-bob 5s ease-in-out infinite;
 }
 
-/* ── Formulaire (droite) ────────────────────────── */
+/* ── Form (right) ──────────────────────────────── */
 .formArea {
   flex: 1 1 420px;
   display: flex;

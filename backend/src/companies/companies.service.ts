@@ -5,6 +5,7 @@ import { AuditService } from '../audit/audit.service.js';
 import type { AuthUser } from '../auth/types/auth-user.js';
 import { filterBySites, checkSiteAccess } from '../common/site-access/site-access.js';
 import { toPrisma, type Page } from '../common/pagination/pagination.js';
+import { IN_STOCK_STATUSES } from '../incoming-mails/incoming-mails.service.js';
 import { CompanyEntity } from './entities/company.entity.js';
 import type { CreateCompanyDto, ListCompaniesDto, UpdateCompanyDto } from './dto/company.dto.js';
 
@@ -15,7 +16,10 @@ export class CompaniesService {
     private readonly audit: AuditService,
   ) {}
 
-  async list(user: AuthUser, filters: ListCompaniesDto): Promise<Page<CompanyEntity>> {
+  async list(
+    user: AuthUser,
+    filters: ListCompaniesDto,
+  ): Promise<Page<CompanyEntity & { memberCount: number; pendingCount: number }>> {
     const { page, size, skip, take } = toPrisma(filters);
     const where: Prisma.CompanyWhereInput = {
       ...filterBySites(user),
@@ -28,10 +32,33 @@ export class CompaniesService {
     };
 
     const [rows, total] = await Promise.all([
-      this.prisma.company.findMany({ where, orderBy: { companyName: 'asc' }, skip, take }),
+      this.prisma.company.findMany({
+        where,
+        orderBy: { companyName: 'asc' },
+        skip,
+        take,
+        // Active members and mail still waiting at the front desk (companies screen).
+        include: {
+          _count: {
+            select: {
+              members: { where: { active: true } },
+              mails: { where: { status: { in: IN_STOCK_STATUSES } } },
+            },
+          },
+        },
+      }),
       this.prisma.company.count({ where }),
     ]);
-    return { elements: rows.map((row) => new CompanyEntity(row)), total, page, size };
+    return {
+      elements: rows.map(({ _count, ...row }) => ({
+        ...new CompanyEntity(row),
+        memberCount: _count.members,
+        pendingCount: _count.mails,
+      })),
+      total,
+      page,
+      size,
+    };
   }
 
   /** Loads a company, checking that the user has access to its site. */
@@ -41,8 +68,24 @@ export class CompaniesService {
     return new CompanyEntity(company);
   }
 
-  async create(data: CreateCompanyDto) {
-    return new CompanyEntity(await this.prisma.company.create({ data: data }));
+  /** Creates the company, and its first members if any, in a single transaction. */
+  async create({ members, ...data }: CreateCompanyDto) {
+    const company = await this.prisma.company.create({
+      data: {
+        ...data,
+        ...(members?.length
+          ? {
+              members: {
+                create: members.map((member) => ({
+                  ...member,
+                  email: member.email.trim().toLowerCase(),
+                })),
+              },
+            }
+          : {}),
+      },
+    });
+    return new CompanyEntity(company);
   }
 
   async update(user: AuthUser, id: string, data: UpdateCompanyDto) {

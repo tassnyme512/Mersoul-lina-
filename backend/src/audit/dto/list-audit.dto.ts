@@ -1,7 +1,11 @@
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, IsUUID, Max, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, IsUUID, Max, Min } from 'class-validator';
 
-/** Audit log filters: GET /api/audit?siteId=…&entity=…&page=1&size=20 */
+/** Filter chips of the audit screen. */
+export const AUDIT_CATEGORIES = ['MAIL', 'PICKUP', 'CORRECTION', 'SETTINGS', 'LOGIN'] as const;
+export type AuditCategory = (typeof AUDIT_CATEGORIES)[number];
+
+/** Audit log filters: GET /api/audit?siteId=…&entity=…&category=MAIL&page=1&size=20 */
 export class ListAuditDto {
   @IsOptional()
   @IsUUID()
@@ -10,6 +14,11 @@ export class ListAuditDto {
   @IsOptional()
   @IsString()
   entity?: string;
+
+  /** Group of actions: mail, pickups, corrections, settings or logins. */
+  @IsOptional()
+  @IsIn(AUDIT_CATEGORIES)
+  category?: AuditCategory;
 
   @IsOptional()
   @Type(() => Number)
@@ -21,6 +30,6 @@ export class ListAuditDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(100)
+  @Max(500)
   size?: number;
 }

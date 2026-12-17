@@ -127,7 +127,7 @@ export class DashboardService {
       }),
     ]);
 
-    // ── DASH-02 : en attente, dont plus de 7 jours, par statut ──
+    // ── DASH-02: pending, including over 7 days, by status ──
     const old = (c: { receivedAt: Date }) => calendarDays(c.receivedAt, now) > AGE_THRESHOLD;
     const byStatus = { RECEIVED: 0, NOTIFIED: 0, REMINDED: 0, TO_RETURN: 0 } as Record<
       string,

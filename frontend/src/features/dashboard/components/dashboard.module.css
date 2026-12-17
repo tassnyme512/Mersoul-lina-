@@ -6,7 +6,7 @@
   gap: var(--ml-gap);
 }
 
-/* ── Grilles ─────────────────────────────────────── */
+/* ── Grids ───────────────────────────────────────── */
 .topRow {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -56,7 +56,7 @@
   }
 }
 
-/* ── Cartes ──────────────────────────────────────── */
+/* ── Cards ───────────────────────────────────────── */
 .card {
   display: flex;
   flex-direction: column;
@@ -393,7 +393,7 @@
   color: var(--ml-ink);
 }
 
-/* ── Histogramme ─────────────────────────────────── */
+/* ── Histogram ───────────────────────────────────── */
 .volumeFigure {
   margin: 4px 0 8px;
   font: 700 34px/1 var(--ml-font-display);
@@ -712,7 +712,7 @@
   background: var(--ml-indigo);
 }
 
-/* ── Tableaux ───────────────────────────────────── */
+/* ── Tables ─────────────────────────────────────── */
 .scrollTable {
   overflow-x: auto;
 }

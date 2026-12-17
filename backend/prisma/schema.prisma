@@ -120,7 +120,7 @@ model Site {
   locations         Location[]
   users             User[]
   mails             IncomingMail[]
-  courriersSortants OutgoingMail[]
+  outgoingMails OutgoingMail[]
   auditLogs         AuditLog[]
 
   @@map("sites")
@@ -161,7 +161,7 @@ model Company {
   site              Site           @relation(fields: [siteId], references: [id])
   members           Member[]
   mails             IncomingMail[]
-  courriersSortants OutgoingMail[]
+  outgoingMails OutgoingMail[]
 
   @@index([siteId])
   @@index([companyName])
@@ -204,10 +204,10 @@ model User {
 
   /// Sites the user is assigned to (at least one).
   sites                Site[]
-  courriersEnregistres IncomingMail[]
-  courriersSortants    OutgoingMail[]
-  retraitsEffectues    Pickup[]
-  incidentsDeclares    Incident[]
+  registeredMails IncomingMail[]
+  outgoingMails        OutgoingMail[]
+  performedPickups     Pickup[]
+  declaredIncidents    Incident[]
   auditLogs            AuditLog[]
 
   @@map("users")
@@ -241,7 +241,7 @@ model Carrier {
   active      Boolean @default(true)
 
   mails             IncomingMail[]
-  courriersSortants OutgoingMail[]
+  outgoingMails OutgoingMail[]
 
   @@map("carriers")
 }
@@ -381,7 +381,7 @@ model Incident {
 }
 
 // ─────────────────────────────────────────────
-// Courrier sortant (phase 2)
+// Outgoing mail (phase 2)
 // ─────────────────────────────────────────────
 
 /// Item sent by a company from the front desk (SOR-01 to SOR-03).

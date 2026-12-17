@@ -6,7 +6,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { UserEntity } from '../users/entities/user.entity.js';
 import { MailService } from '../mail/mail.service.js';
-import { resetEmail } from '../notifications/email-templates.js';
+import { invitationEmail, resetEmail } from '../notifications/email-templates.js';
 import type { LoginDto } from './dto/login.dto.js';
 import type { TokenPayload, AuthUser } from './types/auth-user.js';
 
@@ -24,6 +24,8 @@ const SITE_SUMMARIES = { select: { id: true, code: true, name: true } } as const
 /** Token of the "forgot password" link: 30 minutes, single use (see resetSecret). */
 const RESET_LINK_DURATION = '30m';
 const RESET_PURPOSE = 'reset';
+/** Invitation link of a new account: 7 days, single use as well. */
+const INVITATION_LINK_DURATION = '7d';
 
 interface ResetTokenPayload {
   sub: string;
@@ -136,16 +138,7 @@ export class AuthService {
     });
     if (!user || !user.active) return;
 
-    const content: ResetTokenPayload = {
-      sub: user.id,
-      purpose: RESET_PURPOSE,
-    };
-    const token = await this.jwt.signAsync(content, {
-      secret: this.resetSecret(user.password),
-      expiresIn: RESET_LINK_DURATION,
-    });
-    const frontendUrl = this.config.get<string>('FRONTEND_URL', 'http://localhost:3000');
-    const link = `${frontendUrl}/reset-password?token=${encodeURIComponent(token)}`;
+    const link = await this.passwordLink(user.id, user.password, RESET_LINK_DURATION);
 
     // Sent without waiting: the response takes the same time whether the account exists or not.
     void this.mail
@@ -193,6 +186,69 @@ export class AuthService {
     });
     // The screen then signs in automatically with this email and the new password.
     return { email: user.email };
+  }
+
+  /**
+   * Invitation of a new account (sent by the super administrator):
+   * the email contains a link, valid 7 days, to choose a first password.
+   * Throws if the email could not be sent, so the screen can say so.
+   */
+  async sendInvitation(userId: string): Promise<void> {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const link = await this.passwordLink(user.id, user.password, INVITATION_LINK_DURATION);
+    await this.mail.send({ to: user.email, ...invitationEmail(user.firstName, link) });
+  }
+
+  /** Profile screen: the user's latest logins (date and IP address). */
+  recentLogins(userId: string) {
+    return this.audit.logins(userId);
+  }
+
+  /** Profile screen: the user changes their own name. */
+  async updateProfile(userId: string, data: { firstName?: string; lastName?: string }) {
+    const before = await this.profile(userId);
+    this.audit.rememberBefore({ firstName: before.firstName, lastName: before.lastName });
+    await this.prisma.user.update({ where: { id: userId }, data });
+    return this.profile(userId);
+  }
+
+  /** Profile screen: the user changes their own password, after typing the current one. */
+  async changeOwnPassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+    ipAddress: string | null,
+  ): Promise<void> {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!(await bcrypt.compare(currentPassword, user.password))) {
+      throw new BadRequestException('Le mot de passe actuel est incorrect.');
+    }
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { password: await bcrypt.hash(newPassword, 10) },
+    });
+    await this.audit.save({
+      action: 'PASSWORD_CHANGED',
+      entity: 'User',
+      entityId: userId,
+      userId,
+      ipAddress,
+    });
+  }
+
+  /** Link to the "New password" screen, signed with the account's own secret. */
+  private async passwordLink(
+    userId: string,
+    passwordHash: string,
+    duration: typeof RESET_LINK_DURATION | typeof INVITATION_LINK_DURATION,
+  ) {
+    const content: ResetTokenPayload = { sub: userId, purpose: RESET_PURPOSE };
+    const token = await this.jwt.signAsync(content, {
+      secret: this.resetSecret(passwordHash),
+      expiresIn: duration,
+    });
+    const frontendUrl = this.config.get<string>('FRONTEND_URL', 'http://localhost:3000');
+    return `${frontendUrl}/reset-password?token=${encodeURIComponent(token)}`;
   }
 
   /**

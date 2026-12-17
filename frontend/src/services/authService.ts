@@ -23,7 +23,7 @@ export interface LoginResponse {
   user: Profile;
 }
 
-/** POST /api/auth/connexion */
+/** POST /api/auth/login */
 export function logIn(email: string, password: string) {
   return api<LoginResponse>('/auth/login', {
     method: 'POST',
@@ -31,7 +31,7 @@ export function logIn(email: string, password: string) {
   });
 }
 
-/** GET /api/auth/moi */
+/** GET /api/auth/me */
 export function loadProfile() {
   return api<Profile>('/auth/me');
 }
@@ -50,4 +50,28 @@ export function resetPassword(token: string, password: string) {
     method: 'POST',
     body: JSON.stringify({ token, password }),
   });
+}
+
+/** PATCH /api/auth/me: the user changes their own name. */
+export function updateMyProfile(data: { firstName: string; lastName: string }) {
+  return api<Profile>('/auth/me', { method: 'PATCH', body: JSON.stringify(data) });
+}
+
+/** PUT /api/auth/me/password: requires the current password. */
+export function changeMyPassword(currentPassword: string, password: string) {
+  return api<{ message: string }>('/auth/me/password', {
+    method: 'PUT',
+    body: JSON.stringify({ currentPassword, password }),
+  });
+}
+
+export interface Login {
+  id: string;
+  dateTime: string;
+  ipAddress: string | null;
+}
+
+/** GET /api/auth/me/logins: the 10 latest logins. */
+export function myLogins() {
+  return api<Login[]>('/auth/me/logins');
 }

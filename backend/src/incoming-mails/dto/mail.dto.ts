@@ -103,7 +103,7 @@ export class ListMailsDto extends PaginationDto {
   urgent?: boolean;
 }
 
-/** GET /api/courriers/compteurs?siteId=… */
+/** GET /api/mails/counters?siteId=… */
 export class CountersDto {
   @IsOptional()
   @IsUUID()

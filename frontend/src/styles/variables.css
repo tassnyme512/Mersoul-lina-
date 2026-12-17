@@ -3,7 +3,7 @@
  * Never hard-code a color in a component: use these variables.
  */
 :root {
-  /* Couleurs de base */
+  /* Base colors */
   --ml-ink: #14142b;
   --ml-text-secondary: #55577a;
   --ml-text-on-glass: #2a2b45;
@@ -13,7 +13,7 @@
   --ml-bg: #ecedf6;
   --ml-hairline: rgba(20, 20, 43, 0.08);
 
-  /* Statuts de courrier (fond / texte) */
+  /* Mail statuses (background / text) */
   --ml-status-received-bg: #e7e8f2;
   --ml-status-received-fg: #3a3b5c;
   --ml-status-notified-bg: #e2e3fc;
@@ -34,7 +34,7 @@
   --ml-age-10: #e2693d;
   --ml-age-15: #e04848;
 
-  /* Panneau de verre */
+  /* Glass panel */
   --ml-glass-bg: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.66) 0%,
@@ -55,7 +55,7 @@
   --ml-radius-nav: 22px;
   --ml-radius-field: 14px;
 
-  /* Mise en page */
+  /* Layout */
   --ml-max-width: 1400px;
   --ml-page-margin: 20px;
   --ml-gap: 16px;

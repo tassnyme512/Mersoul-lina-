@@ -58,3 +58,45 @@ export function siteLocations(siteId: string) {
 export function listCarriers() {
   return api<Carrier[]>('/carriers');
 }
+
+/** Carrier with its activity, for the administration screen. */
+export interface CarrierRow extends Carrier {
+  active: boolean;
+  /** Mails received over the last 30 days. */
+  recentMailCount: number;
+}
+
+/** GET /api/carriers?all=true: active and deactivated carriers. */
+export function listAllCarriers() {
+  return api<CarrierRow[]>('/carriers?all=true');
+}
+
+/** POST /api/carriers */
+export function createCarrier(data: { name: string; trackingUrl?: string }) {
+  return api<Carrier>('/carriers', { method: 'POST', body: JSON.stringify(data) });
+}
+
+/** PATCH /api/carriers/:id (e.g. { active: false }) */
+export function updateCarrier(id: string, data: { name?: string; active?: boolean }) {
+  return api<Carrier>(`/carriers/${id}`, { method: 'PATCH', body: JSON.stringify(data) });
+}
+
+/** POST /api/locations */
+export function createLocation(data: {
+  siteId: string;
+  code: string;
+  label: string;
+  capacity: number;
+}) {
+  return api<Location>('/locations', { method: 'POST', body: JSON.stringify(data) });
+}
+
+/** PATCH /api/locations/:id (capacity, label…) */
+export function updateLocation(id: string, data: { label?: string; capacity?: number }) {
+  return api<Location>(`/locations/${id}`, { method: 'PATCH', body: JSON.stringify(data) });
+}
+
+/** DELETE /api/locations/:id: deactivation (the location disappears from reception). */
+export function deactivateLocation(id: string) {
+  return api<Location>(`/locations/${id}`, { method: 'DELETE' });
+}

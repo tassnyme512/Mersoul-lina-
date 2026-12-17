@@ -51,7 +51,7 @@ export class PickupsController {
     return this.pickups.save(user, data, ipAddress);
   }
 
-  /** GET /api/retraits/:id : preuve de retrait. */
+  /** GET /api/pickups/:id: proof of pickup. */
   @Get(':id')
   find(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.pickups.find(user, id);

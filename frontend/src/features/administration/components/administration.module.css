@@ -1,0 +1,511 @@
+/* Administration area: Team, Sites and delays, Locations and carriers. */
+
+/* ── Tabs ─────────────────────────────────────── */
+.tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 5px;
+  border: 1px solid var(--ml-glass-border);
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: var(--ml-glass-blur);
+}
+
+.tab {
+  padding: 9px 16px;
+  border-radius: 99px;
+  font: 500 14px var(--ml-font-body);
+  color: var(--ml-text-on-glass);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.tab[aria-current='page'] {
+  background: var(--ml-indigo);
+  color: #ffffff;
+}
+
+/* ── Common ───────────────────────────────────── */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  min-width: 0;
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.panelTitle {
+  margin: 0;
+  font: 700 19px var(--ml-font-display);
+  color: var(--ml-ink);
+}
+
+.counter {
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(20, 20, 43, 0.06);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ml-text-on-glass);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.inactive td {
+  opacity: 0.55;
+}
+
+.inactive td:last-child,
+.inactive td:nth-last-child(2) {
+  opacity: 1;
+}
+
+.me {
+  font-weight: 500;
+  color: var(--ml-text-secondary);
+}
+
+.siteTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.center {
+  text-align: center !important;
+}
+
+.footnote {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ml-text-secondary);
+}
+
+.legend {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ml-text-secondary);
+}
+
+.fieldHint {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--ml-text-secondary);
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.twoColumns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.codeAndName {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+}
+
+.modalFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.textButton {
+  padding: 8px 2px;
+  border: 0;
+  background: none;
+  font: 600 13.5px var(--ml-font-body);
+  color: var(--ml-link);
+  cursor: pointer;
+}
+
+.textButton:hover {
+  text-decoration: underline;
+}
+
+.siteChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── Team ─────────────────────────────────────── */
+.teamLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+  gap: var(--ml-gap);
+  align-items: start;
+}
+
+/* The team table is wide: slightly tighter cells. */
+.teamTable td,
+.teamTable th {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.teamTable small {
+  overflow-wrap: anywhere;
+}
+
+.rights td:first-child {
+  font-size: 14px;
+}
+
+.yes,
+.no {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.yes {
+  background: var(--ml-indigo);
+  color: #ffffff;
+}
+
+.no {
+  background: rgba(20, 20, 43, 0.07);
+}
+
+/* ── Sites and delays ─────────────────────────── */
+.sitesLayout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.55fr) minmax(0, 1.45fr);
+  gap: var(--ml-gap);
+  align-items: start;
+}
+
+.siteCards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.siteCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  border: 1px solid var(--ml-glass-border);
+  border-radius: 24px;
+  background: var(--ml-glass-bg);
+  box-shadow: var(--ml-glass-shadow), var(--ml-glass-inset);
+  text-align: left;
+  color: var(--ml-text-on-glass);
+  font: inherit;
+  cursor: pointer;
+}
+
+.siteCard[aria-pressed='true'] {
+  border-color: var(--ml-ink);
+  background: linear-gradient(140deg, #4347d6 0%, var(--ml-indigo) 60%, #6d70f3 100%);
+  color: #ffffff;
+}
+
+.siteCardTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 21px var(--ml-font-display);
+  color: inherit;
+}
+
+.siteCardTitle small {
+  margin-left: auto;
+  font: 600 12px var(--ml-font-body);
+  opacity: 0.7;
+}
+
+.siteAddress {
+  font-size: 13.5px;
+  opacity: 0.85;
+}
+
+.siteFigures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 6px;
+  font-size: 12.5px;
+}
+
+.siteFigures b {
+  display: block;
+  font: 700 24px var(--ml-font-display);
+}
+
+.siteColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ml-gap);
+  min-width: 0;
+}
+
+.timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 22px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ml-age-3), var(--ml-age-15));
+  opacity: 0.45;
+}
+
+.timeline li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.timeline b {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--ml-ink);
+}
+
+.timeline small {
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  color: var(--ml-text-secondary);
+}
+
+.stepIcon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: #ffffff;
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.8);
+}
+
+.example {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  color: var(--ml-text-on-glass);
+}
+
+.example svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ml-link);
+}
+
+/* ── Locations and carriers ───────────────────── */
+.referencesLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr);
+  gap: var(--ml-gap);
+  align-items: start;
+}
+
+.locationGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.locationCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.locationHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.locationHead > b {
+  font: 700 18px var(--ml-font-display);
+  color: var(--ml-ink);
+}
+
+.locationHead span {
+  font-size: 13px;
+  color: var(--ml-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.locationHead span b {
+  color: var(--ml-ink);
+}
+
+.locationCard > small {
+  font-size: 12.5px;
+  color: var(--ml-text-secondary);
+}
+
+.fillBar {
+  height: 6px;
+  margin: 4px 0;
+  border-radius: 99px;
+  background: rgba(20, 20, 43, 0.08);
+  overflow: hidden;
+}
+
+.fillBar span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+}
+
+.locationFoot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ml-text-secondary);
+}
+
+.locationFoot > span:first-child {
+  margin-right: auto;
+}
+
+.saveMini {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ml-indigo);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.addLocation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 120px;
+  border: 1.5px dashed rgba(20, 20, 43, 0.2);
+  border-radius: 18px;
+  background: transparent;
+  font: 600 14px var(--ml-font-body);
+  color: var(--ml-ink);
+  cursor: pointer;
+}
+
+.addLocation:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.inlineStepper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.carrierBadge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--ml-hairline);
+  border-radius: 11px;
+  background: #ffffff;
+  font: 700 12px var(--ml-font-body);
+  color: var(--ml-ink);
+}
+
+.inlineForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+@media (max-width: 1100px) {
+  .teamLayout,
+  .sitesLayout,
+  .referencesLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .twoColumns,
+  .codeAndName {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .timeline {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 20px;
+  }
+
+  .timeline::before {
+    display: none;
+  }
+}

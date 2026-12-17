@@ -72,12 +72,15 @@ export class AuditInterceptor implements NestInterceptor {
                 entity,
                 entityId: (result.id as string) ?? request.params?.id ?? null,
                 userId: user?.id ?? null,
+                // A deleted site no longer exists: the entry cannot point to it.
                 siteId:
-                  request.params?.siteId ??
-                  request.body?.siteId ??
-                  (result.siteId as string) ??
-                  (before.siteId as string) ??
-                  null,
+                  entity === 'Site' && action === 'DELETION'
+                    ? null
+                    : (request.params?.siteId ??
+                      request.body?.siteId ??
+                      (result.siteId as string) ??
+                      (before.siteId as string) ??
+                      null),
                 valuesBefore: memory.valuesBefore,
                 valuesAfter: response,
                 ipAddress: request.ip ?? null,

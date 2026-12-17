@@ -57,17 +57,17 @@ function withSite(path: string, siteId?: string) {
   return siteId ? `${path}?siteId=${siteId}` : path;
 }
 
-/** GET /api/relances/synthese */
+/** GET /api/reminders/summary */
 export function loadSummary(siteId?: string) {
   return api<RemindersSummary>(withSite('/reminders/summary', siteId));
 }
 
-/** GET /api/relances/en-cours */
+/** GET /api/reminders/in-progress */
 export function activeReminders(siteId?: string) {
   return api<ActiveReminder[]>(withSite('/reminders/in-progress', siteId));
 }
 
-/** GET /api/relances/retours */
+/** GET /api/reminders/returns */
 export function returnsToValidate(siteId?: string) {
   return api<ReturnToValidate[]>(withSite('/reminders/returns', siteId));
 }
@@ -86,19 +86,19 @@ export function runReminders(siteId?: string) {
   >(withSite('/reminders/run', siteId), { method: 'POST' });
 }
 
-/** POST /api/relances/courriers/:id/relancer */
+/** POST /api/reminders/mails/:id/remind */
 export function remindMail(mailId: string) {
   return api<Notification>(`/reminders/mails/${mailId}/remind`, { method: 'POST' });
 }
 
-/** POST /api/relances/courriers/:id/valider-retour */
+/** POST /api/reminders/mails/:id/confirm-return */
 export function confirmReturn(mailId: string) {
   return api<{ id: string; status: MailStatus }>(`/reminders/mails/${mailId}/confirm-return`, {
     method: 'POST',
   });
 }
 
-/** POST /api/relances/courriers/:id/reporter */
+/** POST /api/reminders/mails/:id/postpone */
 export function postponeReturn(mailId: string, days = 5) {
   return api<{ id: string; returnPostponedUntil: string }>(`/reminders/mails/${mailId}/postpone`, {
     method: 'POST',

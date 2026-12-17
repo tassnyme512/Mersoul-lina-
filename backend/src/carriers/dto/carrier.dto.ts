@@ -27,4 +27,10 @@ export class ListCarriersDto {
   @ToBoolean()
   @IsBoolean()
   active?: boolean;
+
+  /** true: active and deactivated carriers together (administration screen). */
+  @IsOptional()
+  @ToBoolean()
+  @IsBoolean()
+  all?: boolean;
 }

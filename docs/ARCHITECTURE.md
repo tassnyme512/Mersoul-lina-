@@ -116,6 +116,18 @@ Rule RG-5: a confidential document is only handed over to its named recipient (o
 - **Global view**: site comparison ("Délais à surveiller" when at least a quarter of the pending mail is older than 7 days), incident rate (incidents / mails received over 30 days), accounts with no login for 30 days (last `LOGIN` action in the audit log).
 - **Frontend**: `features/dashboard/`; the charts are drawn by hand (`Charts.tsx`, SVG and CSS), with a tooltip on hover and the figures as a table ("Voir les chiffres").
 
+## Administration screens (task 11)
+
+- **Companies and members** (`/companies`, super admin): list with the number of members and of mail waiting (`memberCount`, `pendingCount` computed by `_count`), detail of the selected company, add or remove a member. "Nouvelle société" (`/companies/new`) sends the company and its first members in one `POST /companies` (`members` field): everything is saved together, or nothing.
+- **Administration area** (`/administration/…`, super admin), with tabs:
+  - *Équipe*: accounts, role, sites, last login (last `LOGIN` in the audit log), active switch. **Invitation**: `POST /users` without a password creates the account with an unknown random password and emails a link (valid 7 days, single use) to choose one, on the "New password" screen. `POST /users/:id/invitation` sends it again.
+  - *Sites et délais*: the 4 reminder delays of each site (must be increasing) and the pickup hours shown in the emails. A new site gets the default delays, and every super admin is attached to it.
+  - *Emplacements et transporteurs*: capacity of each location (cannot go below what is stored), carriers with their mails over 30 days (`GET /carriers?all=true`).
+  - *Journal d'audit*: same screen as the manager's `/audit-log`.
+- **Audit log screen**: read-only. `GET /audit?category=MAIL|PICKUP|CORRECTION|SETTINGS|LOGIN` filters by group of actions; each entry comes with its author and a readable label of the object (mail number, company name…), loaded with one query per kind of object. The "before → after" column only shows the fields that changed. CSV export: the 500 latest entries of the filter.
+- **My account** (`/profile`, every role): change one's name (`PATCH /auth/me`), change one's password after typing the current one (`PUT /auth/me/password`, action `PASSWORD_CHANGED`), latest logins (`GET /auth/me/logins`). Role, email and sites stay with the super admin.
+- **New shared components**: `Modal` (native `<dialog>`), `Switch`, `Stepper`, `Tag`, `Pagination`, table styles in `shared/ui/table.module.css`; date helper `formatWhen()` in `shared/utils/dates.ts` ("Aujourd'hui, 08:52").
+
 ## Database (`backend/prisma/`)
 
 ```
@@ -146,14 +158,18 @@ src/
 │   ├── notifications/       history of the emails sent
 │   ├── pickups/             QR code scan (camera), counter handover, signature, proof
 │   ├── reminders/           "Relances et non-retrait" screen (manager)
-│   └── dashboard/           dashboard (manager) and global view (super admin)
+│   ├── dashboard/           dashboard (manager) and global view (super admin)
+│   ├── companies/           companies and members, "Nouvelle société" (super admin)
+│   ├── administration/      team, sites and delays, locations and carriers (super admin)
+│   ├── audit/               audit log (manager and super admin)
+│   └── profile/             "Mon compte" (every role)
 ├── services/                backend calls: api.ts + one file per feature
 ├── shared/
 │   ├── ui/                  design system components: Panel, Button, Field, StatusBadge…
 │   ├── icons/               in-house icon set
 │   ├── auth/                session: useAuth() (signed-in user), useSite() (selected site)
 │   ├── constants/           lists from the specification + French labels
-│   └── utils/               small shared functions (CSV export)
+│   └── utils/               small shared functions (CSV export, dates)
 └── styles/                  global.css + variables.css (colors from DESIGN.md)
 ```
 

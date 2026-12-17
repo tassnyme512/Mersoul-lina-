@@ -30,7 +30,7 @@ function translate(error: Prisma.PrismaClientKnownRequestError) {
         status: HttpStatus.CONFLICT,
         message: 'Impossible : des données y sont encore liées. Désactivez-le plutôt.',
       };
-    // Enregistrement introuvable.
+    // Record not found.
     case 'P2025':
       return { status: HttpStatus.NOT_FOUND, message: 'Élément introuvable.' };
     default:

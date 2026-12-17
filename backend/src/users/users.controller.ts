@@ -14,7 +14,7 @@ import { Role } from '../generated/prisma/enums.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import type { AuthUser } from '../auth/types/auth-user.js';
-import { AuditEntity } from '../audit/decorators/audit.decorators.js';
+import { AuditAction, AuditEntity } from '../audit/decorators/audit.decorators.js';
 import { UsersService } from './users.service.js';
 import { ChangePasswordDto, CreateUserDto, ListUsersDto, UpdateUserDto } from './dto/user.dto.js';
 
@@ -50,6 +50,13 @@ export class UsersController {
     @Body() data: UpdateUserDto,
   ) {
     return this.users.update(author, id, data);
+  }
+
+  /** POST /api/users/:id/invitation: sends the invitation email again. */
+  @Post(':id/invitation')
+  @AuditAction('INVITATION_SENT')
+  resendInvitation(@Param('id', ParseUUIDPipe) id: string) {
+    return this.users.resendInvitation(id);
   }
 
   @Put(':id/password')

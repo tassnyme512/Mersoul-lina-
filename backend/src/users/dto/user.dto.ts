@@ -32,8 +32,10 @@ export class CreateUserDto {
   @IsEmail()
   email: string;
 
+  /** Optional: without a password, an invitation email lets the person choose one. */
+  @IsOptional()
   @Matches(PASSWORD, { message: PASSWORD_MESSAGE })
-  password: string;
+  password?: string;
 
   @IsEnum(Role)
   role: Role;
@@ -57,7 +59,7 @@ export class ChangePasswordDto {
   password: string;
 }
 
-/** Filtres : GET /api/utilisateurs?siteId=…&role=RECEPTIONNISTE&recherche=… */
+/** Filters: GET /api/users?siteId=…&role=RECEPTIONIST&search=… */
 export class ListUsersDto extends PaginationDto {
   @IsOptional()
   @IsUUID()

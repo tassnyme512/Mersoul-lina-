@@ -7,16 +7,11 @@ import {
   type Member,
   type Company,
 } from '@/services/referenceDataService';
+import { CONTRACT_LABELS } from '@/shared/constants/labels';
 import { Icon } from '@/shared/icons/Icon';
 import { Avatar, Field, Chip } from '@/shared/ui';
 import { Step } from './Step';
 import styles from './reception.module.css';
-
-const CONTRACT_LABELS = {
-  PRIVATE_OFFICE: 'Bureau privé',
-  OPEN_SPACE: 'Open space',
-  DOMICILIATION: 'Domiciliation',
-};
 
 interface RecipientPickerProps {
   siteId: string;
