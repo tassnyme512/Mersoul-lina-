@@ -1,57 +1,57 @@
-import type { StatutEnvoi, TypeCourrier, TypeNotification } from '@/shared/constants/enums';
+import type { SendStatus, MailType, NotificationType } from '@/shared/constants/enums';
 import { api } from './api';
-import type { Page } from './referentielsService';
+import type { Page } from './referenceDataService';
 
-/** Une ligne de l'historique des notifications (NOT-03). */
+/** A row of the notification history (NOT-03). */
 export interface Notification {
   id: string;
-  courrierId: string | null;
-  destinataireEmail: string;
-  canal: 'EMAIL' | 'IN_APP' | 'SMS' | 'WHATSAPP';
-  type: TypeNotification;
-  statutEnvoi: StatutEnvoi;
-  tentatives: number;
-  erreur: string | null;
-  dateEnvoi: string;
-  courrier: {
+  mailId: string | null;
+  recipientEmail: string;
+  channel: 'EMAIL' | 'IN_APP' | 'SMS' | 'WHATSAPP';
+  type: NotificationType;
+  sendStatus: SendStatus;
+  attempts: number;
+  error: string | null;
+  sentAt: string;
+  mail: {
     id: string;
-    numeroInterne: string;
+    internalNumber: string;
     siteId: string;
-    type: TypeCourrier;
-    societe: { raisonSociale: string };
-    membre: { prenom: string; nom: string } | null;
+    type: MailType;
+    company: { companyName: string };
+    member: { firstName: string; lastName: string } | null;
   } | null;
 }
 
-export interface FiltresNotifications {
+export interface NotificationFilters {
   siteId?: string;
-  courrierId?: string;
-  statut?: StatutEnvoi;
+  mailId?: string;
+  status?: SendStatus;
   page?: number;
 }
 
-function requete(parametres: Record<string, string | number | undefined>) {
-  const recherche = new URLSearchParams();
-  for (const [cle, valeur] of Object.entries(parametres)) {
-    if (valeur !== undefined && valeur !== '') recherche.set(cle, String(valeur));
+function request(settings: Record<string, string | number | undefined>) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(settings)) {
+    if (value !== undefined && value !== '') search.set(key, String(value));
   }
-  const texte = recherche.toString();
-  return texte ? `?${texte}` : '';
+  const text = search.toString();
+  return text ? `?${text}` : '';
 }
 
-/** GET /api/notifications : historique, le plus récent en premier. */
-export function listerNotifications(filtres: FiltresNotifications = {}) {
-  return api<Page<Notification>>(`/notifications${requete({ ...filtres, taille: 15 })}`);
+/** GET /api/notifications: history, newest first. */
+export function listNotifications(filters: NotificationFilters = {}) {
+  return api<Page<Notification>>(`/notifications${request({ ...filters, size: 15 })}`);
 }
 
-/** GET /api/notifications/compteurs : envois en échec et en attente (pastille de la cloche). */
-export function compterNotifications(siteId?: string) {
-  return api<{ echecs: number; enAttente: number }>(
-    `/notifications/compteurs${requete({ siteId })}`,
+/** GET /api/notifications/counters: failed and pending sends (bell badge). */
+export function countNotifications(siteId?: string) {
+  return api<{ failures: number; pending: number }>(
+    `/notifications/counters${request({ siteId })}`,
   );
 }
 
 /** POST /api/notifications/:id/renvoyer */
-export function renvoyerNotification(id: string) {
-  return api<Notification>(`/notifications/${id}/renvoyer`, { method: 'POST' });
+export function resendNotification(id: string) {
+  return api<Notification>(`/notifications/${id}/resend`, { method: 'POST' });
 }

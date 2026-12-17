@@ -1,14 +1,14 @@
 import type { Role } from '@/shared/constants/enums';
 
-export const LIBELLES_ROLE: Record<Role, string> = {
+export const ROLE_LABELS: Record<Role, string> = {
   SUPER_ADMIN: 'Super administrateur',
   MANAGER: 'Manager de site',
-  RECEPTIONNISTE: 'Réceptionniste',
+  RECEPTIONIST: 'Réceptionniste',
 };
 
-/** Première page de chaque rôle après la connexion (maquette : Vue globale / Tableau de bord / Accueil). */
-export const PAGE_ACCUEIL: Record<Role, string> = {
-  SUPER_ADMIN: '/vue-globale',
-  MANAGER: '/tableau-de-bord',
-  RECEPTIONNISTE: '/accueil',
+/** First page of each role after login (mockup: Global view / Dashboard / Home). */
+export const HOME_PAGE: Record<Role, string> = {
+  SUPER_ADMIN: '/global-view',
+  MANAGER: '/dashboard',
+  RECEPTIONIST: '/home',
 };

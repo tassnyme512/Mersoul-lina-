@@ -1,16 +1,16 @@
 import { Suspense } from 'react';
-import { CadreApplication } from '@/features/navigation/components/CadreApplication';
+import { AppShell } from '@/features/navigation/components/AppShell';
 
 /**
- * Toutes les pages du dossier (app) exigent d'être connecté et s'affichent sous la barre de navigation.
- * Les parenthèses de « (app) » ne font pas partie de l'adresse : (app)/courriers → /courriers.
- * Suspense : le cadre lit l'adresse de la page, connue seulement dans le navigateur
- * (obligatoire pour les pages à adresse variable comme /courriers/[id]).
+ * Every page of the (app) folder requires a login and is shown under the navigation bar.
+ * The parentheses of "(app)" are not part of the URL: (app)/mails → /mails.
+ * Suspense: the shell reads the page URL, which is only known in the browser
+ * (required for pages with a variable URL such as /mails/[id]).
  */
 export default function Layout({ children }: LayoutProps<'/'>) {
   return (
     <Suspense fallback={null}>
-      <CadreApplication>{children}</CadreApplication>
+      <AppShell>{children}</AppShell>
     </Suspense>
   );
 }

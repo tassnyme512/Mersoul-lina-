@@ -1,46 +1,46 @@
 import type { Role } from '@/shared/constants/enums';
 
-export interface EntreeMenu {
-  libelle: string;
-  chemin: string;
+export interface MenuEntry {
+  label: string;
+  path: string;
 }
 
 /**
- * Entrées de la barre de navigation selon le rôle (maquettes « Vue globale »,
- * « Manager de site · Main » et « Réceptionniste · Accueil »).
+ * Navigation bar entries per role ("Global view",
+ * "Site manager · Main" and "Receptionist · Home" mockups).
  */
-export const MENUS: Record<Role, EntreeMenu[]> = {
+export const MENUS: Record<Role, MenuEntry[]> = {
   SUPER_ADMIN: [
-    { libelle: 'Vue globale', chemin: '/vue-globale' },
-    { libelle: 'Courriers', chemin: '/courriers' },
-    { libelle: 'Relances', chemin: '/relances' },
-    { libelle: 'Sociétés', chemin: '/societes' },
-    { libelle: 'Administration', chemin: '/administration' },
+    { label: 'Vue globale', path: '/global-view' },
+    { label: 'Courriers', path: '/mails' },
+    { label: 'Relances', path: '/reminders' },
+    { label: 'Sociétés', path: '/companies' },
+    { label: 'Administration', path: '/administration' },
   ],
   MANAGER: [
-    { libelle: 'Tableau de bord', chemin: '/tableau-de-bord' },
-    { libelle: 'Courriers', chemin: '/courriers' },
-    { libelle: 'Relances', chemin: '/relances' },
-    { libelle: 'Incidents', chemin: '/incidents' },
-    { libelle: "Journal d'audit", chemin: '/journal-audit' },
+    { label: 'Tableau de bord', path: '/dashboard' },
+    { label: 'Courriers', path: '/mails' },
+    { label: 'Relances', path: '/reminders' },
+    { label: 'Incidents', path: '/incidents' },
+    { label: "Journal d'audit", path: '/audit-log' },
   ],
-  RECEPTIONNISTE: [
-    { libelle: 'Accueil', chemin: '/accueil' },
-    { libelle: 'Courriers', chemin: '/courriers' },
-    { libelle: 'Réception', chemin: '/reception' },
-    { libelle: 'Retraits', chemin: '/retraits' },
-    { libelle: 'Sortants', chemin: '/sortants' },
-    { libelle: 'Incidents', chemin: '/incidents' },
+  RECEPTIONIST: [
+    { label: 'Accueil', path: '/home' },
+    { label: 'Courriers', path: '/mails' },
+    { label: 'Réception', path: '/reception' },
+    { label: 'Retraits', path: '/pickups' },
+    { label: 'Sortants', path: '/outgoing' },
+    { label: 'Incidents', path: '/incidents' },
   ],
 };
 
-/** Pages accessibles à tous les rôles, en plus de leur menu. */
-const PAGES_COMMUNES = ['/profil', '/notifications', '/retraits/preuve'];
+/** Pages available to every role, on top of their menu. */
+const COMMON_PAGES = ['/profile', '/notifications', '/pickups/proof'];
 
-/** Un rôle peut-il ouvrir cette page ? Sinon, il est renvoyé vers sa page d'accueil. */
-export function pageAutorisee(role: Role, chemin: string): boolean {
+/** Can a role open this page? If not, it is sent back to its home page. */
+export function isPageAllowed(role: Role, path: string): boolean {
   return (
-    PAGES_COMMUNES.some((page) => chemin.startsWith(page)) ||
-    MENUS[role].some((entree) => chemin === entree.chemin || chemin.startsWith(`${entree.chemin}/`))
+    COMMON_PAGES.some((page) => path.startsWith(page)) ||
+    MENUS[role].some((entry) => path === entry.path || path.startsWith(`${entry.path}/`))
   );
 }

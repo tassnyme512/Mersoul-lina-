@@ -1,370 +1,364 @@
 /**
- * Données de démonstration : des courriers à toutes les étapes des relances.
- * Lancer : npm run db:demo   (après npm run db:seed)
+ * Demo data: mail at every stage of the reminders.
+ * Run: npm run db:demo   (after npm run db:seed)
  *
- * - Les courriers de démonstration ont un numéro qui finit par 9xxx (ex. TUN-20261211-9003).
- * - Relancer le script remplace les courriers de démonstration non retirés par des neufs,
- *   avec des dates recalculées à partir d'aujourd'hui.
- * - Il ajoute aussi un historique de 30 jours (numéros en 8xxx) : des courriers reçus puis retirés,
- *   pour que le tableau de bord ait des courbes. Relancé, il ne complète que les jours manquants
- *   (un retrait est définitif : on ne le supprime jamais).
- * - À utiliser en développement seulement.
+ * - Demo mails have a number ending in 9xxx (e.g. TUN-20261211-9003).
+ * - Running the script again replaces the demo mails that were not picked up with new ones,
+ *   with dates recomputed from today.
+ * - It also adds a 30-day history (numbers in 8xxx): mail received then picked up,
+ *   so the dashboard has curves. When run again, it only fills in the missing days
+ *   (a pickup is final: it is never deleted).
+ * - For development only.
  */
 import { randomBytes } from 'node:crypto';
 import { PrismaPg } from '@prisma/adapter-pg';
 import {
   PrismaClient,
-  type StatutCourrier,
-  type TypeCourrier,
-  type TypeNotification,
+  type MailStatus,
+  type MailType,
+  type NotificationType,
 } from '../src/generated/prisma/client.js';
 
 try {
   process.loadEnvFile('../.env');
 } catch {
-  // Variables déjà fournies par l'environnement (Docker).
+  // Variables already provided by the environment (Docker).
 }
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
-const JOUR = 24 * 60 * 60 * 1000;
+const DAY = 24 * 60 * 60 * 1000;
 
-interface CourrierDemo {
+interface DemoMail {
   site: 'TUN' | 'CHA';
-  /** Email du membre destinataire, ou null pour « toute la société » (societe obligatoire alors). */
-  membre: string | null;
-  societe?: string;
-  type: TypeCourrier;
-  emplacement: string;
-  transporteur?: string;
-  numeroTracking?: string;
-  /** Âge en jours (date de réception = aujourd'hui moins ce nombre de jours). */
-  jours: number;
-  statut: StatutCourrier;
-  /** Notifications déjà envoyées : type et il y a combien de jours. */
-  envois: { type: TypeNotification; ilYa: number }[];
-  /** Ce que ce courrier montre à l'écran Relances. */
+  /** Email of the recipient member, or null for "the whole company" (company required then). */
+  member: string | null;
+  company?: string;
+  type: MailType;
+  location: string;
+  carrier?: string;
+  trackingNumber?: string;
+  /** Age in days (received date = today minus this number of days). */
+  days: number;
+  status: MailStatus;
+  /** Notifications already sent: type and how many days ago. */
+  sendings: { type: NotificationType; daysAgo: number }[];
+  /** What this mail shows on the Reminders screen. */
   role: string;
 }
 
-const COURRIERS: CourrierDemo[] = [
+const MAILS: DemoMail[] = [
   // ── Tunis ──
   {
     site: 'TUN',
-    membre: 'youssef.trabelsi@medianet.test',
-    type: 'COLIS',
-    emplacement: 'B1',
-    transporteur: 'Aramex',
-    jours: 1,
-    statut: 'NOTIFIE',
-    envois: [],
-    role: 'reçu hier : rien à faire',
+    member: 'youssef.trabelsi@medianet.test',
+    type: 'PARCEL',
+    location: 'B1',
+    carrier: 'Aramex',
+    days: 1,
+    status: 'NOTIFIED',
+    sendings: [],
+    role: 'received yesterday: nothing to do',
   },
   {
     site: 'TUN',
-    membre: 'leila.mansour@cochef.test',
-    type: 'LETTRE',
-    emplacement: 'A1',
-    transporteur: 'La Poste Tunisienne',
-    jours: 3,
-    statut: 'NOTIFIE',
-    envois: [],
-    role: '« Lancer maintenant » lui envoie la 1re relance',
+    member: 'leila.mansour@cochef.test',
+    type: 'LETTER',
+    location: 'A1',
+    carrier: 'La Poste Tunisienne',
+    days: 3,
+    status: 'NOTIFIED',
+    sendings: [],
+    role: '"Lancer maintenant" sends it the 1st reminder',
   },
   {
     site: 'TUN',
-    membre: 'sarra.benali@medianet.test',
-    type: 'LETTRE',
-    emplacement: 'A2',
-    transporteur: 'La Poste Tunisienne',
-    jours: 7,
-    statut: 'RELANCE',
-    envois: [{ type: 'RELANCE_1', ilYa: 4 }],
-    role: '« Lancer maintenant » lui envoie la 2e relance',
+    member: 'sarra.benali@medianet.test',
+    type: 'LETTER',
+    location: 'A2',
+    carrier: 'La Poste Tunisienne',
+    days: 7,
+    status: 'REMINDED',
+    sendings: [{ type: 'REMINDER_1', daysAgo: 4 }],
+    role: '"Lancer maintenant" sends it the 2nd reminder',
   },
   {
     site: 'TUN',
-    membre: 'salma.dridi@wynkd.test',
-    type: 'COLIS',
-    emplacement: 'B1',
-    transporteur: 'DHL Express',
-    jours: 5,
-    statut: 'RELANCE',
-    envois: [{ type: 'RELANCE_1', ilYa: 2 }],
-    role: 'étape J+3 (1re relance faite)',
+    member: 'salma.dridi@wynkd.test',
+    type: 'PARCEL',
+    location: 'B1',
+    carrier: 'DHL Express',
+    days: 5,
+    status: 'REMINDED',
+    sendings: [{ type: 'REMINDER_1', daysAgo: 2 }],
+    role: 'step D+3 (1st reminder done)',
   },
   {
     site: 'TUN',
-    membre: 'amine.gharbi@ifm.test',
-    type: 'RECOMMANDE',
-    emplacement: 'A2',
-    transporteur: 'Rapid-Poste',
-    numeroTracking: 'RR123456789TN',
-    jours: 8,
-    statut: 'RELANCE',
-    envois: [
-      { type: 'RELANCE_1', ilYa: 5 },
-      { type: 'RELANCE_2', ilYa: 1 },
+    member: 'amine.gharbi@ifm.test',
+    type: 'REGISTERED',
+    location: 'A2',
+    carrier: 'Rapid-Poste',
+    trackingNumber: 'RR123456789TN',
+    days: 8,
+    status: 'REMINDED',
+    sendings: [
+      { type: 'REMINDER_1', daysAgo: 5 },
+      { type: 'REMINDER_2', daysAgo: 1 },
     ],
-    role: 'étape J+7 (2 relances faites)',
+    role: 'step D+7 (2 reminders done)',
   },
   {
     site: 'TUN',
-    membre: 'hela.bensalah@emely.test',
-    type: 'LETTRE',
-    emplacement: 'A1',
-    transporteur: 'La Poste Tunisienne',
-    jours: 11,
-    statut: 'RELANCE',
-    envois: [
-      { type: 'RELANCE_1', ilYa: 8 },
-      { type: 'RELANCE_2', ilYa: 4 },
-      { type: 'ALERTE_MANAGER', ilYa: 1 },
+    member: 'hela.bensalah@emely.test',
+    type: 'LETTER',
+    location: 'A1',
+    carrier: 'La Poste Tunisienne',
+    days: 11,
+    status: 'REMINDED',
+    sendings: [
+      { type: 'REMINDER_1', daysAgo: 8 },
+      { type: 'REMINDER_2', daysAgo: 4 },
+      { type: 'MANAGER_ALERT', daysAgo: 1 },
     ],
-    role: 'étape J+10 (manager alerté)',
+    role: 'step D+10 (manager alerted)',
   },
   {
     site: 'TUN',
-    membre: 'rim.hadded@ifm.test',
-    type: 'COLIS',
-    emplacement: 'S1',
-    transporteur: 'Aramex',
-    jours: 16,
-    statut: 'A_RETOURNER',
-    envois: [
-      { type: 'RELANCE_1', ilYa: 13 },
-      { type: 'RELANCE_2', ilYa: 9 },
-      { type: 'ALERTE_MANAGER', ilYa: 6 },
+    member: 'rim.hadded@ifm.test',
+    type: 'PARCEL',
+    location: 'S1',
+    carrier: 'Aramex',
+    days: 16,
+    status: 'TO_RETURN',
+    sendings: [
+      { type: 'REMINDER_1', daysAgo: 13 },
+      { type: 'REMINDER_2', daysAgo: 9 },
+      { type: 'MANAGER_ALERT', daysAgo: 6 },
     ],
-    role: 'retour à valider',
+    role: 'return to validate',
   },
   {
     site: 'TUN',
-    membre: null,
-    societe: 'Medianet',
-    type: 'CADEAU',
-    emplacement: 'S1',
-    jours: 18,
-    statut: 'A_RETOURNER',
-    envois: [
-      { type: 'RELANCE_1', ilYa: 15 },
-      { type: 'RELANCE_2', ilYa: 11 },
-      { type: 'ALERTE_MANAGER', ilYa: 8 },
+    member: null,
+    company: 'Medianet',
+    type: 'GIFT',
+    location: 'S1',
+    days: 18,
+    status: 'TO_RETURN',
+    sendings: [
+      { type: 'REMINDER_1', daysAgo: 15 },
+      { type: 'REMINDER_2', daysAgo: 11 },
+      { type: 'MANAGER_ALERT', daysAgo: 8 },
     ],
-    role: 'retour à valider (toute la société)',
+    role: 'return to validate (whole company)',
   },
   {
     site: 'TUN',
-    membre: 'salma.dridi@wynkd.test',
-    type: 'COLIS',
-    emplacement: 'B1',
-    transporteur: 'DHL Express',
-    jours: 15,
-    statut: 'NOTIFIE',
-    envois: [],
-    role: '« Lancer maintenant » le propose au retour',
+    member: 'salma.dridi@wynkd.test',
+    type: 'PARCEL',
+    location: 'B1',
+    carrier: 'DHL Express',
+    days: 15,
+    status: 'NOTIFIED',
+    sendings: [],
+    role: '"Lancer maintenant" proposes it for return',
   },
   // ── La Charguia ──
   {
     site: 'CHA',
-    membre: 'mehdi.jaziri@keef.test',
-    type: 'COLIS',
-    emplacement: 'B1',
-    transporteur: 'Aramex',
-    jours: 4,
-    statut: 'RELANCE',
-    envois: [{ type: 'RELANCE_1', ilYa: 1 }],
-    role: 'étape J+3',
+    member: 'mehdi.jaziri@keef.test',
+    type: 'PARCEL',
+    location: 'B1',
+    carrier: 'Aramex',
+    days: 4,
+    status: 'REMINDED',
+    sendings: [{ type: 'REMINDER_1', daysAgo: 1 }],
+    role: 'step D+3',
   },
   {
     site: 'CHA',
-    membre: 'karim.hammami@vegana.test',
-    type: 'LETTRE',
-    emplacement: 'A1',
-    transporteur: 'La Poste Tunisienne',
-    jours: 12,
-    statut: 'RELANCE',
-    envois: [
-      { type: 'RELANCE_1', ilYa: 9 },
-      { type: 'RELANCE_2', ilYa: 5 },
-      { type: 'ALERTE_MANAGER', ilYa: 2 },
+    member: 'karim.hammami@vegana.test',
+    type: 'LETTER',
+    location: 'A1',
+    carrier: 'La Poste Tunisienne',
+    days: 12,
+    status: 'REMINDED',
+    sendings: [
+      { type: 'REMINDER_1', daysAgo: 9 },
+      { type: 'REMINDER_2', daysAgo: 5 },
+      { type: 'MANAGER_ALERT', daysAgo: 2 },
     ],
-    role: 'étape J+10',
+    role: 'step D+10',
   },
 ];
 
-/** « 20261211 » : la date à Tunis d'un instant. */
-function jourCompact(instant: Date): string {
+/** "20261211": the Tunis date of an instant. */
+function compactDay(instant: Date): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Tunis' })
     .format(instant)
     .replaceAll('-', '');
 }
 
-/** Tirage pseudo-aléatoire reproductible (mêmes chiffres à chaque lancement pour un même jour). */
-function tirage(graine: string): number {
+/** Reproducible pseudo-random draw (same figures on every run for a given day). */
+function pseudoRandom(seed: string): number {
   let h = 2166136261;
-  for (const c of graine) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return ((h >>> 0) % 10000) / 10000;
 }
 
-const TYPES_HISTORIQUE: TypeCourrier[] = [
-  'LETTRE',
-  'LETTRE',
-  'LETTRE',
-  'COLIS',
-  'COLIS',
-  'RECOMMANDE',
-];
+const HISTORY_TYPES: MailType[] = ['LETTER', 'LETTER', 'LETTER', 'PARCEL', 'PARCEL', 'REGISTERED'];
 
 /**
- * Historique des 30 derniers jours : des courriers reçus chaque jour ouvré puis retirés
- * (la plupart en moins de 24 h, certains après 2 ou 3 jours), et quelques incidents.
+ * History of the last 30 days: mail received every working day then picked up
+ * (most within 24 h, some after 2 or 3 days), and a few incidents.
  */
-async function historique(
+async function history(
   sites: Record<string, { id: string; code: string }>,
   agents: Record<'TUN' | 'CHA', { id: string }>,
 ) {
-  const maintenant = Date.now();
-  let crees = 0;
-  let retires = 0;
+  const now = Date.now();
+  let createdCount = 0;
+  let pickedUpCount = 0;
   for (const code of ['TUN', 'CHA'] as const) {
     const site = sites[code];
-    const membres = await prisma.membre.findMany({
-      where: { actif: true, societe: { siteId: site.id } },
-      include: { societe: true },
+    const members = await prisma.member.findMany({
+      where: { active: true, company: { siteId: site.id } },
+      include: { company: true },
       orderBy: { email: 'asc' },
     });
-    const emplacements = await prisma.emplacement.findMany({
-      where: { siteId: site.id, actif: true, code: { in: ['A1', 'A2', 'B1'] } },
+    const locations = await prisma.location.findMany({
+      where: { siteId: site.id, active: true, code: { in: ['A1', 'A2', 'B1'] } },
     });
-    if (!membres.length || !emplacements.length) continue;
+    if (!members.length || !locations.length) continue;
 
-    for (let ilYa = 30; ilYa >= 1; ilYa--) {
-      const jour = new Date(maintenant - ilYa * JOUR);
-      const compact = jourCompact(jour);
-      // Déjà fait lors d'un lancement précédent ?
-      const deja = await prisma.courrierEntrant.count({
-        where: { siteId: site.id, numeroInterne: { startsWith: `${code}-${compact}-8` } },
+    for (let daysAgo = 30; daysAgo >= 1; daysAgo--) {
+      const day = new Date(now - daysAgo * DAY);
+      const compact = compactDay(day);
+      // Already done in a previous run?
+      const already = await prisma.incomingMail.count({
+        where: { siteId: site.id, internalNumber: { startsWith: `${code}-${compact}-8` } },
       });
-      if (deja) continue;
+      if (already) continue;
 
-      const jourSemaine = new Date(
+      const weekDay = new Date(
         `${compact.slice(0, 4)}-${compact.slice(4, 6)}-${compact.slice(6)}T12:00:00Z`,
       ).getUTCDay();
-      const weekEnd = jourSemaine === 0 || jourSemaine === 6;
+      const weekEnd = weekDay === 0 || weekDay === 6;
       const base = code === 'TUN' ? 6 : 3;
-      const nombre = weekEnd ? 0 : Math.round(base * (0.5 + tirage(`${code}${compact}`)));
+      const count = weekEnd ? 0 : Math.round(base * (0.5 + pseudoRandom(`${code}${compact}`)));
 
-      for (let n = 0; n < nombre; n++) {
-        const graine = `${code}${compact}${n}`;
-        const membre = membres[Math.floor(tirage(`m${graine}`) * membres.length)];
-        // Reçu entre 8 h et 16 h (heure de Tunis).
-        const minuitTunis = Date.parse(
+      for (let n = 0; n < count; n++) {
+        const seed = `${code}${compact}${n}`;
+        const member = members[Math.floor(pseudoRandom(`m${seed}`) * members.length)];
+        // Received between 8:00 and 16:00 (Tunis time).
+        const tunisMidnight = Date.parse(
           `${compact.slice(0, 4)}-${compact.slice(4, 6)}-${compact.slice(6)}T00:00:00+01:00`,
         );
-        const dateReception = new Date(
-          minuitTunis + (8 + tirage(`h${graine}`) * 8) * 60 * 60 * 1000,
+        const receivedAt = new Date(
+          tunisMidnight + (8 + pseudoRandom(`h${seed}`) * 8) * 60 * 60 * 1000,
         );
-        // Délai de retrait : 60 % dans la journée, 25 % le lendemain, 15 % après 2 à 4 jours.
-        const t = tirage(`r${graine}`);
-        const heures =
-          t < 0.6 ? 1 + t * 30 : t < 0.85 ? 24 + (t - 0.6) * 90 : 50 + (t - 0.85) * 400;
-        const dateRetrait = new Date(dateReception.getTime() + heures * 60 * 60 * 1000);
-        const retire = dateRetrait.getTime() < maintenant;
+        // Pickup delay: 60% the same day, 25% the next day, 15% after 2 to 4 days.
+        const t = pseudoRandom(`r${seed}`);
+        const hours = t < 0.6 ? 1 + t * 30 : t < 0.85 ? 24 + (t - 0.6) * 90 : 50 + (t - 0.85) * 400;
+        const pickedUpAt = new Date(receivedAt.getTime() + hours * 60 * 60 * 1000);
+        const pickedUp = pickedUpAt.getTime() < now;
 
-        const type = TYPES_HISTORIQUE[Math.floor(tirage(`t${graine}`) * TYPES_HISTORIQUE.length)];
-        const courrier = await prisma.courrierEntrant.create({
+        const type = HISTORY_TYPES[Math.floor(pseudoRandom(`t${seed}`) * HISTORY_TYPES.length)];
+        const mail = await prisma.incomingMail.create({
           data: {
-            numeroInterne: `${code}-${compact}-${8001 + n}`,
+            internalNumber: `${code}-${compact}-${8001 + n}`,
             siteId: site.id,
             type,
-            priorite: 'NORMALE',
-            confidentialite: 'STANDARD',
-            statut: retire ? 'RETIRE' : 'NOTIFIE',
-            dateReception,
-            societeId: membre.societeId,
-            membreId: membre.id,
-            emplacementId: emplacements[n % emplacements.length].id,
-            enregistreParId: agents[code].id,
+            priority: 'NORMAL',
+            confidentiality: 'STANDARD',
+            status: pickedUp ? 'PICKED_UP' : 'NOTIFIED',
+            receivedAt,
+            companyId: member.companyId,
+            memberId: member.id,
+            locationId: locations[n % locations.length].id,
+            registeredById: agents[code].id,
           },
         });
         await prisma.notification.create({
           data: {
-            courrierId: courrier.id,
-            canal: 'EMAIL',
-            type: 'ARRIVEE',
-            destinataireEmail: membre.email,
-            statutEnvoi: 'ENVOYE',
-            tentatives: 1,
-            dateEnvoi: dateReception,
+            mailId: mail.id,
+            channel: 'EMAIL',
+            type: 'ARRIVAL',
+            recipientEmail: member.email,
+            sendStatus: 'SENT',
+            attempts: 1,
+            sentAt: receivedAt,
           },
         });
-        crees++;
-        if (retire) {
-          // Pas de vraie signature pour ces retraits : la preuve s'affiche sans image.
-          await prisma.retrait.create({
+        createdCount++;
+        if (pickedUp) {
+          // No real signature for these pickups: the proof is shown without an image.
+          await prisma.pickup.create({
             data: {
-              dateHeure: dateRetrait,
-              adresseIP: '127.0.0.1',
+              dateTime: pickedUpAt,
+              ipAddress: '127.0.0.1',
               signatureUrl: 'retraits/demonstration.png',
-              typePiece: 'CIN',
-              pieceDerniersCaracteres: String(1000 + Math.floor(tirage(`p${graine}`) * 9000)),
-              nomRetirant: `${membre.prenom} ${membre.nom}`,
-              membreId: membre.id,
+              idDocumentType: 'CIN',
+              idDocumentLastChars: String(1000 + Math.floor(pseudoRandom(`p${seed}`) * 9000)),
+              collectorName: `${member.firstName} ${member.lastName}`,
+              memberId: member.id,
               agentId: agents[code].id,
-              courriers: { connect: { id: courrier.id } },
+              mails: { connect: { id: mail.id } },
             },
           });
-          retires++;
+          pickedUpCount++;
         } else {
-          await prisma.codeRetrait.create({
+          await prisma.pickupCode.create({
             data: {
-              courrierId: courrier.id,
+              mailId: mail.id,
               token: randomBytes(32).toString('base64url'),
-              creeLe: dateReception,
+              createdAt: receivedAt,
             },
           });
         }
-        // Un incident de temps en temps (colis abîmé), pour le taux d'incident.
-        if (type === 'COLIS' && tirage(`i${graine}`) < 0.12) {
+        // An incident now and then (damaged parcel), for the incident rate.
+        if (type === 'PARCEL' && pseudoRandom(`i${seed}`) < 0.12) {
           await prisma.incident.create({
             data: {
-              courrierId: courrier.id,
-              type: 'ENDOMMAGE',
+              mailId: mail.id,
+              type: 'DAMAGED',
               description: 'Carton abîmé à la livraison.',
-              dateDeclaration: dateReception,
-              declareParId: agents[code].id,
+              declaredAt: receivedAt,
+              declaredById: agents[code].id,
             },
           });
         }
       }
     }
   }
-  console.log(`Historique : ${crees} courriers ajoutés sur 30 jours, dont ${retires} retirés.`);
+  console.log(
+    `History: ${createdCount} mails added over 30 days, ${pickedUpCount} of them picked up.`,
+  );
 }
 
 async function main() {
-  // 1. On retire les anciens courriers de démonstration (sauf ceux qui ont été remis : un retrait est définitif).
-  const anciens = await prisma.courrierEntrant.findMany({
-    where: { numeroInterne: { contains: '-9' }, retraitId: null },
-    select: { id: true, numeroInterne: true },
+  // 1. Remove the old demo mails (except those handed over: a pickup is final).
+  const older = await prisma.incomingMail.findMany({
+    where: { internalNumber: { contains: '-9' }, pickupId: null },
+    select: { id: true, internalNumber: true },
   });
-  const ids = anciens.filter((c) => /-9\d{3}$/.test(c.numeroInterne)).map((c) => c.id);
+  const ids = older.filter((c) => /-9\d{3}$/.test(c.internalNumber)).map((c) => c.id);
   if (ids.length > 0) {
-    await prisma.notification.deleteMany({ where: { courrierId: { in: ids } } });
-    await prisma.photo.deleteMany({ where: { courrierId: { in: ids } } });
-    await prisma.codeRetrait.deleteMany({ where: { courrierId: { in: ids } } });
-    await prisma.courrierEntrant.deleteMany({ where: { id: { in: ids } } });
+    await prisma.notification.deleteMany({ where: { mailId: { in: ids } } });
+    await prisma.photo.deleteMany({ where: { mailId: { in: ids } } });
+    await prisma.pickupCode.deleteMany({ where: { mailId: { in: ids } } });
+    await prisma.incomingMail.deleteMany({ where: { id: { in: ids } } });
   }
 
   const sites = Object.fromEntries((await prisma.site.findMany()).map((s) => [s.code, s]));
   const agents = {
-    TUN: await prisma.utilisateur.findUniqueOrThrow({
+    TUN: await prisma.user.findUniqueOrThrow({
       where: { email: 'accueil.tunis@startupvillage.tn' },
     }),
-    CHA: await prisma.utilisateur.findUniqueOrThrow({
+    CHA: await prisma.user.findUniqueOrThrow({
       where: { email: 'accueil.charguia@startupvillage.tn' },
     }),
   };
@@ -373,86 +367,88 @@ async function main() {
     CHA: 'manager.charguia@startupvillage.tn',
   };
 
-  let numero = 9001;
-  for (const demo of COURRIERS) {
+  let number = 9001;
+  for (const demo of MAILS) {
     const site = sites[demo.site];
-    const membre = demo.membre
-      ? await prisma.membre.findFirstOrThrow({
-          where: { email: demo.membre, actif: true },
-          include: { societe: true },
+    const member = demo.member
+      ? await prisma.member.findFirstOrThrow({
+          where: { email: demo.member, active: true },
+          include: { company: true },
         })
       : null;
-    const societe =
-      membre?.societe ??
-      (await prisma.societe.findFirstOrThrow({
-        where: { raisonSociale: demo.societe, siteId: site.id },
+    const company =
+      member?.company ??
+      (await prisma.company.findFirstOrThrow({
+        where: { companyName: demo.company, siteId: site.id },
       }));
-    const emplacement = await prisma.emplacement.findUniqueOrThrow({
-      where: { siteId_code: { siteId: site.id, code: demo.emplacement } },
+    const location = await prisma.location.findUniqueOrThrow({
+      where: { siteId_code: { siteId: site.id, code: demo.location } },
     });
-    const transporteur = demo.transporteur
-      ? await prisma.transporteur.findFirst({ where: { nom: demo.transporteur } })
+    const carrier = demo.carrier
+      ? await prisma.carrier.findFirst({ where: { name: demo.carrier } })
       : null;
 
-    const maintenant = Date.now();
-    const dateReception = new Date(maintenant - demo.jours * JOUR);
-    // Numéro libre (un courrier de démonstration déjà remis garde le sien).
-    let numeroInterne: string;
+    const now = Date.now();
+    const receivedAt = new Date(now - demo.days * DAY);
+    // Free number (a demo mail already handed over keeps its own).
+    let internalNumber: string;
     do {
-      numeroInterne = `${site.code}-${jourCompact(dateReception)}-${numero++}`;
-    } while (await prisma.courrierEntrant.findUnique({ where: { numeroInterne } }));
+      internalNumber = `${site.code}-${compactDay(receivedAt)}-${number++}`;
+    } while (await prisma.incomingMail.findUnique({ where: { internalNumber } }));
 
-    const courrier = await prisma.courrierEntrant.create({
+    const mail = await prisma.incomingMail.create({
       data: {
-        numeroInterne,
+        internalNumber,
         siteId: site.id,
         type: demo.type,
-        priorite: 'NORMALE',
-        confidentialite: demo.type === 'DOCUMENT_CONFIDENTIEL' ? 'CONFIDENTIEL' : 'STANDARD',
-        statut: demo.statut,
-        dateReception,
-        numeroTracking: demo.numeroTracking ?? null,
-        societeId: societe.id,
-        membreId: membre?.id ?? null,
-        emplacementId: emplacement.id,
-        transporteurId: transporteur?.id ?? null,
-        enregistreParId: agents[demo.site].id,
+        priority: 'NORMAL',
+        confidentiality: demo.type === 'DOCUMENT_CONFIDENTIAL' ? 'CONFIDENTIAL' : 'STANDARD',
+        status: demo.status,
+        receivedAt,
+        trackingNumber: demo.trackingNumber ?? null,
+        companyId: company.id,
+        memberId: member?.id ?? null,
+        locationId: location.id,
+        carrierId: carrier?.id ?? null,
+        registeredById: agents[demo.site].id,
       },
     });
-    await prisma.codeRetrait.create({
+    await prisma.pickupCode.create({
       data: {
-        courrierId: courrier.id,
+        mailId: mail.id,
         token: randomBytes(32).toString('base64url'),
-        creeLe: dateReception,
+        createdAt: receivedAt,
       },
     });
 
-    // L'email d'arrivée, puis les relances déjà parties.
-    const emailDestinataire = membre?.email ?? societe.email;
-    const envois = [{ type: 'ARRIVEE' as TypeNotification, ilYa: demo.jours }, ...demo.envois];
-    for (const envoi of envois) {
+    // The arrival email, then the reminders already sent.
+    const recipientEmail = member?.email ?? company.email;
+    const sendings = [
+      { type: 'ARRIVAL' as NotificationType, daysAgo: demo.days },
+      ...demo.sendings,
+    ];
+    for (const sending of sendings) {
       await prisma.notification.create({
         data: {
-          courrierId: courrier.id,
-          canal: 'EMAIL',
-          type: envoi.type,
-          destinataireEmail:
-            envoi.type === 'ALERTE_MANAGER' ? managers[demo.site] : emailDestinataire,
-          statutEnvoi: 'ENVOYE',
-          tentatives: 1,
-          dateEnvoi: new Date(maintenant - envoi.ilYa * JOUR),
+          mailId: mail.id,
+          channel: 'EMAIL',
+          type: sending.type,
+          recipientEmail: sending.type === 'MANAGER_ALERT' ? managers[demo.site] : recipientEmail,
+          sendStatus: 'SENT',
+          attempts: 1,
+          sentAt: new Date(now - sending.daysAgo * DAY),
         },
       });
     }
-    console.log(`  ${numeroInterne}  J+${String(demo.jours).padEnd(2)}  ${demo.role}`);
+    console.log(`  ${internalNumber}  J+${String(demo.days).padEnd(2)}  ${demo.role}`);
   }
-  console.log(`\n${COURRIERS.length} courriers de démonstration créés.`);
-  await historique(sites, agents);
+  console.log(`\n${MAILS.length} demo mails created.`);
+  await history(sites, agents);
 }
 
 main()
-  .catch((erreur) => {
-    console.error(erreur);
+  .catch((error) => {
+    console.error(error);
     process.exit(1);
   })
   .finally(() => prisma.$disconnect());

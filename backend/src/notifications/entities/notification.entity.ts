@@ -1,25 +1,25 @@
 import type { Notification } from '../../generated/prisma/client.js';
-import type { Canal, StatutEnvoi, TypeNotification } from '../../generated/prisma/enums.js';
+import type { Channel, SendStatus, NotificationType } from '../../generated/prisma/enums.js';
 
 /**
- * Historique de chaque message envoyé (NOT-03).
+ * History of every message sent (NOT-03).
  *
- * Reflet de la table `Notification` (backend/prisma/schema.prisma).
- * Si un champ est ajouté au schéma, TypeScript signale qu'il manque ici.
+ * Mirrors the `Notification` table (backend/prisma/schema.prisma).
+ * If a field is added to the schema, TypeScript reports that it is missing here.
  */
 export class NotificationEntity implements Notification {
   id: string;
-  courrierId: string | null;
-  destinataireEmail: string;
-  canal: Canal;
-  type: TypeNotification;
-  statutEnvoi: StatutEnvoi;
-  /** Nombre d'essais d'envoi (3 au plus automatiquement). */
-  tentatives: number;
-  erreur: string | null;
-  dateEnvoi: Date;
+  mailId: string | null;
+  recipientEmail: string;
+  channel: Channel;
+  type: NotificationType;
+  sendStatus: SendStatus;
+  /** Number of send attempts (3 at most automatically). */
+  attempts: number;
+  error: string | null;
+  sentAt: Date;
 
-  constructor(donnees: Notification) {
-    Object.assign(this, donnees);
+  constructor(data: Notification) {
+    Object.assign(this, data);
   }
 }

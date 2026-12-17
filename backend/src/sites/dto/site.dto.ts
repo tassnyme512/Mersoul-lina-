@@ -1,9 +1,9 @@
 import { PartialType } from '@nestjs/mapped-types';
 import { IsInt, IsOptional, IsString, Matches, Max, Min, MinLength } from 'class-validator';
 
-/** Création d'un site (super administrateur). Les délais de relance par défaut sont créés avec. */
-export class CreerSiteDto {
-  /** Code court en majuscules, utilisé dans le numéro interne des courriers (ex. TUN). */
+/** Creating a site (super administrator). The default reminder delays are created with it. */
+export class CreateSiteDto {
+  /** Short uppercase code, used in the internal number of the mails (e.g. TUN). */
   @Matches(/^[A-Z]{2,10}$/, {
     message: 'Le code doit contenir 2 à 10 lettres majuscules (ex. TUN).',
   })
@@ -11,47 +11,47 @@ export class CreerSiteDto {
 
   @IsString()
   @MinLength(2)
-  nom: string;
+  name: string;
 
   @IsString()
   @MinLength(2)
-  adresse: string;
+  address: string;
 
   @IsString()
   @MinLength(2)
-  ville: string;
+  city: string;
 
   @IsOptional()
   @IsString()
-  telephone?: string;
+  phone?: string;
 
   @IsOptional()
   @IsString()
-  horairesRetrait?: string;
+  pickupHours?: string;
 }
 
-/** Modification d'un site : tous les champs sont facultatifs. */
-export class ModifierSiteDto extends PartialType(CreerSiteDto) {}
+/** Updating a site: every field is optional. */
+export class UpdateSiteDto extends PartialType(CreateSiteDto) {}
 
-/** Délais de relance d'un site, en jours (REL-05). */
-export class ParametresSiteDto {
+/** Reminder delays of a site, in days (REL-05). */
+export class SiteSettingsDto {
   @IsInt()
   @Min(1)
   @Max(90)
-  delaiRelance1: number;
-
-  @IsInt()
-  @Min(1)
-  @Max(90)
-  delaiRelance2: number;
+  reminder1Delay: number;
 
   @IsInt()
   @Min(1)
   @Max(90)
-  delaiAlerteManager: number;
+  reminder2Delay: number;
 
   @IsInt()
   @Min(1)
   @Max(90)
-  delaiRetour: number;
+  managerAlertDelay: number;
+
+  @IsInt()
+  @Min(1)
+  @Max(90)
+  returnDelay: number;
 }

@@ -4,33 +4,33 @@ import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
-import { UtilisateurEntity } from '../utilisateurs/entities/utilisateur.entity.js';
+import { UserEntity } from '../users/entities/user.entity.js';
 import { MailService } from '../mail/mail.service.js';
-import { emailReinitialisation } from '../notifications/modeles-email.js';
-import type { ConnexionDto } from './dto/connexion.dto.js';
-import type { ContenuJeton, UtilisateurConnecte } from './types/utilisateur-connecte.js';
+import { resetEmail } from '../notifications/email-templates.js';
+import type { LoginDto } from './dto/login.dto.js';
+import type { TokenPayload, AuthUser } from './types/auth-user.js';
 
-/** Message unique pour tous les échecs : on ne révèle pas si l'email existe. */
-const MESSAGE_ECHEC = 'Email ou mot de passe incorrect.';
+/** Single message for every failure: we never reveal whether the email exists. */
+const FAILURE_MESSAGE = 'Email ou mot de passe incorrect.';
 
 /**
- * Empreinte factice comparée quand l'email n'existe pas, pour que la réponse
- * prenne le même temps dans tous les cas (on ne peut pas deviner les emails existants).
+ * Dummy hash compared when the email does not exist, so the response
+ * takes the same time in every case (existing emails cannot be guessed).
  */
-const EMPREINTE_FACTICE = bcrypt.hashSync('mot-de-passe-factice', 10);
+const DUMMY_HASH = bcrypt.hashSync('mot-de-passe-factice', 10);
 
-const SITES_RESUMES = { select: { id: true, code: true, nom: true } } as const;
+const SITE_SUMMARIES = { select: { id: true, code: true, name: true } } as const;
 
-/** Jeton du lien « mot de passe oublié » : 30 minutes, et une seule utilisation (voir secretReinitialisation). */
-const DUREE_LIEN_REINITIALISATION = '30m';
-const BUT_REINITIALISATION = 'reinitialisation';
+/** Token of the "forgot password" link: 30 minutes, single use (see resetSecret). */
+const RESET_LINK_DURATION = '30m';
+const RESET_PURPOSE = 'reset';
 
-interface ContenuJetonReinitialisation {
+interface ResetTokenPayload {
   sub: string;
-  but: typeof BUT_REINITIALISATION;
+  purpose: typeof RESET_PURPOSE;
 }
 
-const LIEN_INVALIDE = 'Ce lien est invalide ou a expiré. Faites une nouvelle demande.';
+const INVALID_LINK = 'Ce lien est invalide ou a expiré. Faites une nouvelle demande.';
 
 @Injectable()
 export class AuthService {
@@ -45,167 +45,162 @@ export class AuthService {
   ) {}
 
   /**
-   * Connexion par email et mot de passe (US-01).
-   * Renvoie un jeton à envoyer ensuite dans l'en-tête : Authorization: Bearer <jeton>.
+   * Login with email and password (US-01).
+   * Returns a token to send afterwards in the header: Authorization: Bearer <token>.
    */
-  async connexion(donnees: ConnexionDto, adresseIP: string | null) {
-    const email = donnees.email.trim().toLowerCase();
-    const utilisateur = await this.prisma.utilisateur.findUnique({
+  async login(data: LoginDto, ipAddress: string | null) {
+    const email = data.email.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({
       where: { email },
-      include: { sites: SITES_RESUMES },
+      include: { sites: SITE_SUMMARIES },
     });
 
-    const motDePasseCorrect = await bcrypt.compare(
-      donnees.motDePasse,
-      utilisateur?.motDePasse ?? EMPREINTE_FACTICE,
-    );
+    const passwordMatches = await bcrypt.compare(data.password, user?.password ?? DUMMY_HASH);
 
-    if (!utilisateur || !utilisateur.actif || !motDePasseCorrect) {
-      await this.audit.enregistrer({
-        action: 'ECHEC_CONNEXION',
-        entite: 'Utilisateur',
-        entiteId: utilisateur?.id ?? null,
-        valeursApres: { email },
-        adresseIP,
+    if (!user || !user.active || !passwordMatches) {
+      await this.audit.save({
+        action: 'LOGIN_FAILED',
+        entity: 'User',
+        entityId: user?.id ?? null,
+        valuesAfter: { email },
+        ipAddress,
       });
-      throw new UnauthorizedException(MESSAGE_ECHEC);
+      throw new UnauthorizedException(FAILURE_MESSAGE);
     }
 
-    const contenu: ContenuJeton = { sub: utilisateur.id };
-    const accessToken = await this.jwt.signAsync(contenu);
+    const content: TokenPayload = { sub: user.id };
+    const accessToken = await this.jwt.signAsync(content);
 
-    await this.audit.enregistrer({
-      action: 'CONNEXION',
-      entite: 'Utilisateur',
-      entiteId: utilisateur.id,
-      utilisateurId: utilisateur.id,
-      adresseIP,
+    await this.audit.save({
+      action: 'LOGIN',
+      entity: 'User',
+      entityId: user.id,
+      userId: user.id,
+      ipAddress,
     });
 
-    const { motDePasse: _motDePasse, sites, ...profil } = utilisateur;
+    const { password: _password, sites, ...profile } = user;
     return {
       accessToken,
-      utilisateur: { ...new UtilisateurEntity(profil), sites },
+      user: { ...new UserEntity(profile), sites },
     };
   }
 
-  /** Profil de l'utilisateur connecté, avec ses sites (GET /api/auth/moi). */
-  async profil(utilisateurId: string) {
-    const utilisateur = await this.prisma.utilisateur.findUniqueOrThrow({
-      where: { id: utilisateurId },
-      include: { sites: SITES_RESUMES },
+  /** Profile of the signed-in user, with their sites (GET /api/auth/me). */
+  async profile(userId: string) {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      include: { sites: SITE_SUMMARIES },
     });
-    const { motDePasse: _motDePasse, sites, ...profil } = utilisateur;
-    return { ...new UtilisateurEntity(profil), sites };
+    const { password: _password, sites, ...profile } = user;
+    return { ...new UserEntity(profile), sites };
   }
 
   /**
-   * Relit l'utilisateur en base à chaque requête : un compte désactivé ou retiré d'un site
-   * perd ses droits immédiatement, sans attendre l'expiration de son jeton.
-   * Renvoie null si le compte n'existe plus ou est désactivé.
+   * Reloads the user from the database on every request: a deactivated account, or one removed from a site,
+   * loses its rights immediately, without waiting for its token to expire.
+   * Returns null if the account no longer exists or is deactivated.
    */
-  async chargerUtilisateurConnecte(utilisateurId: string): Promise<UtilisateurConnecte | null> {
-    const utilisateur = await this.prisma.utilisateur.findUnique({
-      where: { id: utilisateurId },
+  async loadAuthUser(userId: string): Promise<AuthUser | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
       include: { sites: { select: { id: true } } },
     });
-    if (!utilisateur || !utilisateur.actif) {
+    if (!user || !user.active) {
       return null;
     }
     return {
-      id: utilisateur.id,
-      email: utilisateur.email,
-      nom: utilisateur.nom,
-      prenom: utilisateur.prenom,
-      role: utilisateur.role,
-      siteIds: utilisateur.sites.map((site) => site.id),
+      id: user.id,
+      email: user.email,
+      lastName: user.lastName,
+      firstName: user.firstName,
+      role: user.role,
+      siteIds: user.sites.map((site) => site.id),
     };
   }
 
   /**
-   * « Mot de passe oublié » : envoie un lien de réinitialisation par email.
-   * La réponse est toujours la même, que l'email existe ou non (on ne révèle pas les comptes existants).
+   * "Forgot password": sends a reset link by email.
+   * The response is always the same, whether the email exists or not (existing accounts are never revealed).
    */
-  async demanderReinitialisation(emailSaisi: string, adresseIP: string | null): Promise<void> {
-    const email = emailSaisi.trim().toLowerCase();
-    const utilisateur = await this.prisma.utilisateur.findUnique({ where: { email } });
+  async requestReset(enteredEmail: string, ipAddress: string | null): Promise<void> {
+    const email = enteredEmail.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({ where: { email } });
 
-    await this.audit.enregistrer({
-      action: 'DEMANDE_REINITIALISATION',
-      entite: 'Utilisateur',
-      entiteId: utilisateur?.id ?? null,
-      valeursApres: { email },
-      adresseIP,
+    await this.audit.save({
+      action: 'RESET_REQUESTED',
+      entity: 'User',
+      entityId: user?.id ?? null,
+      valuesAfter: { email },
+      ipAddress,
     });
-    if (!utilisateur || !utilisateur.actif) return;
+    if (!user || !user.active) return;
 
-    const contenu: ContenuJetonReinitialisation = {
-      sub: utilisateur.id,
-      but: BUT_REINITIALISATION,
+    const content: ResetTokenPayload = {
+      sub: user.id,
+      purpose: RESET_PURPOSE,
     };
-    const jeton = await this.jwt.signAsync(contenu, {
-      secret: this.secretReinitialisation(utilisateur.motDePasse),
-      expiresIn: DUREE_LIEN_REINITIALISATION,
+    const token = await this.jwt.signAsync(content, {
+      secret: this.resetSecret(user.password),
+      expiresIn: RESET_LINK_DURATION,
     });
-    const adresseFrontend = this.config.get<string>('FRONTEND_URL', 'http://localhost:3000');
-    const lien = `${adresseFrontend}/reinitialiser-mot-de-passe?jeton=${encodeURIComponent(jeton)}`;
+    const frontendUrl = this.config.get<string>('FRONTEND_URL', 'http://localhost:3000');
+    const link = `${frontendUrl}/reset-password?token=${encodeURIComponent(token)}`;
 
-    // Envoi sans attendre : la réponse prend le même temps, que le compte existe ou non.
+    // Sent without waiting: the response takes the same time whether the account exists or not.
     void this.mail
-      .envoyer({ a: utilisateur.email, ...emailReinitialisation(utilisateur.prenom, lien) })
-      .catch((erreur: Error) =>
-        this.logger.warn(
-          `Email de réinitialisation non envoyé à ${utilisateur.email} : ${erreur.message}`,
-        ),
+      .send({ to: user.email, ...resetEmail(user.firstName, link) })
+      .catch((error: Error) =>
+        this.logger.warn(`Reset email not sent to ${user.email}: ${error.message}`),
       );
   }
 
-  /** Enregistre le nouveau mot de passe choisi depuis le lien reçu par email. */
-  async reinitialiser(
-    jeton: string,
-    motDePasse: string,
-    adresseIP: string | null,
+  /** Saves the new password chosen from the link received by email. */
+  async reset(
+    token: string,
+    password: string,
+    ipAddress: string | null,
   ): Promise<{ email: string }> {
-    // 1. Lire l'identifiant (sans encore faire confiance au jeton).
-    const brut = this.jwt.decode<Partial<ContenuJetonReinitialisation> | null>(jeton);
-    if (!brut?.sub || brut.but !== BUT_REINITIALISATION) {
-      throw new BadRequestException(LIEN_INVALIDE);
+    // 1. Read the user id (without trusting the token yet).
+    const decoded = this.jwt.decode<Partial<ResetTokenPayload> | null>(token);
+    if (!decoded?.sub || decoded.purpose !== RESET_PURPOSE) {
+      throw new BadRequestException(INVALID_LINK);
     }
-    const utilisateur = await this.prisma.utilisateur.findUnique({ where: { id: brut.sub } });
-    if (!utilisateur || !utilisateur.actif) {
-      throw new BadRequestException(LIEN_INVALIDE);
+    const user = await this.prisma.user.findUnique({ where: { id: decoded.sub } });
+    if (!user || !user.active) {
+      throw new BadRequestException(INVALID_LINK);
     }
 
-    // 2. Vérifier la signature et la date d'expiration avec le secret propre à ce compte.
+    // 2. Check the signature and the expiry date with this account's own secret.
     try {
-      await this.jwt.verifyAsync(jeton, {
-        secret: this.secretReinitialisation(utilisateur.motDePasse),
+      await this.jwt.verifyAsync(token, {
+        secret: this.resetSecret(user.password),
       });
     } catch {
-      throw new BadRequestException(LIEN_INVALIDE);
+      throw new BadRequestException(INVALID_LINK);
     }
 
-    await this.prisma.utilisateur.update({
-      where: { id: utilisateur.id },
-      data: { motDePasse: await bcrypt.hash(motDePasse, 10) },
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { password: await bcrypt.hash(password, 10) },
     });
-    await this.audit.enregistrer({
-      action: 'REINITIALISATION_MOT_DE_PASSE',
-      entite: 'Utilisateur',
-      entiteId: utilisateur.id,
-      utilisateurId: utilisateur.id,
-      adresseIP,
+    await this.audit.save({
+      action: 'PASSWORD_RESET',
+      entity: 'User',
+      entityId: user.id,
+      userId: user.id,
+      ipAddress,
     });
-    // L'écran se connecte ensuite tout seul avec cet email et le nouveau mot de passe.
-    return { email: utilisateur.email };
+    // The screen then signs in automatically with this email and the new password.
+    return { email: user.email };
   }
 
   /**
-   * Le secret du lien contient l'empreinte du mot de passe actuel :
-   * dès que le mot de passe change, tous les anciens liens deviennent invalides (lien à usage unique).
-   * Il est aussi différent du secret des sessions : ce lien ne peut pas servir à se connecter.
+   * The link secret contains the hash of the current password:
+   * as soon as the password changes, every older link becomes invalid (single-use link).
+   * It also differs from the session secret: this link cannot be used to sign in.
    */
-  private secretReinitialisation(empreinteMotDePasse: string): string {
-    return `${this.config.getOrThrow<string>('JWT_SECRET')}:reinitialisation:${empreinteMotDePasse}`;
+  private resetSecret(passwordHash: string): string {
+    return `${this.config.getOrThrow<string>('JWT_SECRET')}:reinitialisation:${passwordHash}`;
   }
 }

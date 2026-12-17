@@ -1,7 +1,7 @@
-/* Composants de la charte Mersoul'lina (DESIGN.md §4). */
+/* Mersoul'lina design system components (DESIGN.md §4). */
 
 /* ── Panneau de verre ───────────────────────────── */
-.panneau {
+.panel {
   background: var(--ml-glass-bg);
   backdrop-filter: var(--ml-glass-blur);
   -webkit-backdrop-filter: var(--ml-glass-blur);
@@ -11,7 +11,7 @@
   padding: 22px;
 }
 
-.panneauSombre {
+.darkPanel {
   background: var(--ml-dark-panel);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
@@ -21,7 +21,7 @@
 }
 
 /* ── Boutons (pilules) ──────────────────────────── */
-.bouton {
+.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -37,37 +37,37 @@
   transition: background 0.2s ease;
 }
 
-.bouton:hover {
+.button:hover {
   background: rgba(255, 255, 255, 0.9);
 }
 
-.bouton:disabled {
+.button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.primaire {
+.primary {
   background: var(--ml-indigo);
   color: #ffffff;
   border-color: var(--ml-indigo);
   box-shadow: 0 10px 22px rgba(91, 95, 239, 0.32);
 }
 
-.primaire:hover {
+.primary:hover {
   background: var(--ml-indigo-hover);
 }
 
-.sombre {
+.dark {
   background: var(--ml-ink);
   color: #ffffff;
   border-color: var(--ml-ink);
 }
 
-.sombre:hover {
+.dark:hover {
   background: #26264a;
 }
 
-.petit {
+.small {
   padding: 7px 14px;
   font-size: 13px;
 }
@@ -79,32 +79,32 @@
 }
 
 /* ── Champ de saisie ────────────────────────────── */
-.champ {
+.field {
   display: flex;
   flex-direction: column;
 }
 
-.libelle,
-.legende {
+.label,
+.legend {
   font-size: 12.5px;
   font-weight: 500;
   color: var(--ml-text-secondary);
 }
 
-.libelle {
+.label {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   margin-bottom: 8px;
 }
 
-.saisie {
+.input {
   position: relative;
   display: flex;
   align-items: center;
 }
 
-.saisie > svg {
+.input > svg {
   position: absolute;
   left: 16px;
   pointer-events: none;
@@ -133,14 +133,14 @@
   border-color: var(--ml-danger);
 }
 
-.erreurChamp {
+.fieldError {
   margin-top: 6px;
   font-size: 12.5px;
   color: var(--ml-danger-fg);
 }
 
 /* ── Pastille de statut ─────────────────────────── */
-.pastille {
+.badge {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -151,7 +151,7 @@
   white-space: nowrap;
 }
 
-.pastille::before {
+.badge::before {
   content: '';
   width: 7px;
   height: 7px;
@@ -159,8 +159,8 @@
   background: currentColor;
 }
 
-/* ── Contrôle segmenté (7 jours / 30 jours, sites…) ── */
-.segmente {
+/* ── Segmented control (7 days / 30 days, sites…) ── */
+.segmented {
   display: inline-flex;
   padding: 3px;
   border-radius: 99px;
@@ -214,7 +214,7 @@
   color: inherit;
 }
 
-.logoPastille {
+.logoBadge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -225,25 +225,25 @@
     0 6px 14px rgba(20, 20, 43, 0.22);
 }
 
-.logoNom {
+.logoName {
   font-family: var(--ml-font-display);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
-.logoPoint {
+.logoDot {
   animation: ml-dot 3.2s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: center;
 }
 
-.logoRabat {
+.logoFlap {
   stroke-dasharray: 30;
   animation: ml-flap 6s ease-in-out infinite;
 }
 
-/* ── En-tête de page ────────────────────────────── */
-.enTete {
+/* ── Page header ────────────────────────────── */
+.header {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -251,29 +251,29 @@
   padding: 6px 6px 0;
 }
 
-.enTeteTitres {
+.headerTitles {
   flex: 1 1 300px;
 }
 
-.titrePage {
+.pageTitle {
   font-size: 40px;
   letter-spacing: -0.035em;
   line-height: 1;
 }
 
-.sousTitre {
+.subtitle {
   margin: 6px 0 0;
   font-size: 14px;
   color: var(--ml-text-secondary);
 }
 
-.enTeteActions {
+.headerActions {
   display: flex;
   gap: 10px;
 }
 
 /* ── Message d'alerte ───────────────────────────── */
-.alerte {
+.alert {
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -284,30 +284,30 @@
   color: var(--ml-danger-fg);
 }
 
-.alerteSucces {
-  background: var(--ml-status-retire-bg);
-  color: var(--ml-status-retire-fg);
+.alertSuccess {
+  background: var(--ml-status-picked-up-bg);
+  color: var(--ml-status-picked-up-fg);
 }
 
-/* ── Ancienneté (J+n + jauge) ───────────────────── */
-.anciennete {
+/* ── Age (D+n + gauge) ───────────────────── */
+.age {
   display: inline-flex;
   align-items: center;
   gap: 12px;
 }
 
-.ancienneteTexte {
+.ageText {
   min-width: 34px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.ancienneteJauge {
+.ageGauge {
   display: inline-flex;
   gap: 3px;
 }
 
-.ancienneteJauge i {
+.ageGauge i {
   width: 12px;
   height: 5px;
   border-radius: 99px;
@@ -315,7 +315,7 @@
 }
 
 /* ── Puce (filtres, choix) ──────────────────────── */
-.puce {
+.chip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -329,21 +329,21 @@
   white-space: nowrap;
 }
 
-.puce:hover {
+.chip:hover {
   background: rgba(255, 255, 255, 0.85);
 }
 
-.puce[aria-pressed='true'] {
+.chip[aria-pressed='true'] {
   background: var(--ml-indigo);
   color: #ffffff;
   border-color: var(--ml-ink);
 }
 
-.puce[aria-pressed='true']:hover {
+.chip[aria-pressed='true']:hover {
   background: var(--ml-indigo-hover);
 }
 
-.puceCompteur {
+.chipCounter {
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   opacity: 0.75;

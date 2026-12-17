@@ -2,10 +2,10 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
-import type { UtilisateurConnecte } from '../auth/types/utilisateur-connecte.js';
+import type { AuthUser } from '../auth/types/auth-user.js';
 import { SiteEntity } from './entities/site.entity.js';
-import { ParametreSiteEntity } from './entities/parametre-site.entity.js';
-import type { CreerSiteDto, ModifierSiteDto, ParametresSiteDto } from './dto/site.dto.js';
+import { SiteSettingsEntity } from './entities/site-settings.entity.js';
+import type { CreateSiteDto, UpdateSiteDto, SiteSettingsDto } from './dto/site.dto.js';
 
 @Injectable()
 export class SitesService {
@@ -14,67 +14,67 @@ export class SitesService {
     private readonly audit: AuditService,
   ) {}
 
-  /** Les sites visibles par l'utilisateur : tous pour le super admin, les siens pour les autres. */
-  async lister(utilisateur: UtilisateurConnecte) {
+  /** Sites visible to the user: all of them for the super admin, their own for the others. */
+  async list(user: AuthUser) {
     const sites = await this.prisma.site.findMany({
-      where: utilisateur.role === Role.SUPER_ADMIN ? {} : { id: { in: utilisateur.siteIds } },
-      orderBy: { nom: 'asc' },
+      where: user.role === Role.SUPER_ADMIN ? {} : { id: { in: user.siteIds } },
+      orderBy: { name: 'asc' },
     });
     return sites.map((site) => new SiteEntity(site));
   }
 
-  async trouver(siteId: string) {
+  async find(siteId: string) {
     return new SiteEntity(await this.prisma.site.findUniqueOrThrow({ where: { id: siteId } }));
   }
 
-  /** Crée le site et ses délais de relance par défaut (3, 7, 10, 15 jours). */
-  async creer(donnees: CreerSiteDto) {
+  /** Creates the site and its default reminder delays (3, 7, 10, 15 days). */
+  async create(data: CreateSiteDto) {
     const site = await this.prisma.site.create({
-      data: { ...donnees, parametres: { create: {} } },
+      data: { ...data, settings: { create: {} } },
     });
     return new SiteEntity(site);
   }
 
-  async modifier(siteId: string, donnees: ModifierSiteDto) {
-    this.audit.memoriserAvant(await this.prisma.site.findUniqueOrThrow({ where: { id: siteId } }));
-    return new SiteEntity(await this.prisma.site.update({ where: { id: siteId }, data: donnees }));
+  async update(siteId: string, data: UpdateSiteDto) {
+    this.audit.rememberBefore(await this.prisma.site.findUniqueOrThrow({ where: { id: siteId } }));
+    return new SiteEntity(await this.prisma.site.update({ where: { id: siteId }, data: data }));
   }
 
   /**
-   * Supprime un site. Seulement possible s'il est vide (aucune société, aucun courrier…) :
-   * sinon la base refuse et l'API renvoie 409.
+   * Deletes a site. Only possible if it is empty (no company, no mail…):
+   * otherwise the database refuses and the API returns 409.
    */
-  async supprimer(siteId: string) {
+  async remove(siteId: string) {
     const site = await this.prisma.site.findUniqueOrThrow({ where: { id: siteId } });
-    this.audit.memoriserAvant(site);
+    this.audit.rememberBefore(site);
     await this.prisma.site.delete({ where: { id: siteId } });
     return new SiteEntity(site);
   }
 
-  async parametres(siteId: string) {
-    return new ParametreSiteEntity(
-      await this.prisma.parametreSite.findUniqueOrThrow({ where: { siteId } }),
+  async settings(siteId: string) {
+    return new SiteSettingsEntity(
+      await this.prisma.siteSettings.findUniqueOrThrow({ where: { siteId } }),
     );
   }
 
-  /** Modifie les délais de relance. Ils doivent être dans l'ordre : relance 1 < relance 2 < alerte < retour. */
-  async modifierParametres(siteId: string, donnees: ParametresSiteDto) {
-    const { delaiRelance1, delaiRelance2, delaiAlerteManager, delaiRetour } = donnees;
+  /** Updates the reminder delays. They must be in order: reminder 1 < reminder 2 < alert < return. */
+  async updateSettings(siteId: string, data: SiteSettingsDto) {
+    const { reminder1Delay, reminder2Delay, managerAlertDelay, returnDelay } = data;
     if (!(
-      delaiRelance1 < delaiRelance2 &&
-      delaiRelance2 < delaiAlerteManager &&
-      delaiAlerteManager < delaiRetour
+      reminder1Delay < reminder2Delay &&
+      reminder2Delay < managerAlertDelay &&
+      managerAlertDelay < returnDelay
     )) {
       throw new BadRequestException(
         'Les délais doivent être croissants : relance 1 < relance 2 < alerte manager < retour.',
       );
     }
-    this.audit.memoriserAvant(await this.prisma.parametreSite.findUnique({ where: { siteId } }));
-    const parametres = await this.prisma.parametreSite.upsert({
+    this.audit.rememberBefore(await this.prisma.siteSettings.findUnique({ where: { siteId } }));
+    const settings = await this.prisma.siteSettings.upsert({
       where: { siteId },
-      update: donnees,
-      create: { ...donnees, siteId },
+      update: data,
+      create: { ...data, siteId },
     });
-    return new ParametreSiteEntity(parametres);
+    return new SiteSettingsEntity(settings);
   }
 }

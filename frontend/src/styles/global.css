@@ -66,7 +66,7 @@ textarea {
   outline-offset: 2px;
 }
 
-/* Animations de la charte (DESIGN.md §6) */
+/* Design system animations (DESIGN.md §6) */
 @keyframes ml-pop {
   from {
     opacity: 0;

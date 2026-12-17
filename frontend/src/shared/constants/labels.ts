@@ -1,35 +1,35 @@
-/** Libellés français affichés dans l'interface (une seule source de vérité). */
-import type { StatutCourrier, TypeCourrier, TypeNotification, TypePiece } from './enums';
+/** French labels shown in the interface (single source of truth). */
+import type { MailStatus, MailType, NotificationType, IdDocumentType } from './enums';
 
-export const STATUT_COURRIER_LABELS: Record<StatutCourrier, string> = {
-  RECU: 'Reçu',
-  NOTIFIE: 'Notifié',
-  RELANCE: 'Relancé',
-  RETIRE: 'Retiré',
-  A_RETOURNER: 'À retourner',
-  RETOURNE: 'Retourné',
+export const MAIL_STATUS_LABELS: Record<MailStatus, string> = {
+  RECEIVED: 'Reçu',
+  NOTIFIED: 'Notifié',
+  REMINDED: 'Relancé',
+  PICKED_UP: 'Retiré',
+  TO_RETURN: 'À retourner',
+  RETURNED: 'Retourné',
 };
 
-export const TYPE_COURRIER_LABELS: Record<TypeCourrier, string> = {
-  LETTRE: 'Lettre',
-  COLIS: 'Colis',
-  RECOMMANDE: 'Recommandé',
-  CADEAU: 'Cadeau',
-  DOCUMENT_CONFIDENTIEL: 'Document confidentiel',
+export const MAIL_TYPE_LABELS: Record<MailType, string> = {
+  LETTER: 'Lettre',
+  PARCEL: 'Colis',
+  REGISTERED: 'Recommandé',
+  GIFT: 'Cadeau',
+  DOCUMENT_CONFIDENTIAL: 'Document confidentiel',
 };
 
-export const TYPE_NOTIFICATION_LABELS: Record<TypeNotification, string> = {
-  ARRIVEE: 'Arrivée',
-  RELANCE_1: '1re relance',
-  RELANCE_2: '2e relance',
-  ALERTE_MANAGER: 'Alerte manager',
-  CONFIRMATION_RETRAIT: 'Confirmation de retrait',
+export const NOTIFICATION_TYPE_LABELS: Record<NotificationType, string> = {
+  ARRIVAL: 'Arrivée',
+  REMINDER_1: '1re relance',
+  REMINDER_2: '2e relance',
+  MANAGER_ALERT: 'Alerte manager',
+  PICKUP_CONFIRMATION: 'Confirmation de retrait',
 };
 
-export const TYPE_PIECE_LABELS: Record<TypePiece, string> = {
+export const ID_DOCUMENT_TYPE_LABELS: Record<IdDocumentType, string> = {
   CIN: 'CIN',
-  PASSEPORT: 'Passeport',
-  PERMIS: 'Permis',
-  CARTE_SEJOUR: 'Carte de séjour',
-  AUTRE: 'Autre',
+  PASSPORT: 'Passeport',
+  DRIVING_LICENSE: 'Permis',
+  RESIDENCE_PERMIT: 'Carte de séjour',
+  OTHER: 'Autre',
 };

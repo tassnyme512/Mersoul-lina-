@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Bricolage_Grotesque, Schibsted_Grotesk } from 'next/font/google';
-import { Fournisseurs } from '@/shared/auth/Fournisseurs';
+import { Providers } from '@/shared/auth/Providers';
 import '@/styles/global.css';
 
 const bricolage = Bricolage_Grotesque({
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="fr" className={`${bricolage.variable} ${schibsted.variable}`}>
       <body>
-        <Fournisseurs>{children}</Fournisseurs>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

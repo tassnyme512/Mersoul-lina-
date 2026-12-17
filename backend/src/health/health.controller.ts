@@ -2,7 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Public } from '../auth/decorators/public.decorator.js';
 
-/** Route de vérification : le serveur répond-il, et la base de données est-elle joignable ? */
+/** Health check route: does the server answer, and can the database be reached? */
 @Public()
 @Controller('health')
 export class HealthController {
@@ -10,11 +10,11 @@ export class HealthController {
 
   @Get()
   async check() {
-    let database: 'ok' | 'erreur' = 'ok';
+    let database: 'ok' | 'error' = 'ok';
     try {
       await this.prisma.$queryRaw`SELECT 1`;
     } catch {
-      database = 'erreur';
+      database = 'error';
     }
 
     return {

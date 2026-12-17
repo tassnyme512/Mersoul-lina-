@@ -1,23 +1,23 @@
-/* Écran « Notifications » : historique des emails envoyés (NOT-03). */
+/* "Notifications" screen: history of the emails sent (NOT-03). */
 
-.filtres {
+.filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   padding: 16px 18px;
 }
 
-.tableau {
+.table {
   padding: 14px;
   overflow-x: auto;
 }
 
-.tableau table {
+.table table {
   width: 100%;
   border-collapse: collapse;
 }
 
-.tableau th {
+.table th {
   padding: 10px 12px;
   text-align: left;
   font-size: 12px;
@@ -27,7 +27,7 @@
   color: var(--ml-text-secondary);
 }
 
-.tableau td {
+.table td {
   padding: 12px;
   border-top: 1px solid var(--ml-hairline);
   font-size: 14px;
@@ -36,19 +36,19 @@
   font-variant-numeric: tabular-nums;
 }
 
-.numero {
+.number {
   font-weight: 700;
   color: var(--ml-ink);
   white-space: nowrap;
 }
 
-.secondaire {
+.secondary {
   display: block;
   font-size: 12.5px;
   color: var(--ml-text-secondary);
 }
 
-.erreur {
+.error {
   display: block;
   margin-top: 4px;
   max-width: 280px;
@@ -59,7 +59,7 @@
   white-space: nowrap;
 }
 
-.pied {
+.footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -92,7 +92,7 @@
   cursor: not-allowed;
 }
 
-.vide {
+.empty {
   padding: 40px;
   text-align: center;
   color: var(--ml-text-secondary);

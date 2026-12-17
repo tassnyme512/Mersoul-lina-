@@ -3,123 +3,120 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { UtilisateurConnecte } from '../auth/types/utilisateur-connecte.js';
-import { JournalAuditEntity } from './entities/journal-audit.entity.js';
-import type { ListerAuditDto } from './dto/lister-audit.dto.js';
+import type { AuthUser } from '../auth/types/auth-user.js';
+import { AuditLogEntity } from './entities/audit-log.entity.js';
+import type { ListAuditDto } from './dto/list-audit.dto.js';
 
-/** Une entrée à inscrire dans le journal d'audit (ADM-02). */
-export interface EntreeAudit {
+/** An entry to write to the audit log (ADM-02). */
+export interface AuditEntry {
   action: string;
-  entite: string;
-  entiteId?: string | null;
-  utilisateurId?: string | null;
+  entity: string;
+  entityId?: string | null;
+  userId?: string | null;
   siteId?: string | null;
-  valeursAvant?: unknown;
-  valeursApres?: unknown;
-  adresseIP?: string | null;
+  valuesBefore?: unknown;
+  valuesAfter?: unknown;
+  ipAddress?: string | null;
 }
 
-/** Champs qui ne doivent jamais apparaître dans le journal. */
-const CHAMPS_SENSIBLES = new Set(['motDePasse', 'accessToken', 'token']);
+/** Fields that must never appear in the log. */
+const SENSITIVE_FIELDS = new Set(['password', 'accessToken', 'token']);
 
-/** Informations propres à la requête en cours, partagées entre un service et l'intercepteur d'audit. */
-export interface ContexteAudit {
-  valeursAvant?: unknown;
+/** Information specific to the current request, shared between a service and the audit interceptor. */
+export interface AuditContext {
+  valuesBefore?: unknown;
 }
 
 @Injectable()
 export class AuditService {
   private readonly logger = new Logger(AuditService.name);
 
-  /** Mémoire isolée pour chaque requête (deux requêtes simultanées ne se mélangent pas). */
-  readonly contexte = new AsyncLocalStorage<ContexteAudit>();
+  /** Isolated memory for each request (two simultaneous requests never mix). */
+  readonly context = new AsyncLocalStorage<AuditContext>();
 
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * À appeler dans un service, avant une modification ou une suppression,
-   * avec l'état de l'objet AVANT le changement. L'intercepteur l'inscrira dans
-   * le journal à côté du nouvel état (ADM-02 : valeurs avant et après).
+   * Call this in a service, before an update or a deletion,
+   * with the object's state BEFORE the change. The interceptor will write it to
+   * the log next to the new state (ADM-02: values before and after).
    *
    * @example
-   * const avant = await this.prisma.societe.findUniqueOrThrow({ where: { id } });
-   * this.audit.memoriserAvant(avant);
-   * return this.prisma.societe.update({ where: { id }, data });
+   * const before = await this.prisma.company.findUniqueOrThrow({ where: { id } });
+   * this.audit.rememberBefore(before);
+   * return this.prisma.company.update({ where: { id }, data });
    */
-  memoriserAvant(valeur: unknown): void {
-    const contexte = this.contexte.getStore();
-    if (contexte) {
-      contexte.valeursAvant = valeur;
+  rememberBefore(value: unknown): void {
+    const context = this.context.getStore();
+    if (context) {
+      context.valuesBefore = value;
     }
   }
 
   /**
-   * Inscrit une action dans le journal. Les champs sensibles (mots de passe, jetons) sont retirés.
-   * Une erreur d'écriture est signalée dans les logs mais n'interrompt pas l'action de l'utilisateur.
+   * Writes an action to the log. Sensitive fields (passwords, tokens) are removed.
+   * A write error is reported in the logs but does not interrupt the user's action.
    */
-  async enregistrer(entree: EntreeAudit): Promise<void> {
+  async save(entry: AuditEntry): Promise<void> {
     try {
-      await this.prisma.journalAudit.create({
+      await this.prisma.auditLog.create({
         data: {
-          action: entree.action,
-          entite: entree.entite,
-          entiteId: entree.entiteId ?? null,
-          utilisateurId: entree.utilisateurId ?? null,
-          siteId: entree.siteId ?? null,
-          adresseIP: entree.adresseIP ?? null,
-          valeursAvant: versJson(entree.valeursAvant),
-          valeursApres: versJson(entree.valeursApres),
+          action: entry.action,
+          entity: entry.entity,
+          entityId: entry.entityId ?? null,
+          userId: entry.userId ?? null,
+          siteId: entry.siteId ?? null,
+          ipAddress: entry.ipAddress ?? null,
+          valuesBefore: toJson(entry.valuesBefore),
+          valuesAfter: toJson(entry.valuesAfter),
         },
       });
-    } catch (erreur) {
-      this.logger.error(
-        `Échec d'écriture dans le journal d'audit : ${entree.action} ${entree.entite}`,
-        erreur,
-      );
+    } catch (error) {
+      this.logger.error(`Failed to write to the audit log: ${entry.action} ${entry.entity}`, error);
     }
   }
 
   /**
-   * Consultation du journal (manager et super administrateur).
-   * Un manager ne voit que les entrées de ses sites ; le super administrateur voit tout.
+   * Log viewing (manager and super administrator).
+   * A manager only sees the entries of their sites; the super administrator sees everything.
    */
-  async lister(utilisateur: UtilisateurConnecte, filtres: ListerAuditDto) {
-    const page = filtres.page ?? 1;
-    const taille = filtres.taille ?? 20;
+  async list(user: AuthUser, filters: ListAuditDto) {
+    const page = filters.page ?? 1;
+    const size = filters.size ?? 20;
 
-    const where: Prisma.JournalAuditWhereInput = {
-      ...(filtres.siteId ? { siteId: filtres.siteId } : {}),
-      ...(filtres.entite ? { entite: filtres.entite } : {}),
+    const where: Prisma.AuditLogWhereInput = {
+      ...(filters.siteId ? { siteId: filters.siteId } : {}),
+      ...(filters.entity ? { entity: filters.entity } : {}),
     };
-    if (utilisateur.role !== Role.SUPER_ADMIN && !filtres.siteId) {
-      where.siteId = { in: utilisateur.siteIds };
+    if (user.role !== Role.SUPER_ADMIN && !filters.siteId) {
+      where.siteId = { in: user.siteIds };
     }
 
-    const [lignes, total] = await Promise.all([
-      this.prisma.journalAudit.findMany({
+    const [rows, total] = await Promise.all([
+      this.prisma.auditLog.findMany({
         where,
-        orderBy: { dateHeure: 'desc' },
-        skip: (page - 1) * taille,
-        take: taille,
+        orderBy: { dateTime: 'desc' },
+        skip: (page - 1) * size,
+        take: size,
       }),
-      this.prisma.journalAudit.count({ where }),
+      this.prisma.auditLog.count({ where }),
     ]);
 
     return {
-      elements: lignes.map((ligne) => new JournalAuditEntity(ligne)),
+      elements: rows.map((row) => new AuditLogEntity(row)),
       total,
       page,
-      taille,
+      size,
     };
   }
 }
 
-/** Convertit une valeur en JSON pour la base, en retirant les champs sensibles. */
-function versJson(valeur: unknown): Prisma.InputJsonValue | typeof Prisma.DbNull {
-  if (valeur === undefined || valeur === null) {
+/** Converts a value to JSON for the database, removing sensitive fields. */
+function toJson(value: unknown): Prisma.InputJsonValue | typeof Prisma.DbNull {
+  if (value === undefined || value === null) {
     return Prisma.DbNull;
   }
   return JSON.parse(
-    JSON.stringify(valeur, (cle, v) => (CHAMPS_SENSIBLES.has(cle) ? undefined : v)),
+    JSON.stringify(value, (key, v) => (SENSITIVE_FIELDS.has(key) ? undefined : v)),
   ) as Prisma.InputJsonValue;
 }

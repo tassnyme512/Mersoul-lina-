@@ -5,9 +5,9 @@ import { AuditInterceptor } from './audit.interceptor.js';
 import { AuditService } from './audit.service.js';
 
 /**
- * Journal d'audit (ADM-02).
- * Global : AuditService peut être injecté partout pour enregistrer une action précise.
- * L'intercepteur enregistre automatiquement toutes les modifications faites par l'API.
+ * Audit log (ADM-02).
+ * Global: AuditService can be injected anywhere to record a specific action.
+ * The interceptor automatically records every change made through the API.
  */
 @Global()
 @Module({

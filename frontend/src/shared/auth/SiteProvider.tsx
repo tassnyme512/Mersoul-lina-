@@ -3,68 +3,68 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useAuth } from './AuthProvider';
 
-/** « tous » n'est possible que pour le super administrateur. */
-export type SiteSelectionne = string | 'tous';
+/** "all" is only possible for the super administrator. */
+export type SelectedSite = string | 'all';
 
-interface ContexteSite {
-  siteSelectionne: SiteSelectionne;
-  choisirSite: (site: SiteSelectionne) => void;
+interface SiteContext {
+  selectedSite: SelectedSite;
+  selectSite: (site: SelectedSite) => void;
 }
 
-const CLE = 'mersoullina.site';
-const Contexte = createContext<ContexteSite | null>(null);
+const KEY = 'mersoullina.site';
+const Context = createContext<SiteContext | null>(null);
 
-function lireChoixMemorise(): string | null {
+function readSavedChoice(): string | null {
   if (typeof window === 'undefined') return null;
   try {
-    return localStorage.getItem(CLE);
+    return localStorage.getItem(KEY);
   } catch {
     return null;
   }
 }
 
 /**
- * Site choisi dans la barre de navigation (bascule Tunis / La Charguia).
- * Les écrans liront ce choix pour filtrer leurs données (?siteId=…).
- * Le choix est retenu dans le navigateur d'une visite à l'autre.
+ * Site selected in the navigation bar (Tunis / La Charguia switch).
+ * Screens read this choice to filter their data (?siteId=…).
+ * The choice is remembered in the browser from one visit to the next.
  */
 export function SiteProvider({ children }: { children: ReactNode }) {
-  const { utilisateur } = useAuth();
-  const [choix, setChoix] = useState<string | null>(lireChoixMemorise);
+  const { user } = useAuth();
+  const [choices, setChoice] = useState<string | null>(readSavedChoice);
 
-  // Le site affiché est le choix de l'utilisateur s'il est encore autorisé, sinon son site par défaut.
-  const siteSelectionne = useMemo<SiteSelectionne>(() => {
-    if (!utilisateur) return 'tous';
-    const peutToutVoir = utilisateur.role === 'SUPER_ADMIN';
-    const sitesAutorises = utilisateur.sites.map((site) => site.id);
-    if (choix && (sitesAutorises.includes(choix) || (choix === 'tous' && peutToutVoir))) {
-      return choix;
+  // The site shown is the user's choice if it is still allowed, otherwise their default site.
+  const selectedSite = useMemo<SelectedSite>(() => {
+    if (!user) return 'all';
+    const canSeeAll = user.role === 'SUPER_ADMIN';
+    const allowedSites = user.sites.map((site) => site.id);
+    if (choices && (allowedSites.includes(choices) || (choices === 'all' && canSeeAll))) {
+      return choices;
     }
-    return peutToutVoir ? 'tous' : (sitesAutorises[0] ?? 'tous');
-  }, [utilisateur, choix]);
+    return canSeeAll ? 'all' : (allowedSites[0] ?? 'all');
+  }, [user, choices]);
 
-  const valeur = useMemo(
+  const value = useMemo(
     () => ({
-      siteSelectionne,
-      choisirSite: (site: SiteSelectionne) => {
-        setChoix(site);
+      selectedSite,
+      selectSite: (site: SelectedSite) => {
+        setChoice(site);
         try {
-          localStorage.setItem(CLE, site);
+          localStorage.setItem(KEY, site);
         } catch {
-          // Stockage indisponible : le choix vaut pour cette visite seulement.
+          // Storage unavailable: the choice only lasts for this visit.
         }
       },
     }),
-    [siteSelectionne],
+    [selectedSite],
   );
 
-  return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>;
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
-export function useSite(): ContexteSite {
-  const contexte = useContext(Contexte);
-  if (!contexte) {
-    throw new Error('useSite doit être utilisé à l’intérieur de <SiteProvider>.');
+export function useSite(): SiteContext {
+  const context = useContext(Context);
+  if (!context) {
+    throw new Error('useSite must be used inside <SiteProvider>.');
   }
-  return contexte;
+  return context;
 }

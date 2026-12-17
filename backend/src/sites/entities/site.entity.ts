@@ -1,25 +1,25 @@
 import type { Site } from '../../generated/prisma/client.js';
 
 /**
- * Bâtiment du réseau. Racine du modèle : presque toutes les données sont rattachées à un site.
+ * Building of the network. Root of the model: almost all data belongs to a site.
  *
- * Reflet de la table `Site` (backend/prisma/schema.prisma).
- * Si un champ est ajouté au schéma, TypeScript signale qu'il manque ici.
+ * Mirrors the `Site` table (backend/prisma/schema.prisma).
+ * If a field is added to the schema, TypeScript reports that it is missing here.
  */
 export class SiteEntity implements Site {
   id: string;
-  /** Code court utilisé dans le numéro interne des courriers (ex. TUN → TUN-20261213-0001). */
+  /** Short code used in the internal number of the mails (e.g. TUN → TUN-20261213-0001). */
   code: string;
-  nom: string;
-  adresse: string;
-  ville: string;
-  telephone: string | null;
-  /** Horaires de retrait indiqués dans l'email de notification (NOT-01). */
-  horairesRetrait: string | null;
-  creeLe: Date;
-  modifieLe: Date;
+  name: string;
+  address: string;
+  city: string;
+  phone: string | null;
+  /** Pickup hours shown in the notification email (NOT-01). */
+  pickupHours: string | null;
+  createdAt: Date;
+  updatedAt: Date;
 
-  constructor(donnees: Site) {
-    Object.assign(this, donnees);
+  constructor(data: Site) {
+    Object.assign(this, data);
   }
 }

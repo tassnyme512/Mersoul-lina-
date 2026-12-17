@@ -8,47 +8,47 @@ import { AuditModule } from './audit/audit.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { HealthModule } from './health/health.module.js';
 import { SitesModule } from './sites/sites.module.js';
-import { SocietesModule } from './societes/societes.module.js';
-import { MembresModule } from './membres/membres.module.js';
-import { UtilisateursModule } from './utilisateurs/utilisateurs.module.js';
-import { EmplacementsModule } from './emplacements/emplacements.module.js';
-import { TransporteursModule } from './transporteurs/transporteurs.module.js';
-import { StockageModule } from './stockage/stockage.module.js';
-import { CourriersEntrantsModule } from './courriers-entrants/courriers-entrants.module.js';
+import { CompaniesModule } from './companies/companies.module.js';
+import { MembersModule } from './members/members.module.js';
+import { UsersModule } from './users/users.module.js';
+import { LocationsModule } from './locations/locations.module.js';
+import { CarriersModule } from './carriers/carriers.module.js';
+import { StorageModule } from './storage/storage.module.js';
+import { IncomingMailsModule } from './incoming-mails/incoming-mails.module.js';
 import { MailModule } from './mail/mail.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
-import { RetraitsModule } from './retraits/retraits.module.js';
-import { RelancesModule } from './relances/relances.module.js';
-import { TableauDeBordModule } from './tableau-de-bord/tableau-de-bord.module.js';
+import { PickupsModule } from './pickups/pickups.module.js';
+import { RemindersModule } from './reminders/reminders.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
 
 @Module({
   imports: [
-    // Lit le fichier .env à la racine du projet (ou les variables fournies par Docker).
+    // Reads the .env file at the project root (or the variables provided by Docker).
     ConfigModule.forRoot({ isGlobal: true, envFilePath: ['../.env', '.env'] }),
     PrismaModule,
     AuditModule,
     AuthModule,
-    StockageModule,
+    StorageModule,
     MailModule,
-    // Tâches planifiées (@Cron) : nouvel essai des emails, puis relances (tâche 9).
+    // Scheduled jobs (@Cron): email retries, then reminders (task 9).
     ScheduleModule.forRoot(),
 
-    // Une fonctionnalité = un dossier dans src/ = un module importé ici.
+    // One feature = one folder in src/ = one module imported here.
     HealthModule,
     SitesModule,
-    SocietesModule,
-    MembresModule,
-    UtilisateursModule,
-    EmplacementsModule,
-    TransporteursModule,
-    CourriersEntrantsModule,
+    CompaniesModule,
+    MembersModule,
+    UsersModule,
+    LocationsModule,
+    CarriersModule,
+    IncomingMailsModule,
     NotificationsModule,
-    RetraitsModule,
-    RelancesModule,
-    TableauDeBordModule,
+    PickupsModule,
+    RemindersModule,
+    DashboardModule,
   ],
   providers: [
-    // Traduit les erreurs de la base (doublon, élément introuvable…) en réponses HTTP claires.
+    // Turns database errors (duplicate, missing record…) into clear HTTP responses.
     { provide: APP_FILTER, useClass: PrismaExceptionFilter },
   ],
 })

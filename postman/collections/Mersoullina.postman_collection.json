@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Mersoul'lina",
-    "description": "Lancer d'abord « Auth / Connexion » (avec admin@startupvillage.tn pour tout tester), puis « Sites / Lister mes sites » : le jeton et le site sont enregistrés automatiquement pour les autres requêtes.",
+    "description": "Run \"Auth / Login\" first (with admin@startupvillage.tn to test everything), then \"Sites / List my sites\": the token and the site are saved automatically for the other requests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -28,11 +28,11 @@
       "value": ""
     },
     {
-      "key": "societeId",
+      "key": "companyId",
       "value": ""
     },
     {
-      "key": "courrierId",
+      "key": "mailId",
       "value": ""
     },
     {
@@ -40,15 +40,15 @@
       "value": ""
     },
     {
-      "key": "membreId",
+      "key": "memberId",
       "value": ""
     },
     {
-      "key": "emplacementId",
+      "key": "locationId",
       "value": ""
     },
     {
-      "key": "transporteurId",
+      "key": "carrierId",
       "value": ""
     },
     {
@@ -56,11 +56,11 @@
       "value": ""
     },
     {
-      "key": "codeRetrait",
+      "key": "pickupCode",
       "value": ""
     },
     {
-      "key": "retraitId",
+      "key": "pickupId",
       "value": ""
     }
   ],
@@ -79,7 +79,7 @@
       "name": "Auth",
       "item": [
         {
-          "name": "Connexion",
+          "name": "Login",
           "event": [
             {
               "listen": "test",
@@ -106,30 +106,30 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"manager.tunis@startupvillage.tn\",\n  \"motDePasse\": \"Mersoullina@2026\"\n}"
+              "raw": "{\n  \"email\": \"manager.tunis@startupvillage.tn\",\n  \"password\": \"Mersoullina@2026\"\n}"
             },
-            "url": "{{baseUrl}}/auth/connexion"
+            "url": "{{baseUrl}}/auth/login"
           }
         },
         {
-          "name": "Mon profil",
+          "name": "My profile",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/auth/moi"
+            "url": "{{baseUrl}}/auth/me"
           }
         },
         {
-          "name": "Mot de passe oublié",
+          "name": "Forgot password",
           "request": {
             "method": "POST",
             "url": {
-              "raw": "{{baseUrl}}/auth/mot-de-passe-oublie",
+              "raw": "{{baseUrl}}/auth/forgot-password",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "auth",
-                "mot-de-passe-oublie"
+                "forgot-password"
               ]
             },
             "header": [
@@ -142,24 +142,24 @@
               "mode": "raw",
               "raw": "{\n  \"email\": \"accueil.tunis@startupvillage.tn\"\n}"
             },
-            "description": "Public. Répond toujours 200. L'email avec le lien arrive dans Mailpit (http://localhost:8025).",
+            "description": "Public. Always answers 200. The email with the link arrives in Mailpit (http://localhost:8025).",
             "auth": {
               "type": "noauth"
             }
           }
         },
         {
-          "name": "Réinitialiser le mot de passe",
+          "name": "Reset the password",
           "request": {
             "method": "POST",
             "url": {
-              "raw": "{{baseUrl}}/auth/reinitialiser-mot-de-passe",
+              "raw": "{{baseUrl}}/auth/reset-password",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "auth",
-                "reinitialiser-mot-de-passe"
+                "reset-password"
               ]
             },
             "header": [
@@ -170,9 +170,9 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"jeton\": \"<copier le jeton du lien reçu>\",\n  \"motDePasse\": \"Nouveau2026\"\n}"
+              "raw": "{\n  \"token\": \"<copy the token from the received link>\",\n  \"password\": \"Nouveau2026\"\n}"
             },
-            "description": "Public. Le jeton est la partie après « jeton= » dans le lien de l'email. Valable 30 minutes, une seule fois.",
+            "description": "Public. The token is the part after \"token=\" in the email link. Valid for 30 minutes, only once.",
             "auth": {
               "type": "noauth"
             }
@@ -184,11 +184,11 @@
       "name": "Audit",
       "item": [
         {
-          "name": "Journal d'audit",
+          "name": "Audit log",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/audit?page=1&taille=20",
+              "raw": "{{baseUrl}}/audit?page=1&size=20",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -201,7 +201,7 @@
                   "value": "1"
                 },
                 {
-                  "key": "taille",
+                  "key": "size",
                   "value": "20"
                 }
               ]
@@ -214,7 +214,7 @@
       "name": "Sites",
       "item": [
         {
-          "name": "Lister mes sites",
+          "name": "List my sites",
           "request": {
             "method": "GET",
             "url": {
@@ -242,7 +242,7 @@
           ]
         },
         {
-          "name": "Voir un site",
+          "name": "View a site",
           "request": {
             "method": "GET",
             "url": {
@@ -258,24 +258,24 @@
           }
         },
         {
-          "name": "Délais de relance",
+          "name": "Reminder delays",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/sites/{{siteId}}/parametres",
+              "raw": "{{baseUrl}}/sites/{{siteId}}/settings",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "sites",
                 "{{siteId}}",
-                "parametres"
+                "settings"
               ]
             }
           }
         },
         {
-          "name": "Modifier les délais (super admin)",
+          "name": "Update the delays (super admin)",
           "request": {
             "method": "PUT",
             "header": [
@@ -286,31 +286,31 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"delaiRelance1\": 3,\n  \"delaiRelance2\": 7,\n  \"delaiAlerteManager\": 10,\n  \"delaiRetour\": 15\n}"
+              "raw": "{\n  \"reminder1Delay\": 3,\n  \"reminder2Delay\": 7,\n  \"managerAlertDelay\": 10,\n  \"returnDelay\": 15\n}"
             },
-            "url": "{{baseUrl}}/sites/{{siteId}}/parametres"
+            "url": "{{baseUrl}}/sites/{{siteId}}/settings"
           }
         }
       ]
     },
     {
-      "name": "Sociétés",
+      "name": "Companies",
       "item": [
         {
-          "name": "Rechercher",
+          "name": "Search",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/societes?recherche=data&page=1&taille=20",
+              "raw": "{{baseUrl}}/companies?search=data&page=1&size=20",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "societes"
+                "companies"
               ],
               "query": [
                 {
-                  "key": "recherche",
+                  "key": "search",
                   "value": "data"
                 },
                 {
@@ -318,7 +318,7 @@
                   "value": "1"
                 },
                 {
-                  "key": "taille",
+                  "key": "size",
                   "value": "20"
                 }
               ]
@@ -326,7 +326,7 @@
           }
         },
         {
-          "name": "Créer (super admin)",
+          "name": "Create (super admin)",
           "request": {
             "method": "POST",
             "header": [
@@ -337,9 +337,9 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"siteId\": \"{{siteId}}\",\n  \"raisonSociale\": \"Nouvelle Société SARL\",\n  \"matriculeFiscal\": \"9999999Z/A/M/000\",\n  \"email\": \"contact@nouvelle.tn\",\n  \"typeContrat\": \"OPEN_SPACE\"\n}"
+              "raw": "{\n  \"siteId\": \"{{siteId}}\",\n  \"companyName\": \"Nouvelle Société SARL\",\n  \"taxId\": \"9999999Z/A/M/000\",\n  \"email\": \"contact@nouvelle.tn\",\n  \"contractType\": \"OPEN_SPACE\"\n}"
             },
-            "url": "{{baseUrl}}/societes"
+            "url": "{{baseUrl}}/companies"
           },
           "event": [
             {
@@ -348,7 +348,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "if (pm.response.code === 201) {",
-                  "  pm.collectionVariables.set('societeId', pm.response.json().id);",
+                  "  pm.collectionVariables.set('companyId', pm.response.json().id);",
                   "}"
                 ]
               }
@@ -356,23 +356,23 @@
           ]
         },
         {
-          "name": "Voir",
+          "name": "View",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/societes/{{societeId}}",
+              "raw": "{{baseUrl}}/companies/{{companyId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "societes",
-                "{{societeId}}"
+                "companies",
+                "{{companyId}}"
               ]
             }
           }
         },
         {
-          "name": "Modifier (super admin)",
+          "name": "Update (super admin)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -383,38 +383,38 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"numeroBureau\": \"B-210\"\n}"
+              "raw": "{\n  \"officeNumber\": \"B-210\"\n}"
             },
-            "url": "{{baseUrl}}/societes/{{societeId}}"
+            "url": "{{baseUrl}}/companies/{{companyId}}"
           }
         },
         {
-          "name": "Désactiver (super admin)",
+          "name": "Deactivate (super admin)",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/societes/{{societeId}}"
+            "url": "{{baseUrl}}/companies/{{companyId}}"
           }
         }
       ]
     },
     {
-      "name": "Membres",
+      "name": "Members",
       "item": [
         {
-          "name": "Rechercher",
+          "name": "Search",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/membres?recherche=ben",
+              "raw": "{{baseUrl}}/members?search=ben",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "membres"
+                "members"
               ],
               "query": [
                 {
-                  "key": "recherche",
+                  "key": "search",
                   "value": "ben"
                 }
               ]
@@ -422,7 +422,7 @@
           }
         },
         {
-          "name": "Créer (super admin)",
+          "name": "Create (super admin)",
           "request": {
             "method": "POST",
             "header": [
@@ -433,33 +433,33 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"societeId\": \"{{societeId}}\",\n  \"nom\": \"Haddad\",\n  \"prenom\": \"Salma\",\n  \"email\": \"salma.haddad@nouvelle.tn\"\n}"
+              "raw": "{\n  \"companyId\": \"{{companyId}}\",\n  \"lastName\": \"Haddad\",\n  \"firstName\": \"Salma\",\n  \"email\": \"salma.haddad@nouvelle.tn\"\n}"
             },
-            "url": "{{baseUrl}}/membres"
+            "url": "{{baseUrl}}/members"
           }
         }
       ]
     },
     {
-      "name": "Utilisateurs",
+      "name": "Users",
       "item": [
         {
-          "name": "Lister (super admin)",
+          "name": "List (super admin)",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/utilisateurs",
+              "raw": "{{baseUrl}}/users",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "utilisateurs"
+                "users"
               ]
             }
           }
         },
         {
-          "name": "Créer (super admin)",
+          "name": "Create (super admin)",
           "request": {
             "method": "POST",
             "header": [
@@ -470,27 +470,27 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nom\": \"Mejri\",\n  \"prenom\": \"Sami\",\n  \"email\": \"sami.mejri@startupvillage.tn\",\n  \"motDePasse\": \"Accueil2026\",\n  \"role\": \"RECEPTIONNISTE\",\n  \"siteIds\": [\n    \"{{siteId}}\"\n  ]\n}"
+              "raw": "{\n  \"lastName\": \"Mejri\",\n  \"firstName\": \"Sami\",\n  \"email\": \"sami.mejri@startupvillage.tn\",\n  \"password\": \"Accueil2026\",\n  \"role\": \"RECEPTIONIST\",\n  \"siteIds\": [\n    \"{{siteId}}\"\n  ]\n}"
             },
-            "url": "{{baseUrl}}/utilisateurs"
+            "url": "{{baseUrl}}/users"
           }
         }
       ]
     },
     {
-      "name": "Emplacements",
+      "name": "Locations",
       "item": [
         {
-          "name": "Lister (avec occupation)",
+          "name": "List (with occupancy)",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/emplacements",
+              "raw": "{{baseUrl}}/locations",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "emplacements"
+                "locations"
               ]
             }
           }
@@ -498,19 +498,19 @@
       ]
     },
     {
-      "name": "Transporteurs",
+      "name": "Carriers",
       "item": [
         {
-          "name": "Lister",
+          "name": "List",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/transporteurs",
+              "raw": "{{baseUrl}}/carriers",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "transporteurs"
+                "carriers"
               ]
             }
           }
@@ -518,19 +518,19 @@
       ]
     },
     {
-      "name": "Courriers",
+      "name": "Mails",
       "item": [
         {
-          "name": "Lister",
+          "name": "List",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/courriers?siteId={{siteId}}&statut=&recherche=&page=1&taille=20",
+              "raw": "{{baseUrl}}/mails?siteId={{siteId}}&status=&search=&page=1&size=20",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "courriers"
+                "mails"
               ],
               "query": [
                 {
@@ -538,11 +538,11 @@
                   "value": "{{siteId}}"
                 },
                 {
-                  "key": "statut",
+                  "key": "status",
                   "value": ""
                 },
                 {
-                  "key": "recherche",
+                  "key": "search",
                   "value": ""
                 },
                 {
@@ -550,26 +550,26 @@
                   "value": "1"
                 },
                 {
-                  "key": "taille",
+                  "key": "size",
                   "value": "20"
                 }
               ]
             },
-            "description": "Liste paginée. Filtres facultatifs : siteId, statut (RECU, NOTIFIE…), recherche (numéro, suivi, société, membre), urgents=true."
+            "description": "Paginated list. Optional filters: siteId, status (RECEIVED, NOTIFIED…), search (number, tracking, company, member), urgent=true."
           }
         },
         {
-          "name": "Compteurs",
+          "name": "Counters",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/courriers/compteurs?siteId={{siteId}}",
+              "raw": "{{baseUrl}}/mails/counters?siteId={{siteId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "courriers",
-                "compteurs"
+                "mails",
+                "counters"
               ],
               "query": [
                 {
@@ -578,20 +578,20 @@
                 }
               ]
             },
-            "description": "Nombre de courriers par statut, et nombre en attente."
+            "description": "Number of mails per status, and number pending."
           }
         },
         {
-          "name": "Enregistrer (réceptionniste)",
+          "name": "Record (receptionist)",
           "request": {
             "method": "POST",
             "url": {
-              "raw": "{{baseUrl}}/courriers",
+              "raw": "{{baseUrl}}/mails",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "courriers"
+                "mails"
               ]
             },
             "header": [
@@ -602,9 +602,9 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"siteId\": \"{{siteId}}\",\n  \"type\": \"COLIS\",\n  \"priorite\": \"NORMALE\",\n  \"confidentialite\": \"STANDARD\",\n  \"transporteurId\": \"{{transporteurId}}\",\n  \"numeroTracking\": \"ARX-889120\",\n  \"societeId\": \"{{societeId}}\",\n  \"membreId\": \"{{membreId}}\",\n  \"emplacementId\": \"{{emplacementId}}\"\n}"
+              "raw": "{\n  \"siteId\": \"{{siteId}}\",\n  \"type\": \"PARCEL\",\n  \"priority\": \"NORMAL\",\n  \"confidentiality\": \"STANDARD\",\n  \"carrierId\": \"{{carrierId}}\",\n  \"trackingNumber\": \"ARX-889120\",\n  \"companyId\": \"{{companyId}}\",\n  \"memberId\": \"{{memberId}}\",\n  \"locationId\": \"{{locationId}}\"\n}"
             },
-            "description": "Réservé à la réceptionniste. Crée le courrier au statut RECU et attribue le numéro SITE-AAAAMMJJ-NNNN. membreId et transporteurId sont facultatifs. Un RECOMMANDE exige numeroTracking."
+            "description": "Receptionist only. Creates the mail with the RECEIVED status and assigns the number SITE-YYYYMMDD-NNNN. memberId and carrierId are optional. REGISTERED mail requires trackingNumber."
           },
           "event": [
             {
@@ -613,7 +613,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "if (pm.response.code === 201 || pm.response.code === 200) {",
-                  "  pm.collectionVariables.set('courrierId', pm.response.json().id);",
+                  "  pm.collectionVariables.set('mailId', pm.response.json().id);",
                   "}"
                 ]
               }
@@ -621,17 +621,17 @@
           ]
         },
         {
-          "name": "Ajouter des photos",
+          "name": "Add photos",
           "request": {
             "method": "POST",
             "url": {
-              "raw": "{{baseUrl}}/courriers/{{courrierId}}/photos",
+              "raw": "{{baseUrl}}/mails/{{mailId}}/photos",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "courriers",
-                "{{courrierId}}",
+                "mails",
+                "{{mailId}}",
                 "photos"
               ]
             },
@@ -645,75 +645,75 @@
                 }
               ]
             },
-            "description": "Choisir 1 à 5 images (JPEG, PNG, WebP, 8 Mo max) dans le champ « photos ». Seulement au statut RECU, refusé pour un document confidentiel."
+            "description": "Choose 1 to 5 images (JPEG, PNG, WebP, 8 MB max) in the \"photos\" field. Only in the RECEIVED status, refused for a confidential document."
           }
         },
         {
-          "name": "Voir une photo",
+          "name": "View a photo",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/courriers/{{courrierId}}/photos/{{photoId}}",
+              "raw": "{{baseUrl}}/mails/{{mailId}}/photos/{{photoId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "courriers",
-                "{{courrierId}}",
+                "mails",
+                "{{mailId}}",
                 "photos",
                 "{{photoId}}"
               ]
             },
-            "description": "Renvoie l'image. photoId se trouve dans le tableau « photos » du courrier."
+            "description": "Returns the image. photoId is in the mail's \"photos\" array."
           }
         },
         {
-          "name": "Valider et notifier",
+          "name": "Validate and notify",
           "request": {
             "method": "POST",
             "url": {
-              "raw": "{{baseUrl}}/courriers/{{courrierId}}/valider",
+              "raw": "{{baseUrl}}/mails/{{mailId}}/validate",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "courriers",
-                "{{courrierId}}",
-                "valider"
+                "mails",
+                "{{mailId}}",
+                "validate"
               ]
             },
-            "description": "RECU → NOTIFIE. Crée le code de retrait (QR) et met l'email d'arrivée en file d'envoi."
+            "description": "RECEIVED → NOTIFIED. Creates the pickup code (QR) and queues the arrival email."
           }
         },
         {
-          "name": "Détail",
+          "name": "Detail",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/courriers/{{courrierId}}",
+              "raw": "{{baseUrl}}/mails/{{mailId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "courriers",
-                "{{courrierId}}"
+                "mails",
+                "{{mailId}}"
               ]
             }
           }
         },
         {
-          "name": "Corriger la date de réception (manager)",
+          "name": "Fix the received date (manager)",
           "request": {
             "method": "PATCH",
             "url": {
-              "raw": "{{baseUrl}}/courriers/{{courrierId}}/date-reception",
+              "raw": "{{baseUrl}}/mails/{{mailId}}/received-at",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "courriers",
-                "{{courrierId}}",
-                "date-reception"
+                "mails",
+                "{{mailId}}",
+                "received-at"
               ]
             },
             "header": [
@@ -724,9 +724,9 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"dateReception\": \"2026-12-12T09:30:00.000Z\"\n}"
+              "raw": "{\n  \"receivedAt\": \"2026-12-12T09:30:00.000Z\"\n}"
             },
-            "description": "Manager ou super admin. La date ne peut pas être dans le futur. L'ancienne valeur est gardée dans le journal d'audit."
+            "description": "Manager or super admin. The date cannot be in the future. The old value is kept in the audit log."
           }
         }
       ]
@@ -735,11 +735,11 @@
       "name": "Notifications",
       "item": [
         {
-          "name": "Historique",
+          "name": "History",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/notifications?siteId={{siteId}}&statut=&courrierId=&page=1",
+              "raw": "{{baseUrl}}/notifications?siteId={{siteId}}&status=&mailId=&page=1",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -752,11 +752,11 @@
                   "value": "{{siteId}}"
                 },
                 {
-                  "key": "statut",
+                  "key": "status",
                   "value": ""
                 },
                 {
-                  "key": "courrierId",
+                  "key": "mailId",
                   "value": ""
                 },
                 {
@@ -765,21 +765,21 @@
                 }
               ]
             },
-            "description": "Historique des emails (NOT-03). Filtres facultatifs : siteId, statut (EN_ATTENTE, ENVOYE, ECHEC), courrierId, type."
+            "description": "Email history (NOT-03). Optional filters: siteId, status (PENDING, SENT, FAILED), mailId, type."
           }
         },
         {
-          "name": "Compteurs",
+          "name": "Counters",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/notifications/compteurs?siteId={{siteId}}",
+              "raw": "{{baseUrl}}/notifications/counters?siteId={{siteId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "notifications",
-                "compteurs"
+                "counters"
               ],
               "query": [
                 {
@@ -788,44 +788,44 @@
                 }
               ]
             },
-            "description": "{ echecs, enAttente } : la pastille de la cloche."
+            "description": "{ failures, pending }: the bell badge."
           }
         },
         {
-          "name": "Renvoyer",
+          "name": "Resend",
           "request": {
             "method": "POST",
             "url": {
-              "raw": "{{baseUrl}}/notifications/{{notificationId}}/renvoyer",
+              "raw": "{{baseUrl}}/notifications/{{notificationId}}/resend",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "notifications",
                 "{{notificationId}}",
-                "renvoyer"
+                "resend"
               ]
             },
-            "description": "Nouvel envoi immédiat, avec une nouvelle série de 3 essais. notificationId se trouve dans « Historique »."
+            "description": "Immediate new send, with a new series of 3 attempts. notificationId is in \"History\"."
           }
         }
       ]
     },
     {
-      "name": "Retraits",
+      "name": "Pickups",
       "item": [
         {
-          "name": "À remettre",
+          "name": "To hand over",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/retraits/a-remettre?siteId={{siteId}}&societeId=&recherche=",
+              "raw": "{{baseUrl}}/pickups/to-hand-over?siteId={{siteId}}&companyId=&search=",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "retraits",
-                "a-remettre"
+                "pickups",
+                "to-hand-over"
               ],
               "query": [
                 {
@@ -833,65 +833,65 @@
                   "value": "{{siteId}}"
                 },
                 {
-                  "key": "societeId",
+                  "key": "companyId",
                   "value": ""
                 },
                 {
-                  "key": "recherche",
+                  "key": "search",
                   "value": ""
                 }
               ]
             },
-            "description": "Courriers qui attendent leur retrait (validés, relancés ou à retourner), les plus récents d'abord."
+            "description": "Mail waiting for pickup (validated, reminded or to return), newest first."
           }
         },
         {
-          "name": "Par QR code",
+          "name": "By QR code",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/retraits/code/{{codeRetrait}}",
+              "raw": "{{baseUrl}}/pickups/code/{{pickupCode}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "retraits",
+                "pickups",
                 "code",
-                "{{codeRetrait}}"
+                "{{pickupCode}}"
               ]
             },
-            "description": "Le texte du QR code (colonne token de codes_retrait). 409 si le QR code a déjà servi, avec la date du retrait."
+            "description": "The QR code text (token column of pickup_codes). 409 if the QR code has already been used, with the pickup date."
           }
         },
         {
-          "name": "Par numéro",
+          "name": "By number",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/retraits/numero/TUN-20261213-0001",
+              "raw": "{{baseUrl}}/pickups/number/TUN-20261213-0001",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "retraits",
-                "numero",
+                "pickups",
+                "number",
                 "TUN-20261213-0001"
               ]
             },
-            "description": "Sans QR code : recherche par numéro interne."
+            "description": "Without a QR code: search by internal number."
           }
         },
         {
-          "name": "Enregistrer la remise (réceptionniste)",
+          "name": "Record the handover (receptionist)",
           "request": {
             "method": "POST",
             "url": {
-              "raw": "{{baseUrl}}/retraits",
+              "raw": "{{baseUrl}}/pickups",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "retraits"
+                "pickups"
               ]
             },
             "header": [
@@ -902,9 +902,9 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"courrierIds\": [\n    \"{{courrierId}}\"\n  ],\n  \"membreId\": \"{{membreId}}\",\n  \"typePiece\": \"CIN\",\n  \"pieceDerniersCaracteres\": \"4821\",\n  \"signature\": \"<data:image/png;base64,… — l'image de 1 pixel ci-dessous est refusée (trop petite) : utilisez l'écran>\"\n}"
+              "raw": "{\n  \"mailIds\": [\n    \"{{mailId}}\"\n  ],\n  \"memberId\": \"{{memberId}}\",\n  \"idDocumentType\": \"CIN\",\n  \"idDocumentLastChars\": \"4821\",\n  \"signature\": \"<data:image/png;base64,… — a 1-pixel image is refused (too small): use the screen>\"\n}"
             },
-            "description": "Réservé à la réceptionniste. membreId = membre de la société qui retire ; sans membreId, donner nomRetirant (mandataire extérieur, interdit pour un document confidentiel). La signature est une image PNG en data URL : en pratique, faites la remise depuis l'écran « Retraits »."
+            "description": "Receptionist only. memberId = member of the company who collects; without memberId, give collectorName (outside proxy, not allowed for a confidential document). The signature is a PNG image as a data URL: in practice, do the handover from the \"Retraits\" screen."
           },
           "event": [
             {
@@ -912,24 +912,24 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (pm.response.code === 201) { pm.collectionVariables.set('retraitId', pm.response.json().id); }"
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('pickupId', pm.response.json().id); }"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Preuve de retrait",
+          "name": "Proof of pickup",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/retraits/{{retraitId}}",
+              "raw": "{{baseUrl}}/pickups/{{pickupId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "retraits",
-                "{{retraitId}}"
+                "pickups",
+                "{{pickupId}}"
               ]
             }
           }
@@ -939,13 +939,13 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/retraits/{{retraitId}}/signature",
+              "raw": "{{baseUrl}}/pickups/{{pickupId}}/signature",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "retraits",
-                "{{retraitId}}",
+                "pickups",
+                "{{pickupId}}",
                 "signature"
               ]
             }
@@ -954,20 +954,20 @@
       ]
     },
     {
-      "name": "Relances",
+      "name": "Reminders",
       "item": [
         {
-          "name": "Synthèse",
+          "name": "Summary",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/relances/synthese?siteId={{siteId}}",
+              "raw": "{{baseUrl}}/reminders/summary?siteId={{siteId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "relances",
-                "synthese"
+                "reminders",
+                "summary"
               ],
               "query": [
                 {
@@ -976,21 +976,21 @@
                 }
               ]
             },
-            "description": "Manager ou super admin. Les 4 étapes (J+3, J+7, J+10, J+15), la dernière exécution, la prochaine et les délais du site."
+            "description": "Manager or super admin. The 4 steps (D+3, D+7, D+10, D+15), the last run, the next one and the site delays."
           }
         },
         {
-          "name": "Relances en cours",
+          "name": "Active reminders",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/relances/en-cours?siteId={{siteId}}",
+              "raw": "{{baseUrl}}/reminders/in-progress?siteId={{siteId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "relances",
-                "en-cours"
+                "reminders",
+                "in-progress"
               ],
               "query": [
                 {
@@ -1002,17 +1002,17 @@
           }
         },
         {
-          "name": "Retours à valider",
+          "name": "Returns to validate",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/relances/retours?siteId={{siteId}}",
+              "raw": "{{baseUrl}}/reminders/returns?siteId={{siteId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "relances",
-                "retours"
+                "reminders",
+                "returns"
               ],
               "query": [
                 {
@@ -1024,17 +1024,17 @@
           }
         },
         {
-          "name": "Lancer maintenant",
+          "name": "Run now",
           "request": {
             "method": "POST",
             "url": {
-              "raw": "{{baseUrl}}/relances/executer?siteId={{siteId}}",
+              "raw": "{{baseUrl}}/reminders/run?siteId={{siteId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "relances",
-                "executer"
+                "reminders",
+                "run"
               ],
               "query": [
                 {
@@ -1043,60 +1043,60 @@
                 }
               ]
             },
-            "description": "Exécute tout de suite la tâche du matin (06:00) sur ce site. Pour tester : reculer d'abord la date de réception d'un courrier (Courriers > Corriger la date de réception)."
+            "description": "Runs the morning job (06:00) right away on this site. To test: first move back the received date of a mail (Mails > Fix the received date)."
           }
         },
         {
-          "name": "Relancer un courrier",
+          "name": "Remind a mail",
           "request": {
             "method": "POST",
             "url": {
-              "raw": "{{baseUrl}}/relances/courriers/{{courrierId}}/relancer",
+              "raw": "{{baseUrl}}/reminders/mails/{{mailId}}/remind",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "relances",
-                "courriers",
-                "{{courrierId}}",
-                "relancer"
+                "reminders",
+                "mails",
+                "{{mailId}}",
+                "remind"
               ]
             }
           }
         },
         {
-          "name": "Valider le retour",
+          "name": "Confirm the return",
           "request": {
             "method": "POST",
             "url": {
-              "raw": "{{baseUrl}}/relances/courriers/{{courrierId}}/valider-retour",
+              "raw": "{{baseUrl}}/reminders/mails/{{mailId}}/confirm-return",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "relances",
-                "courriers",
-                "{{courrierId}}",
-                "valider-retour"
+                "reminders",
+                "mails",
+                "{{mailId}}",
+                "confirm-return"
               ]
             },
-            "description": "Le courrier doit être « À retourner »."
+            "description": "The mail must be \"TO_RETURN\"."
           }
         },
         {
-          "name": "Garder N jours de plus",
+          "name": "Keep N more days",
           "request": {
             "method": "POST",
             "url": {
-              "raw": "{{baseUrl}}/relances/courriers/{{courrierId}}/reporter",
+              "raw": "{{baseUrl}}/reminders/mails/{{mailId}}/postpone",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "relances",
-                "courriers",
-                "{{courrierId}}",
-                "reporter"
+                "reminders",
+                "mails",
+                "{{mailId}}",
+                "postpone"
               ]
             },
             "header": [
@@ -1107,26 +1107,26 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"jours\": 5\n}"
+              "raw": "{\n  \"days\": 5\n}"
             }
           }
         }
       ]
     },
     {
-      "name": "Tableau de bord",
+      "name": "Dashboard",
       "item": [
         {
-          "name": "Tableau de bord d'un site",
+          "name": "Dashboard of a site",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/tableau-de-bord?siteId={{siteId}}",
+              "raw": "{{baseUrl}}/dashboard?siteId={{siteId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "tableau-de-bord"
+                "dashboard"
               ],
               "query": [
                 {
@@ -1135,23 +1135,23 @@
                 }
               ]
             },
-            "description": "Manager ou super admin. Courriers en attente (dont plus de 7 jours, par statut, courbe 14 jours), volume reçu par jour (30 jours), temps moyen de retrait, sociétés par volume, ce qu'il reste à traiter."
+            "description": "Manager or super admin. Pending mail (over 7 days, by status, 14-day curve), volume received per day (30 days), average pickup time, companies by volume, what is left to handle."
           }
         },
         {
-          "name": "Vue globale (tous les sites)",
+          "name": "Global view (all sites)",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/tableau-de-bord",
+              "raw": "{{baseUrl}}/dashboard",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "tableau-de-bord"
+                "dashboard"
               ]
             },
-            "description": "Super admin : tous les sites, avec la comparaison des sites (parSite), le taux d'incident et les comptes inactifs depuis 30 jours. Un manager reçoit ses propres sites."
+            "description": "Super admin: every site, with the site comparison (perSite), the incident rate and the accounts inactive for 30 days. A manager receives their own sites."
           }
         }
       ]

@@ -1,6 +1,6 @@
 services:
-  # Base de données. Port 5433 sur l'ordinateur, pour ne pas entrer en conflit
-  # avec un PostgreSQL déjà installé sur Windows (qui utilise 5432).
+  # Database. Port 5433 on the computer, to avoid a conflict
+  # with a PostgreSQL already installed on Windows (which uses 5432).
   db:
     image: postgres:17
     environment:
@@ -17,7 +17,7 @@ services:
       timeout: 5s
       retries: 10
 
-  # Stockage des photos et des signatures (compatible S3). Console : http://localhost:9001
+  # Storage for photos and signatures (S3-compatible). Console: http://localhost:9001
   storage:
     image: rustfs/rustfs:latest
     environment:
@@ -33,14 +33,14 @@ services:
     volumes:
       - storage_data:/data
 
-  # Boîte mail de test : reçoit tous les emails envoyés par l'application. Interface : http://localhost:8025
+  # Test mailbox: receives every email sent by the application. Interface: http://localhost:8025
   mailpit:
     image: axllent/mailpit:latest
     ports:
       - '1025:1025'
       - '8025:8025'
 
-  # API NestJS : http://localhost:3001/api
+  # NestJS API: http://localhost:3001/api
   backend:
     build: ./backend
     volumes:
@@ -51,7 +51,7 @@ services:
     env_file:
       - .env
     environment:
-      # Dans Docker, les services se joignent par leur nom (db, storage, mailpit) et non par localhost.
+      # Inside Docker, services reach each other by name (db, storage, mailpit), not localhost.
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
       S3_ENDPOINT: http://storage:9000
       SMTP_HOST: mailpit
@@ -61,7 +61,7 @@ services:
       db:
         condition: service_healthy
 
-  # Interface Next.js : http://localhost:3000
+  # Next.js interface: http://localhost:3000
   frontend:
     build: ./frontend
     volumes:

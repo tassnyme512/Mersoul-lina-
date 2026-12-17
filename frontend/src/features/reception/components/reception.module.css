@@ -1,28 +1,28 @@
-/* Écran « Nouveau courrier » (maquette Réceptionniste · Réception). */
+/* "New mail" screen (Receptionist · Reception mockup). */
 
-.grille {
+.grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 456px;
   gap: 16px;
   align-items: start;
 }
 
-.colonne {
+.column {
   display: flex;
   flex-direction: column;
   gap: 16px;
   min-width: 0;
 }
 
-/* ── Titre numéroté d'une étape ─────────────────── */
-.etape {
+/* ── Numbered step title ─────────────────── */
+.step {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 18px;
 }
 
-.numero {
+.number {
   width: 28px;
   height: 28px;
   border-radius: 99px;
@@ -36,25 +36,25 @@
   flex: none;
 }
 
-.etape h2 {
+.step h2 {
   font-size: 19px;
   letter-spacing: -0.02em;
 }
 
-.etapeAide {
+.stepHelp {
   margin-left: auto;
   font-size: 12.5px;
   color: var(--ml-text-secondary);
 }
 
 /* ── Tuiles (type d'envoi, emplacements) ────────── */
-.tuiles {
+.tiles {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
 }
 
-.tuile {
+.tile {
   border: 1px solid rgba(255, 255, 255, 0.9);
   background: rgba(255, 255, 255, 0.6);
   border-radius: 18px;
@@ -72,18 +72,18 @@
     background 0.2s ease;
 }
 
-.tuile:hover {
+.tile:hover {
   transform: translateY(-4px);
   box-shadow: 0 16px 34px rgba(20, 20, 43, 0.1);
 }
 
-.tuile[aria-pressed='true'] {
+.tile[aria-pressed='true'] {
   background: var(--ml-indigo);
   color: #ffffff;
   box-shadow: 0 14px 30px rgba(91, 95, 239, 0.35);
 }
 
-.tuileIcone {
+.tileIcon {
   width: 44px;
   height: 44px;
   border-radius: 14px;
@@ -93,32 +93,32 @@
   background: rgba(255, 255, 255, 0.75);
 }
 
-.reglages {
+.settings {
   display: flex;
   flex-wrap: wrap;
   gap: 28px;
   margin-top: 18px;
 }
 
-.reglage {
+.setting {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.legende {
+.legend {
   font-size: 12.5px;
   font-weight: 500;
   color: var(--ml-text-secondary);
 }
 
-.puces {
+.chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.ligneChamp {
+.fieldRow {
   display: flex;
   gap: 12px;
   align-items: flex-end;
@@ -126,18 +126,18 @@
   flex-wrap: wrap;
 }
 
-.ligneChamp > * {
+.fieldRow > * {
   flex: 1 1 260px;
 }
 
 /* ── Destinataire ───────────────────────────────── */
-.deuxColonnes {
+.twoColumns {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
 
-.resultats {
+.results {
   margin-top: 8px;
   padding: 6px;
   border-radius: 18px;
@@ -148,7 +148,7 @@
   gap: 2px;
 }
 
-.resultat {
+.result {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -162,21 +162,21 @@
   cursor: pointer;
 }
 
-.resultat:hover,
-.resultat[aria-selected='true'] {
+.result:hover,
+.result[aria-selected='true'] {
   background: rgba(91, 95, 239, 0.08);
 }
 
-.resultat small {
+.result small {
   color: var(--ml-text-secondary);
   font-size: 12.5px;
 }
 
-.resultat svg:last-child {
+.result svg:last-child {
   margin-left: auto;
 }
 
-.vide {
+.empty {
   padding: 12px;
   font-size: 13px;
   color: var(--ml-text-secondary);
@@ -189,8 +189,8 @@
   gap: 12px;
 }
 
-.vignette,
-.ajoutPhoto {
+.thumbnail,
+.addPhoto {
   width: 130px;
   height: 104px;
   border-radius: 16px;
@@ -198,13 +198,13 @@
   overflow: hidden;
 }
 
-.vignette img {
+.thumbnail img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.retirer {
+.remove {
   position: absolute;
   top: 8px;
   right: 8px;
@@ -221,7 +221,7 @@
   box-shadow: 0 2px 6px rgba(20, 20, 43, 0.2);
 }
 
-.ajoutPhoto {
+.addPhoto {
   border: 1.5px dashed rgba(20, 20, 43, 0.2);
   background: rgba(255, 255, 255, 0.4);
   display: flex;
@@ -234,11 +234,11 @@
   cursor: pointer;
 }
 
-.ajoutPhoto:hover {
+.addPhoto:hover {
   background: rgba(255, 255, 255, 0.75);
 }
 
-.ajoutPhoto input {
+.addPhoto input {
   position: absolute;
   inset: 0;
   opacity: 0;
@@ -255,13 +255,13 @@
 }
 
 /* ── Emplacements (tuiles de remplissage) ───────── */
-.emplacements {
+.locations {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
   gap: 10px;
 }
 
-.emplacement {
+.location {
   border: 1px solid rgba(255, 255, 255, 0.9);
   background: rgba(255, 255, 255, 0.6);
   border-radius: 16px;
@@ -275,52 +275,52 @@
   text-align: left;
 }
 
-.emplacement:disabled {
+.location:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.emplacement[aria-pressed='true'] {
+.location[aria-pressed='true'] {
   background: var(--ml-indigo);
   color: #ffffff;
   border-color: var(--ml-ink);
 }
 
-.emplacementTete {
+.locationHead {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
 }
 
-.emplacementTete small {
+.locationHead small {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   opacity: 0.75;
 }
 
-.jauge {
+.gauge {
   height: 5px;
   border-radius: 99px;
   background: rgba(20, 20, 43, 0.1);
   overflow: hidden;
 }
 
-.jauge i {
+.gauge i {
   display: block;
   height: 100%;
   border-radius: 99px;
   background: var(--ml-indigo);
 }
 
-.emplacement[aria-pressed='true'] .jauge {
+.location[aria-pressed='true'] .gauge {
   background: rgba(255, 255, 255, 0.3);
 }
 
-.emplacement[aria-pressed='true'] .jauge i {
+.location[aria-pressed='true'] .gauge i {
   background: #ffffff;
 }
 
-/* ── Récapitulatif (colonne de droite) ──────────── */
+/* ── Summary (right column) ──────────── */
 .recap {
   position: sticky;
   top: 20px;
@@ -337,12 +337,12 @@
   gap: 14px;
 }
 
-.recapEtiquette {
+.summaryLabel {
   font-size: 13px;
   color: #e4e5ff;
 }
 
-.recapNumero {
+.summaryNumber {
   font-family: var(--ml-font-display);
   font-size: 26px;
   font-weight: 700;
@@ -350,17 +350,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-.recapNumero.provisoire {
+.summaryNumber.provisoire {
   font-size: 18px;
   opacity: 0.85;
 }
 
-.recapLignes {
+.summaryRows {
   border-top: 1px solid rgba(255, 255, 255, 0.2);
   margin-top: 4px;
 }
 
-.recapLigne {
+.summaryRow {
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -369,16 +369,16 @@
   font-size: 14px;
 }
 
-.recapLigne span:first-child {
+.summaryRow span:first-child {
   color: #e4e5ff;
 }
 
-.recapLigne span:last-child {
+.summaryRow span:last-child {
   font-weight: 600;
   text-align: right;
 }
 
-.recapBouton {
+.summaryButton {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -392,23 +392,23 @@
   cursor: pointer;
 }
 
-.recapBouton:hover:not(:disabled) {
+.summaryButton:hover:not(:disabled) {
   background: rgba(20, 20, 43, 0.3);
 }
 
-.recapBouton:disabled {
+.summaryButton:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-.recapAide {
+.summaryHelp {
   display: flex;
   gap: 8px;
   font-size: 13px;
   color: #e4e5ff;
 }
 
-.recapErreur {
+.summaryError {
   padding: 10px 12px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.95);
@@ -416,7 +416,7 @@
   font-size: 13.5px;
 }
 
-.succes {
+.success {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -424,7 +424,7 @@
   padding: 32px;
 }
 
-.succesNumero {
+.successNumber {
   font-family: var(--ml-font-display);
   font-size: 34px;
   font-weight: 700;
@@ -439,7 +439,7 @@
 }
 
 @media (max-width: 1100px) {
-  .grille {
+  .grid {
     grid-template-columns: 1fr;
   }
 
@@ -447,11 +447,11 @@
     position: static;
   }
 
-  .tuiles {
+  .tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .deuxColonnes {
+  .twoColumns {
     grid-template-columns: 1fr;
   }
 }

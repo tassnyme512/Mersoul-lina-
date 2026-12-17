@@ -1,7 +1,7 @@
 import { defineConfig } from 'prisma/config';
 
-// En local, les variables sont dans le .env à la racine du projet.
-// Dans Docker, elles sont déjà fournies par docker-compose.
+// Locally, the variables are in the .env at the project root.
+// In Docker, they are already provided by docker-compose.
 try {
   process.loadEnvFile('../.env');
 } catch {

@@ -3,32 +3,32 @@ import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import { AuthService } from './auth.service.js';
 
-const MOT_DE_PASSE = 'Secret@123';
-const EMPREINTE = bcrypt.hashSync(MOT_DE_PASSE, 4);
+const PASSWORD = 'Secret@123';
+const HASH = bcrypt.hashSync(PASSWORD, 4);
 
-function utilisateurEnBase(modifs: Record<string, unknown> = {}) {
+function dbUser(changes: Record<string, unknown> = {}) {
   return {
     id: 'u1',
-    nom: 'Ayari',
-    prenom: 'Rania',
+    lastName: 'Ayari',
+    firstName: 'Rania',
     email: 'accueil.tunis@startupvillage.tn',
-    motDePasse: EMPREINTE,
-    role: 'RECEPTIONNISTE',
-    actif: true,
-    creeLe: new Date(),
-    modifieLe: new Date(),
-    sites: [{ id: 's1', code: 'TUN', nom: 'Startup Village Tunis' }],
-    ...modifs,
+    password: HASH,
+    role: 'RECEPTIONIST',
+    active: true,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    sites: [{ id: 's1', code: 'TUN', name: 'Startup Village Tunis' }],
+    ...changes,
   };
 }
 
-function creerService(utilisateur: unknown) {
-  const prisma = { utilisateur: { findUnique: vi.fn().mockResolvedValue(utilisateur) } };
+function createService(user: unknown) {
+  const prisma = { user: { findUnique: vi.fn().mockResolvedValue(user) } };
   const jwt = { signAsync: vi.fn().mockResolvedValue('jeton-de-test') };
-  const audit = { enregistrer: vi.fn().mockResolvedValue(undefined) };
-  const mail = { envoyer: vi.fn().mockResolvedValue(undefined) };
+  const audit = { save: vi.fn().mockResolvedValue(undefined) };
+  const mail = { send: vi.fn().mockResolvedValue(undefined) };
   const config = {
-    get: vi.fn((_cle: string, defaut?: unknown) => defaut),
+    get: vi.fn((_key: string, fallback?: unknown) => fallback),
     getOrThrow: () => 'secret-test',
   };
   const service = new AuthService(
@@ -41,71 +41,64 @@ function creerService(utilisateur: unknown) {
   return { service, prisma, jwt, audit, mail };
 }
 
-describe('AuthService.connexion', () => {
-  it('renvoie un jeton et le profil sans mot de passe quand les identifiants sont bons', async () => {
-    const { service, audit } = creerService(utilisateurEnBase());
+describe('AuthService.login', () => {
+  it('returns a token and the profile without the password when the credentials are correct', async () => {
+    const { service, audit } = createService(dbUser());
 
-    const resultat = await service.connexion(
-      { email: 'Accueil.Tunis@startupvillage.tn ', motDePasse: MOT_DE_PASSE },
+    const result = await service.login(
+      { email: 'Accueil.Tunis@startupvillage.tn ', password: PASSWORD },
       '127.0.0.1',
     );
 
-    expect(resultat.accessToken).toBe('jeton-de-test');
-    expect(resultat.utilisateur.email).toBe('accueil.tunis@startupvillage.tn');
-    expect(resultat.utilisateur.sites).toHaveLength(1);
-    expect(resultat.utilisateur).not.toHaveProperty('motDePasse');
-    expect(audit.enregistrer).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'CONNEXION' }),
-    );
+    expect(result.accessToken).toBe('jeton-de-test');
+    expect(result.user.email).toBe('accueil.tunis@startupvillage.tn');
+    expect(result.user.sites).toHaveLength(1);
+    expect(result.user).not.toHaveProperty('password');
+    expect(audit.save).toHaveBeenCalledWith(expect.objectContaining({ action: 'LOGIN' }));
   });
 
-  it('refuse un mauvais mot de passe et enregistre l’échec', async () => {
-    const { service, audit } = creerService(utilisateurEnBase());
+  it('rejects a wrong password and records the failure', async () => {
+    const { service, audit } = createService(dbUser());
 
     await expect(
-      service.connexion({ email: 'accueil.tunis@startupvillage.tn', motDePasse: 'faux' }, null),
+      service.login({ email: 'accueil.tunis@startupvillage.tn', password: 'faux' }, null),
     ).rejects.toBeInstanceOf(UnauthorizedException);
-    expect(audit.enregistrer).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'ECHEC_CONNEXION' }),
-    );
+    expect(audit.save).toHaveBeenCalledWith(expect.objectContaining({ action: 'LOGIN_FAILED' }));
   });
 
-  it('refuse un email inconnu avec le même message', async () => {
-    const { service } = creerService(null);
+  it('rejects an unknown email with the same message', async () => {
+    const { service } = createService(null);
 
     await expect(
-      service.connexion({ email: 'inconnu@startupvillage.tn', motDePasse: MOT_DE_PASSE }, null),
+      service.login({ email: 'inconnu@startupvillage.tn', password: PASSWORD }, null),
     ).rejects.toThrow('Email ou mot de passe incorrect.');
   });
 
-  it('refuse un compte désactivé', async () => {
-    const { service } = creerService(utilisateurEnBase({ actif: false }));
+  it('rejects a deactivated account', async () => {
+    const { service } = createService(dbUser({ active: false }));
 
     await expect(
-      service.connexion(
-        { email: 'accueil.tunis@startupvillage.tn', motDePasse: MOT_DE_PASSE },
-        null,
-      ),
+      service.login({ email: 'accueil.tunis@startupvillage.tn', password: PASSWORD }, null),
     ).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });
 
-/** Service avec un vrai JwtService, pour tester les liens de réinitialisation de bout en bout. */
-function creerServiceReinitialisation(utilisateur: ReturnType<typeof utilisateurEnBase>) {
-  const enBase = { ...utilisateur };
+/** Service with a real JwtService, to test reset links end to end. */
+function createResetService(user: ReturnType<typeof dbUser>) {
+  const inDb = { ...user };
   const prisma = {
-    utilisateur: {
-      findUnique: vi.fn().mockImplementation(() => Promise.resolve({ ...enBase })),
-      update: vi.fn().mockImplementation(({ data }: { data: { motDePasse: string } }) => {
-        enBase.motDePasse = data.motDePasse;
-        return Promise.resolve(enBase);
+    user: {
+      findUnique: vi.fn().mockImplementation(() => Promise.resolve({ ...inDb })),
+      update: vi.fn().mockImplementation(({ data }: { data: { password: string } }) => {
+        inDb.password = data.password;
+        return Promise.resolve(inDb);
       }),
     },
   };
-  const audit = { enregistrer: vi.fn().mockResolvedValue(undefined) };
-  const mail = { envoyer: vi.fn().mockResolvedValue(undefined) };
+  const audit = { save: vi.fn().mockResolvedValue(undefined) };
+  const mail = { send: vi.fn().mockResolvedValue(undefined) };
   const config = {
-    get: vi.fn((_cle: string, defaut?: unknown) => defaut),
+    get: vi.fn((_key: string, fallback?: unknown) => fallback),
     getOrThrow: () => 'secret-test',
   };
   const service = new AuthService(
@@ -115,41 +108,39 @@ function creerServiceReinitialisation(utilisateur: ReturnType<typeof utilisateur
     mail as never,
     config as never,
   );
-  return { service, prisma, mail, enBase };
+  return { service, prisma, mail, inDb };
 }
 
-/** Récupère le jeton dans le lien de l'email envoyé. */
-function jetonDuLien(mail: { envoyer: ReturnType<typeof vi.fn> }): string {
-  const texte: string = mail.envoyer.mock.calls[0][0].texte;
-  return decodeURIComponent(/jeton=([^\s]+)/.exec(texte)![1]);
+/** Extracts the token from the link in the sent email. */
+function linkToken(mail: { send: ReturnType<typeof vi.fn> }): string {
+  const text: string = mail.send.mock.calls[0][0].text;
+  return decodeURIComponent(/token=([^\s]+)/.exec(text)![1]);
 }
 
-describe('AuthService : mot de passe oublié', () => {
-  it("n'envoie rien pour un email inconnu, sans erreur", async () => {
-    const { service, mail } = creerService(null);
-    await expect(service.demanderReinitialisation('inconnu@x.tn', null)).resolves.toBeUndefined();
-    expect(mail.envoyer).not.toHaveBeenCalled();
+describe('AuthService: forgot password', () => {
+  it('sends nothing for an unknown email, without an error', async () => {
+    const { service, mail } = createService(null);
+    await expect(service.requestReset('inconnu@x.tn', null)).resolves.toBeUndefined();
+    expect(mail.send).not.toHaveBeenCalled();
   });
 
-  it('le lien reçu permet de changer le mot de passe une seule fois', async () => {
-    const { service, mail, enBase } = creerServiceReinitialisation(utilisateurEnBase());
-    await service.demanderReinitialisation('accueil.tunis@startupvillage.tn', null);
-    expect(mail.envoyer).toHaveBeenCalledOnce();
-    const jeton = jetonDuLien(mail);
+  it('the received link changes the password only once', async () => {
+    const { service, mail, inDb } = createResetService(dbUser());
+    await service.requestReset('accueil.tunis@startupvillage.tn', null);
+    expect(mail.send).toHaveBeenCalledOnce();
+    const token = linkToken(mail);
 
-    await service.reinitialiser(jeton, 'Nouveau2026', null);
-    expect(bcrypt.compareSync('Nouveau2026', enBase.motDePasse)).toBe(true);
+    await service.reset(token, 'Nouveau2026', null);
+    expect(bcrypt.compareSync('Nouveau2026', inDb.password)).toBe(true);
 
-    // Le mot de passe a changé : le même lien ne marche plus.
-    await expect(service.reinitialiser(jeton, 'Encore2026', null)).rejects.toThrow(
-      BadRequestException,
-    );
+    // The password has changed: the same link no longer works.
+    await expect(service.reset(token, 'Encore2026', null)).rejects.toThrow(BadRequestException);
   });
 
-  it("refuse un jeton de session (il n'est pas fait pour ça)", async () => {
-    const { service } = creerServiceReinitialisation(utilisateurEnBase());
-    const jetonSession = await new JwtService({ secret: 'secret-test' }).signAsync({ sub: 'u1' });
-    await expect(service.reinitialiser(jetonSession, 'Nouveau2026', null)).rejects.toThrow(
+  it('rejects a session token (it is not meant for this)', async () => {
+    const { service } = createResetService(dbUser());
+    const sessionToken = await new JwtService({ secret: 'secret-test' }).signAsync({ sub: 'u1' });
+    await expect(service.reset(sessionToken, 'Nouveau2026', null)).rejects.toThrow(
       BadRequestException,
     );
   });

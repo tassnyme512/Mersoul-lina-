@@ -3,8 +3,8 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
 
 /**
- * Accès à la base de données.
- * Toute fonctionnalité qui lit ou écrit en base injecte ce service.
+ * Database access.
+ * Every feature that reads or writes the database injects this service.
  */
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleDestroy {

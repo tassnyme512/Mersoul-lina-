@@ -1,66 +1,66 @@
 /**
- * Client HTTP commun : toutes les requêtes vers le backend passent par ici.
- * - ajoute automatiquement le jeton de connexion (Authorization: Bearer …) ;
- * - transforme une réponse d'erreur en ErreurApi avec le message renvoyé par le backend ;
- * - si le backend répond 401 (session expirée), prévient l'application pour revenir à la connexion.
+ * Shared HTTP client: every request to the backend goes through here.
+ * - automatically adds the login token (Authorization: Bearer …);
+ * - turns an error response into an ApiError with the message returned by the backend;
+ * - if the backend answers 401 (session expired), tells the application to go back to the login.
  *
- * Chaque fonctionnalité a son propre fichier de service (ex. : authService.ts) qui utilise api().
+ * Each feature has its own service file (e.g. authService.ts) that uses api().
  */
-import { lireJeton } from '@/shared/auth/session';
+import { readToken } from '@/shared/auth/session';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api';
 
-/** Événement envoyé quand la session n'est plus valide (écouté par AuthProvider). */
-export const EVENEMENT_SESSION_EXPIREE = 'mersoullina:session-expiree';
+/** Event sent when the session is no longer valid (listened to by AuthProvider). */
+export const SESSION_EXPIRED_EVENT = 'mersoullina:session-expiree';
 
-export class ErreurApi extends Error {
+export class ApiError extends Error {
   constructor(
     message: string,
-    readonly statut: number,
+    readonly status: number,
   ) {
     super(message);
   }
 }
 
-/** Envoie la requête avec le jeton et traduit les erreurs. Commun à api() et apiFichier(). */
-async function envoyer(chemin: string, options: RequestInit): Promise<Response> {
-  const jeton = lireJeton();
-  // Pour un envoi de fichiers (FormData), le navigateur choisit lui-même le Content-Type.
-  const estFormulaire = options.body instanceof FormData;
-  let reponse: Response;
+/** Sends the request with the token and translates the errors. Shared by api() and apiFile(). */
+async function send(path: string, options: RequestInit): Promise<Response> {
+  const token = readToken();
+  // For a file upload (FormData), the browser sets the Content-Type itself.
+  const isForm = options.body instanceof FormData;
+  let response: Response;
   try {
-    reponse = await fetch(`${API_URL}${chemin}`, {
+    response = await fetch(`${API_URL}${path}`, {
       ...options,
       headers: {
-        ...(estFormulaire ? {} : { 'Content-Type': 'application/json' }),
-        ...(jeton ? { Authorization: `Bearer ${jeton}` } : {}),
+        ...(isForm ? {} : { 'Content-Type': 'application/json' }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...options.headers,
       },
     });
   } catch {
-    throw new ErreurApi('Le serveur ne répond pas. Vérifiez que le backend est lancé.', 0);
+    throw new ApiError('Le serveur ne répond pas. Vérifiez que le backend est lancé.', 0);
   }
 
-  if (!reponse.ok) {
-    const corps = await reponse.json().catch(() => ({}));
-    // Les erreurs de validation renvoient une liste de messages : on garde le premier.
-    const message = Array.isArray(corps.message) ? corps.message[0] : corps.message;
-    if (reponse.status === 401 && jeton) {
-      window.dispatchEvent(new Event(EVENEMENT_SESSION_EXPIREE));
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({}));
+    // Validation errors return a list of messages: we keep the first one.
+    const message = Array.isArray(payload.message) ? payload.message[0] : payload.message;
+    if (response.status === 401 && token) {
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
     }
-    throw new ErreurApi(message ?? `Erreur ${reponse.status}`, reponse.status);
+    throw new ApiError(message ?? `Erreur ${response.status}`, response.status);
   }
-  return reponse;
+  return response;
 }
 
-/** Appel qui renvoie du JSON (la grande majorité des cas). */
-export async function api<T>(chemin: string, options: RequestInit = {}): Promise<T> {
-  const reponse = await envoyer(chemin, options);
-  return reponse.json() as Promise<T>;
+/** Call that returns JSON (the vast majority of cases). */
+export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const response = await send(path, options);
+  return response.json() as Promise<T>;
 }
 
-/** Appel qui renvoie un fichier (ex. une photo) : à afficher avec URL.createObjectURL(). */
-export async function apiFichier(chemin: string): Promise<Blob> {
-  const reponse = await envoyer(chemin, {});
-  return reponse.blob();
+/** Call that returns a file (e.g. a photo): to display with URL.createObjectURL(). */
+export async function apiFile(path: string): Promise<Blob> {
+  const response = await send(path, {});
+  return response.blob();
 }

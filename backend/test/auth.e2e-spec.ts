@@ -1,36 +1,36 @@
 /**
- * Tests de bout en bout de la connexion et de la sécurité.
- * Prérequis : la base Docker tourne, les migrations et les données de test sont appliquées
- * (npm run db:migrate puis npm run db:seed).
- * Lancer : npm run test:e2e
+ * End-to-end tests of login and security.
+ * Prerequisites: the Docker database is running, migrations and test data are applied
+ * (npm run db:migrate then npm run db:seed).
+ * Run: npm run test:e2e
  */
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
-import { configurerApp } from '../src/configurer-app.js';
+import { configureApp } from '../src/configure-app.js';
 
-const MOT_DE_PASSE = 'Mersoullina@2026';
+const PASSWORD = 'Mersoullina@2026';
 
-describe('Connexion et sécurité (e2e)', () => {
+describe('Login and security (e2e)', () => {
   let app: INestApplication<App>;
 
-  async function seConnecter(email: string) {
+  async function logIn(email: string) {
     const res = await request(app.getHttpServer())
-      .post('/api/auth/connexion')
-      .send({ email, motDePasse: MOT_DE_PASSE })
+      .post('/api/auth/login')
+      .send({ email, password: PASSWORD })
       .expect(200);
     return res.body as {
       accessToken: string;
-      utilisateur: { sites: { id: string; code: string }[] };
+      user: { sites: { id: string; code: string }[] };
     };
   }
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
-    configurerApp(app);
+    configureApp(app);
     await app.init();
   });
 
@@ -38,54 +38,54 @@ describe('Connexion et sécurité (e2e)', () => {
     await app.close();
   });
 
-  it('la route health reste publique', async () => {
+  it('the health route stays public', async () => {
     await request(app.getHttpServer()).get('/api/health').expect(200);
   });
 
-  it('une route protégée sans jeton renvoie 401', async () => {
-    await request(app.getHttpServer()).get('/api/auth/moi').expect(401);
+  it('a protected route without a token returns 401', async () => {
+    await request(app.getHttpServer()).get('/api/auth/me').expect(401);
   });
 
-  it('connexion réussie : jeton + profil avec ses sites, sans mot de passe', async () => {
-    const { accessToken, utilisateur } = await seConnecter('accueil.tunis@startupvillage.tn');
+  it('successful login: token + profile with its sites, without the password', async () => {
+    const { accessToken, user } = await logIn('accueil.tunis@startupvillage.tn');
     expect(accessToken).toBeTruthy();
-    expect(utilisateur.sites.map((s) => s.code)).toEqual(['TUN']);
-    expect(utilisateur).not.toHaveProperty('motDePasse');
+    expect(user.sites.map((s) => s.code)).toEqual(['TUN']);
+    expect(user).not.toHaveProperty('password');
 
-    const moi = await request(app.getHttpServer())
-      .get('/api/auth/moi')
+    const me = await request(app.getHttpServer())
+      .get('/api/auth/me')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(200);
-    expect(moi.body.email).toBe('accueil.tunis@startupvillage.tn');
+    expect(me.body.email).toBe('accueil.tunis@startupvillage.tn');
   });
 
-  it('mauvais mot de passe : 401', async () => {
+  it('wrong password: 401', async () => {
     await request(app.getHttpServer())
-      .post('/api/auth/connexion')
-      .send({ email: 'accueil.tunis@startupvillage.tn', motDePasse: 'mauvais' })
+      .post('/api/auth/login')
+      .send({ email: 'accueil.tunis@startupvillage.tn', password: 'mauvais' })
       .expect(401);
   });
 
-  it('données invalides : 400', async () => {
+  it('invalid data: 400', async () => {
     await request(app.getHttpServer())
-      .post('/api/auth/connexion')
-      .send({ email: 'pas-un-email', motDePasse: 'x' })
+      .post('/api/auth/login')
+      .send({ email: 'pas-un-email', password: 'x' })
       .expect(400);
   });
 
-  it('un réceptionniste ne peut pas consulter le journal d’audit (rôle) : 403', async () => {
-    const { accessToken } = await seConnecter('accueil.tunis@startupvillage.tn');
+  it('a receptionist cannot view the audit log (role): 403', async () => {
+    const { accessToken } = await logIn('accueil.tunis@startupvillage.tn');
     await request(app.getHttpServer())
       .get('/api/audit')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(403);
   });
 
-  it('un manager voit le journal de son site mais pas celui d’un autre site : 200 puis 403', async () => {
-    const tunis = await seConnecter('manager.tunis@startupvillage.tn');
-    const charguia = await seConnecter('manager.charguia@startupvillage.tn');
-    const siteTunis = tunis.utilisateur.sites[0].id;
-    const siteCharguia = charguia.utilisateur.sites[0].id;
+  it('a manager sees the log of their site but not that of another site: 200 then 403', async () => {
+    const tunis = await logIn('manager.tunis@startupvillage.tn');
+    const charguia = await logIn('manager.charguia@startupvillage.tn');
+    const siteTunis = tunis.user.sites[0].id;
+    const siteCharguia = charguia.user.sites[0].id;
 
     await request(app.getHttpServer())
       .get(`/api/audit?siteId=${siteTunis}`)
@@ -98,14 +98,14 @@ describe('Connexion et sécurité (e2e)', () => {
       .expect(403);
   });
 
-  it('les connexions sont inscrites dans le journal d’audit', async () => {
-    const admin = await seConnecter('admin@startupvillage.tn');
+  it('logins are written to the audit log', async () => {
+    const admin = await logIn('admin@startupvillage.tn');
     const res = await request(app.getHttpServer())
-      .get('/api/audit?entite=Utilisateur&taille=5')
+      .get('/api/audit?entity=User&size=5')
       .set('Authorization', `Bearer ${admin.accessToken}`)
       .expect(200);
 
     const actions = res.body.elements.map((e: { action: string }) => e.action);
-    expect(actions).toContain('CONNEXION');
+    expect(actions).toContain('LOGIN');
   });
 });

@@ -2,13 +2,13 @@ import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from '../auth.service.js';
-import { CLE_PUBLIC } from '../decorators/public.decorator.js';
-import type { ContenuJeton } from '../types/utilisateur-connecte.js';
+import { PUBLIC_KEY } from '../decorators/public.decorator.js';
+import type { TokenPayload } from '../types/auth-user.js';
 
 /**
- * 1er contrôle de chaque requête : l'utilisateur est-il connecté ?
- * Vérifie le jeton de l'en-tête "Authorization: Bearer <jeton>", puis place l'utilisateur
- * dans la requête. Appliqué à toutes les routes, sauf celles marquées @Public().
+ * 1st check of every request: is the user signed in?
+ * Checks the token in the "Authorization: Bearer <token>" header, then puts the user
+ * on the request. Applied to every route, except those marked @Public().
  */
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -18,34 +18,34 @@ export class JwtAuthGuard implements CanActivate {
     private readonly auth: AuthService,
   ) {}
 
-  async canActivate(contexte: ExecutionContext): Promise<boolean> {
-    const estPublique = this.reflector.getAllAndOverride<boolean>(CLE_PUBLIC, [
-      contexte.getHandler(),
-      contexte.getClass(),
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const isPublic = this.reflector.getAllAndOverride<boolean>(PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
     ]);
-    if (estPublique) {
+    if (isPublic) {
       return true;
     }
 
-    const requete = contexte.switchToHttp().getRequest();
-    const [type, jeton] = (requete.headers.authorization ?? '').split(' ');
-    if (type !== 'Bearer' || !jeton) {
+    const request = context.switchToHttp().getRequest();
+    const [type, token] = (request.headers.authorization ?? '').split(' ');
+    if (type !== 'Bearer' || !token) {
       throw new UnauthorizedException('Vous devez être connecté.');
     }
 
-    let contenu: ContenuJeton;
+    let content: TokenPayload;
     try {
-      contenu = await this.jwt.verifyAsync<ContenuJeton>(jeton);
+      content = await this.jwt.verifyAsync<TokenPayload>(token);
     } catch {
       throw new UnauthorizedException('Session expirée ou invalide. Veuillez vous reconnecter.');
     }
 
-    const utilisateur = await this.auth.chargerUtilisateurConnecte(contenu.sub);
-    if (!utilisateur) {
+    const user = await this.auth.loadAuthUser(content.sub);
+    if (!user) {
       throw new UnauthorizedException('Compte introuvable ou désactivé.');
     }
 
-    requete.utilisateur = utilisateur;
+    request.user = user;
     return true;
   }
 }
