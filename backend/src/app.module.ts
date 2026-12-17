@@ -18,6 +18,8 @@ import { CourriersEntrantsModule } from './courriers-entrants/courriers-entrants
 import { MailModule } from './mail/mail.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { RetraitsModule } from './retraits/retraits.module.js';
+import { RelancesModule } from './relances/relances.module.js';
+import { TableauDeBordModule } from './tableau-de-bord/tableau-de-bord.module.js';
 
 @Module({
   imports: [
@@ -42,6 +44,8 @@ import { RetraitsModule } from './retraits/retraits.module.js';
     CourriersEntrantsModule,
     NotificationsModule,
     RetraitsModule,
+    RelancesModule,
+    TableauDeBordModule,
   ],
   providers: [
     // Traduit les erreurs de la base (doublon, élément introuvable…) en réponses HTTP claires.

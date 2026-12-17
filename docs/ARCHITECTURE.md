@@ -20,6 +20,8 @@ src/
 ├── mail/                envoi des emails par SMTP (Mailpit en local)
 ├── notifications/       emails aux destinataires, nouvel essai automatique, historique
 ├── retraits/            remise au comptoir : QR code, identité, signature, preuve
+├── relances/            tâche quotidienne : relances, alerte au manager, retours
+├── tableau-de-bord/     indicateurs du tableau de bord et de la vue globale
 ├── sites/ societes/ membres/ utilisateurs/ emplacements/ transporteurs/
 ├── courriers-entrants/  réception, numérotation, photos, validation
 └── ...
@@ -92,6 +94,26 @@ Un document confidentiel n'a ni photo ni description, et l'API ne les renvoie ja
 
 Règle RG-5 : un document confidentiel n'est remis qu'à son destinataire nommé (ou à un membre de la société s'il est adressé à toute la société), jamais à un mandataire extérieur.
 
+## Relances automatiques (tâche 9)
+
+- **Quand** : chaque jour à 06:00, heure de Tunis (`@Cron` dans `relances/relances.service.ts`). Le bouton « Lancer maintenant » de l'écran Relances fait la même chose tout de suite.
+- **Quoi** (délais du site, `parametres_site`) : relance 1 à J+3 et relance 2 à J+7 (email au destinataire, avec le QR code), alerte à chaque manager du site à J+10, statut `A_RETOURNER` à J+15.
+- **Jours calendaires à Tunis** (RG-3), à partir de la date de réception : `relances/calendrier.ts`.
+- **Pas de doublon** : une étape déjà envoyée (notification du même type) n'est jamais renvoyée ; après plusieurs jours sans exécution, seule la relance la plus avancée part.
+- **Le manager décide du retour** : « Valider le retour » (`RETOURNE`) ou « Garder N jours de plus » (`retourReporteAu`).
+- **Traçabilité** (RG-2) : chaque exécution inscrit un bilan par site dans le journal d'audit (action `TACHE_RELANCES`).
+- **Journal d'audit** : `@AuditAction('NOM')` sur une route donne un nom d'action précis (ex. `VALIDATION`, `VALIDATION_RETOUR`) au lieu de CREATION/MODIFICATION.
+
+## Tableau de bord (tâche 10)
+
+- **Une seule route** : `GET /tableau-de-bord?siteId=` (manager ou super admin). Sans `siteId` : tous les sites de l'utilisateur (la vue globale du super admin).
+- **Calculé à la demande** dans `tableau-de-bord/tableau-de-bord.service.ts`, à partir des courriers et des retraits : pas de table de statistiques, les chiffres sont toujours à jour.
+- **En attente** (DASH-02) : statuts `RECU`, `NOTIFIE`, `RELANCE`, `A_RETOURNER`, sans retrait ; « plus de 7 jours » en jours calendaires à Tunis.
+- **Volume reçu** (DASH-01) : par jour (heure de Tunis) et par site, sur 30 jours.
+- **Temps moyen de retrait** (DASH-03) : moyenne de « heure du retrait − heure de réception » sur les retraits des 30 derniers jours, comparée aux 30 jours d'avant.
+- **Vue globale** : comparaison des sites (« Délais à surveiller » quand au moins un quart des courriers en attente ont plus de 7 jours), taux d'incident (incidents / courriers reçus sur 30 jours), comptes sans connexion depuis 30 jours (dernière action `CONNEXION` du journal d'audit).
+- **Front** : `features/tableau-de-bord/` ; les graphiques sont dessinés à la main (`Graphiques.tsx`, SVG et CSS), avec une info-bulle au survol et les chiffres en tableau (« Voir les chiffres »).
+
 ## Base de données (`backend/prisma/`)
 
 ```
@@ -119,13 +141,16 @@ src/
 │   ├── reception/           écran « Nouveau courrier » (5 étapes + récapitulatif)
 │   ├── courriers/           liste des courriers et fiche d'un courrier
 │   ├── notifications/       historique des emails envoyés
-│   └── retraits/            scan du QR code (caméra), remise au comptoir, signature, preuve
+│   ├── retraits/            scan du QR code (caméra), remise au comptoir, signature, preuve
+│   ├── relances/            écran « Relances et non-retrait » (manager)
+│   └── tableau-de-bord/     tableau de bord (manager) et vue globale (super admin)
 ├── services/                appels au backend : api.ts + un fichier par fonctionnalité
 ├── shared/
 │   ├── ui/                  composants de la charte : Panneau, Bouton, Champ, PastilleStatut…
 │   ├── icones/              jeu d'icônes maison
 │   ├── auth/                session : useAuth() (utilisateur connecté), useSite() (site choisi)
-│   └── constants/           listes du cahier des charges + libellés français
+│   ├── constants/           listes du cahier des charges + libellés français
+│   └── utils/               petites fonctions communes (export CSV)
 └── styles/                  global.css + variables.css (couleurs de DESIGN.md)
 ```
 

@@ -65,6 +65,16 @@ describe('AuditInterceptor', () => {
     );
   });
 
+  it('utilise le nom d’action de @AuditAction() à la place de la méthode HTTP', async () => {
+    const { audit, intercepteur, contexte, suite } = preparer('POST', {
+      'audit:action': 'VALIDATION_RETOUR',
+    });
+    await lastValueFrom(intercepteur.intercept(contexte, suite));
+    expect(audit.enregistrer).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'VALIDATION_RETOUR' }),
+    );
+  });
+
   it('n’enregistre pas les lectures (GET)', async () => {
     const { audit, intercepteur, contexte, suite } = preparer('GET');
     await lastValueFrom(intercepteur.intercept(contexte, suite));

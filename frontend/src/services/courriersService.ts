@@ -28,6 +28,8 @@ export interface Courrier {
   transporteur: { id: string; nom: string } | null;
   enregistrePar: { id: string; nom: string; prenom: string };
   photos: { id: string; dateCapture: string }[];
+  /** « Garder N jours de plus » : retour reproposé à partir de cette date (tâche 9). */
+  retourReporteAu: string | null;
   /** Renseigné une fois le courrier remis (tâche 8). */
   retrait: {
     id: string;
@@ -107,4 +109,12 @@ export function validerCourrier(courrierId: string) {
 /** Une photo, à afficher avec URL.createObjectURL(). */
 export function chargerPhoto(courrierId: string, photoId: string) {
   return apiFichier(`/courriers/${courrierId}/photos/${photoId}`);
+}
+
+/** PATCH /api/courriers/:id/date-reception : correction par un manager (jamais dans le futur, tracée). */
+export function corrigerDateReception(courrierId: string, dateReception: string) {
+  return api<Courrier>(`/courriers/${courrierId}/date-reception`, {
+    method: 'PATCH',
+    body: JSON.stringify({ dateReception }),
+  });
 }

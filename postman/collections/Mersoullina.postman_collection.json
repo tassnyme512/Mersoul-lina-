@@ -952,6 +952,209 @@
           }
         }
       ]
+    },
+    {
+      "name": "Relances",
+      "item": [
+        {
+          "name": "Synthèse",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/relances/synthese?siteId={{siteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "relances",
+                "synthese"
+              ],
+              "query": [
+                {
+                  "key": "siteId",
+                  "value": "{{siteId}}"
+                }
+              ]
+            },
+            "description": "Manager ou super admin. Les 4 étapes (J+3, J+7, J+10, J+15), la dernière exécution, la prochaine et les délais du site."
+          }
+        },
+        {
+          "name": "Relances en cours",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/relances/en-cours?siteId={{siteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "relances",
+                "en-cours"
+              ],
+              "query": [
+                {
+                  "key": "siteId",
+                  "value": "{{siteId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Retours à valider",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/relances/retours?siteId={{siteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "relances",
+                "retours"
+              ],
+              "query": [
+                {
+                  "key": "siteId",
+                  "value": "{{siteId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lancer maintenant",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/relances/executer?siteId={{siteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "relances",
+                "executer"
+              ],
+              "query": [
+                {
+                  "key": "siteId",
+                  "value": "{{siteId}}"
+                }
+              ]
+            },
+            "description": "Exécute tout de suite la tâche du matin (06:00) sur ce site. Pour tester : reculer d'abord la date de réception d'un courrier (Courriers > Corriger la date de réception)."
+          }
+        },
+        {
+          "name": "Relancer un courrier",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/relances/courriers/{{courrierId}}/relancer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "relances",
+                "courriers",
+                "{{courrierId}}",
+                "relancer"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Valider le retour",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/relances/courriers/{{courrierId}}/valider-retour",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "relances",
+                "courriers",
+                "{{courrierId}}",
+                "valider-retour"
+              ]
+            },
+            "description": "Le courrier doit être « À retourner »."
+          }
+        },
+        {
+          "name": "Garder N jours de plus",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/relances/courriers/{{courrierId}}/reporter",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "relances",
+                "courriers",
+                "{{courrierId}}",
+                "reporter"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jours\": 5\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tableau de bord",
+      "item": [
+        {
+          "name": "Tableau de bord d'un site",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tableau-de-bord?siteId={{siteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tableau-de-bord"
+              ],
+              "query": [
+                {
+                  "key": "siteId",
+                  "value": "{{siteId}}"
+                }
+              ]
+            },
+            "description": "Manager ou super admin. Courriers en attente (dont plus de 7 jours, par statut, courbe 14 jours), volume reçu par jour (30 jours), temps moyen de retrait, sociétés par volume, ce qu'il reste à traiter."
+          }
+        },
+        {
+          "name": "Vue globale (tous les sites)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tableau-de-bord",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tableau-de-bord"
+              ]
+            },
+            "description": "Super admin : tous les sites, avec la comparaison des sites (parSite), le taux d'incident et les comptes inactifs depuis 30 jours. Un manager reçoit ses propres sites."
+          }
+        }
+      ]
     }
   ]
 }

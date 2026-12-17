@@ -2,7 +2,11 @@ import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nes
 import { Reflector } from '@nestjs/core';
 import { Observable, tap } from 'rxjs';
 import { AuditService, type ContexteAudit } from './audit.service.js';
-import { CLE_AUDIT_ENTITE, CLE_SANS_AUDIT } from './decorators/audit.decorators.js';
+import {
+  CLE_AUDIT_ACTION,
+  CLE_AUDIT_ENTITE,
+  CLE_SANS_AUDIT,
+} from './decorators/audit.decorators.js';
 import type { UtilisateurConnecte } from '../auth/types/utilisateur-connecte.js';
 
 /** Méthode HTTP → nom de l'action inscrit dans le journal. */
@@ -29,7 +33,11 @@ export class AuditInterceptor implements NestInterceptor {
 
   intercept(contexte: ExecutionContext, suite: CallHandler): Observable<unknown> {
     const requete = contexte.switchToHttp().getRequest();
-    const action = ACTIONS[requete.method as string];
+    const action =
+      this.reflector.getAllAndOverride<string>(CLE_AUDIT_ACTION, [
+        contexte.getHandler(),
+        contexte.getClass(),
+      ]) ?? ACTIONS[requete.method as string];
     const ignorer = this.reflector.getAllAndOverride<boolean>(CLE_SANS_AUDIT, [
       contexte.getHandler(),
       contexte.getClass(),

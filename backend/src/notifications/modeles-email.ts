@@ -198,6 +198,113 @@ export function emailConfirmationRetrait(d: DonneesConfirmationRetrait): {
   return { sujet, html, texte };
 }
 
+export interface DonneesRelance {
+  salutation: string;
+  type: TypeCourrier;
+  confidentiel: boolean;
+  numeroInterne: string;
+  dateReception: Date;
+  jours: number;
+  /** Deuxième relance : on annonce la date du retour à l'expéditeur. */
+  derniere: boolean;
+  /** Date (AAAA-MM-JJ) à partir de laquelle le retour à l'expéditeur sera proposé. */
+  dateRetour: string;
+  site: { nom: string; adresse: string; ville: string; horairesRetrait: string | null };
+  cidQr: string;
+}
+
+const FORMAT_JOUR = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' });
+
+/** Relance du destinataire (REL-02) : le courrier attend toujours, avec le QR code à nouveau. */
+export function emailRelance(d: DonneesRelance): { sujet: string; html: string; texte: string } {
+  const quoi = TYPE_EN_PHRASE[d.type];
+  const horaires = d.site.horairesRetrait ?? "Aux horaires d'ouverture de l'accueil";
+  const retour = FORMAT_JOUR.format(new Date(`${d.dateRetour}T12:00:00Z`));
+  const sujet = `${d.derniere ? 'Dernier rappel' : 'Rappel'} : ${quoi} vous attend depuis ${d.jours} jours · ${d.numeroInterne}`;
+  const avertissement = d.derniere
+    ? `<p style="margin:18px 0;padding:12px 14px;border-radius:12px;background:#fff4e5;color:#8a4b00;">
+         <b>Sans retrait avant le ${retour}</b>, il pourra être retourné à l'expéditeur.
+       </p>`
+    : '';
+  const html = cadre(
+    sujet,
+    `<p style="margin:0 0 14px;">Bonjour ${echapper(d.salutation)},</p>
+     <p style="margin:0 0 18px;">${majuscule(quoi)} vous attend à l'accueil de <b>${echapper(d.site.nom)}</b> depuis le ${FORMAT_DATE.format(d.dateReception)}.</p>
+     <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;font-size:14px;">
+       ${ligne('Numéro', echapper(d.numeroInterne))}
+       ${ligne('Où le retirer', echapper(`${d.site.nom}, ${d.site.adresse}, ${d.site.ville}`))}
+       ${ligne('Horaires', echapper(horaires))}
+     </table>
+     ${avertissement}
+     ${
+       d.confidentiel
+         ? `<p style="margin:18px 0 0;color:${GRIS};font-size:13px;">Document confidentiel : il ne sera remis qu'à vous, sur présentation d'une pièce d'identité.</p>`
+         : ''
+     }
+     <div style="margin:24px 0 0;padding:20px;border-radius:16px;background:#f6f7fd;text-align:center;">
+       <img src="cid:${d.cidQr}" alt="QR code de retrait" width="200" height="200" style="width:200px;height:200px;">
+       <p style="margin:10px 0 0;font-size:14px;">Votre QR code de retrait, toujours valable.</p>
+     </div>`,
+  );
+  const texte = [
+    `Bonjour ${d.salutation},`,
+    '',
+    `${majuscule(quoi)} vous attend à l'accueil de ${d.site.nom} depuis le ${FORMAT_DATE.format(d.dateReception)}.`,
+    `Numéro : ${d.numeroInterne}`,
+    `Horaires : ${horaires}`,
+    d.derniere ? `Sans retrait avant le ${retour}, il pourra être retourné à l'expéditeur.` : null,
+    '',
+    "Présentez le QR code joint à cet email à l'accueil.",
+  ]
+    .filter((l) => l !== null)
+    .join('\n');
+  return { sujet, html, texte };
+}
+
+export interface DonneesAlerteManager {
+  prenomManager: string;
+  numeroInterne: string;
+  type: TypeCourrier;
+  jours: number;
+  destinataire: string;
+  societe: string;
+  emplacement: string;
+  siteNom: string;
+  lien: string;
+}
+
+/** Alerte au manager du site (REL-03) : un courrier n'est toujours pas retiré après les relances. */
+export function emailAlerteManager(d: DonneesAlerteManager): {
+  sujet: string;
+  html: string;
+  texte: string;
+} {
+  const sujet = `Alerte : ${d.numeroInterne} non retiré depuis ${d.jours} jours`;
+  const html = cadre(
+    sujet,
+    `<p style="margin:0 0 14px;">Bonjour ${echapper(d.prenomManager)},</p>
+     <p style="margin:0 0 18px;">Ce courrier attend toujours à l'accueil de ${echapper(d.siteNom)}, malgré les relances envoyées au destinataire.</p>
+     <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;font-size:14px;">
+       ${ligne('Numéro', echapper(d.numeroInterne))}
+       ${ligne('Type', echapper(majuscule(TYPE_EN_PHRASE[d.type].replace(/^(un|une) /, ''))))}
+       ${ligne('Destinataire', echapper(`${d.destinataire} · ${d.societe}`))}
+       ${ligne('Emplacement', echapper(d.emplacement))}
+       ${ligne('En attente depuis', `${d.jours} jours`)}
+     </table>
+     <p style="margin:24px 0 0;text-align:center;">
+       <a href="${echapper(d.lien)}" style="display:inline-block;padding:12px 22px;border-radius:999px;background:${INDIGO};color:#ffffff;font-weight:bold;text-decoration:none;">Voir les relances</a>
+     </p>`,
+  );
+  const texte = [
+    `Bonjour ${d.prenomManager},`,
+    '',
+    `Le courrier ${d.numeroInterne} (${d.destinataire} · ${d.societe}, emplacement ${d.emplacement}) attend toujours à l'accueil de ${d.siteNom}, depuis ${d.jours} jours.`,
+    '',
+    `Voir les relances : ${d.lien}`,
+  ].join('\n');
+  return { sujet, html, texte };
+}
+
 /** Email « Mot de passe oublié » : lien valable 30 minutes, utilisable une seule fois. */
 export function emailReinitialisation(
   prenom: string,

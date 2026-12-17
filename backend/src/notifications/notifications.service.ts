@@ -1,5 +1,6 @@
 import type { Readable } from 'node:stream';
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import QRCode from 'qrcode';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -10,7 +11,13 @@ import { StockageService } from '../stockage/stockage.service.js';
 import { filtreParSites, verifierAccesSite } from '../common/acces-site/acces-site.js';
 import { versPrisma, type Page } from '../common/pagination/pagination.js';
 import type { UtilisateurConnecte } from '../auth/types/utilisateur-connecte.js';
-import { emailArrivee, emailConfirmationRetrait } from './modeles-email.js';
+import {
+  emailAlerteManager,
+  emailArrivee,
+  emailConfirmationRetrait,
+  emailRelance,
+} from './modeles-email.js';
+import { dateEcheance, joursCalendaires } from '../relances/calendrier.js';
 import type { CompteursNotificationsDto, ListerNotificationsDto } from './dto/notification.dto.js';
 
 /** Après 3 échecs, plus de nouvel essai automatique : il faut cliquer sur « Renvoyer ». */
@@ -45,6 +52,7 @@ export class NotificationsService {
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
     private readonly stockage: StockageService,
+    private readonly config: ConfigService,
   ) {}
 
   /**
@@ -237,10 +245,15 @@ export class NotificationsService {
         ...(await this.contenuConfirmation(courrier.id)),
       };
     }
-    if (notification.type !== TypeNotification.ARRIVEE) {
-      // Les relances (tâche 9) auront leur propre modèle.
-      throw new Error(`Modèle d'email non disponible pour le type ${notification.type}.`);
+    if (notification.type === TypeNotification.ALERTE_MANAGER) {
+      return {
+        a: notification.destinataireEmail,
+        ...(await this.contenuAlerte(courrier.id, notification.destinataireEmail)),
+      };
     }
+    const estRelance =
+      notification.type === TypeNotification.RELANCE_1 ||
+      notification.type === TypeNotification.RELANCE_2;
     if (!courrier.codeRetrait) {
       throw new Error("Ce courrier n'a pas de code de retrait.");
     }
@@ -263,6 +276,26 @@ export class NotificationsService {
         cid: 'qr-retrait',
       },
     ];
+
+    // Relance (REL-02) : le QR code à nouveau, sans les photos.
+    if (estRelance) {
+      const parametres = await this.prisma.parametreSite.findUnique({
+        where: { siteId: courrier.siteId },
+      });
+      const contenuRelance = emailRelance({
+        salutation: courrier.membre?.prenom ?? courrier.societe.raisonSociale,
+        type: courrier.type,
+        confidentiel,
+        numeroInterne: courrier.numeroInterne,
+        dateReception: courrier.dateReception,
+        jours: joursCalendaires(courrier.dateReception),
+        derniere: notification.type === TypeNotification.RELANCE_2,
+        dateRetour: dateEcheance(courrier.dateReception, parametres?.delaiRetour ?? 15),
+        site: courrier.site,
+        cidQr: 'qr-retrait',
+      });
+      return { a: notification.destinataireEmail, ...contenuRelance, piecesJointes };
+    }
 
     // Photos jointes, sauf pour un document confidentiel (NOT-01).
     const cidPhotos: string[] = [];
@@ -303,6 +336,42 @@ export class NotificationsService {
       cidPhotos,
     });
     return { a: notification.destinataireEmail, ...contenu, piecesJointes };
+  }
+
+  /** Contenu de l'alerte au manager (REL-03). */
+  private async contenuAlerte(courrierId: string, emailManager: string) {
+    const [courrier, manager] = await Promise.all([
+      this.prisma.courrierEntrant.findUniqueOrThrow({
+        where: { id: courrierId },
+        select: {
+          numeroInterne: true,
+          type: true,
+          dateReception: true,
+          site: { select: { nom: true } },
+          societe: { select: { raisonSociale: true } },
+          membre: { select: { prenom: true, nom: true } },
+          emplacement: { select: { code: true } },
+        },
+      }),
+      this.prisma.utilisateur.findUnique({
+        where: { email: emailManager },
+        select: { prenom: true },
+      }),
+    ]);
+    const adresseFrontend = this.config.get<string>('FRONTEND_URL', 'http://localhost:3000');
+    return emailAlerteManager({
+      prenomManager: manager?.prenom ?? 'Madame, Monsieur',
+      numeroInterne: courrier.numeroInterne,
+      type: courrier.type,
+      jours: joursCalendaires(courrier.dateReception),
+      destinataire: courrier.membre
+        ? `${courrier.membre.prenom} ${courrier.membre.nom}`
+        : 'Toute la société',
+      societe: courrier.societe.raisonSociale,
+      emplacement: courrier.emplacement.code,
+      siteNom: courrier.site.nom,
+      lien: `${adresseFrontend}/relances`,
+    });
   }
 
   /** Contenu de l'email de confirmation de retrait (pas de QR code ni de photo). */

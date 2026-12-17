@@ -26,6 +26,8 @@ export class CourrierEntrantEntity implements CourrierEntrant {
   priorite: Priorite;
   confidentialite: Confidentialite;
   statut: StatutCourrier;
+  /** « Garder N jours de plus » : pas de nouvelle proposition de retour avant cette date. */
+  retourReporteAu: Date | null;
   /** Un courrier peut être adressé à la société seule : le membre est alors vide. */
   societeId: string;
   membreId: string | null;

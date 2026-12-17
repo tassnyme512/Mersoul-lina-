@@ -18,7 +18,7 @@ import { Role } from '../generated/prisma/enums.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { UtilisateurCourant } from '../auth/decorators/utilisateur-courant.decorator.js';
 import type { UtilisateurConnecte } from '../auth/types/utilisateur-connecte.js';
-import { AuditEntite } from '../audit/decorators/audit.decorators.js';
+import { AuditAction, AuditEntite } from '../audit/decorators/audit.decorators.js';
 import { CourriersEntrantsService, PHOTOS_MAX } from './courriers-entrants.service.js';
 import {
   CompteursDto,
@@ -72,6 +72,7 @@ export class CourriersEntrantsController {
   }
 
   /** POST /api/courriers/:id/photos (multipart/form-data, champ « photos », 5 au maximum). */
+  @AuditAction('AJOUT_PHOTOS')
   @Post(':id/photos')
   @UseInterceptors(
     FilesInterceptor('photos', PHOTOS_MAX, { limits: { fileSize: TAILLE_PHOTO_MAX } }),
@@ -96,6 +97,7 @@ export class CourriersEntrantsController {
   }
 
   /** POST /api/courriers/:id/valider : RECU → NOTIFIE, crée le QR code et l'email d'arrivée. */
+  @AuditAction('VALIDATION')
   @Post(':id/valider')
   @HttpCode(HttpStatus.OK)
   valider(
