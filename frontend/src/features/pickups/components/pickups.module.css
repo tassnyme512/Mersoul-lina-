@@ -24,17 +24,17 @@
   background: rgba(20, 20, 43, 0.1);
 }
 
-.steps li.faite {
+.steps li.done {
   color: var(--ml-ink);
   font-weight: 600;
 }
 
-.steps li.faite::before {
+.steps li.done::before {
   background: var(--ml-indigo);
 }
 
 .steps ol,
-ol.etapes {
+ol.steps {
   margin: 0;
   padding: 0;
 }
@@ -483,7 +483,7 @@ ol.etapes {
   box-shadow: 0 0 0 3px rgba(91, 95, 239, 0.18);
 }
 
-/* Zone de signature */
+/* Signature area */
 .signature {
   position: relative;
   height: 200px;
@@ -533,7 +533,7 @@ ol.etapes {
   pointer-events: none;
 }
 
-/* Barre de confirmation */
+/* Confirmation bar */
 .confirmBar {
   margin-top: 16px;
   display: flex;
@@ -580,7 +580,7 @@ ol.etapes {
   cursor: not-allowed;
 }
 
-/* ── Preuve de retrait ─────────────────────────── */
+/* ── Proof of pickup ───────────────────────────── */
 .proof {
   max-width: 640px;
   margin: 0 auto;

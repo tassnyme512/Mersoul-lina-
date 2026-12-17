@@ -42,7 +42,7 @@ export class UpdateLocationDto extends PartialType(
   active?: boolean;
 }
 
-/** Filtres : GET /api/emplacements?siteId=… */
+/** Filters: GET /api/locations?siteId=… */
 export class ListLocationsDto {
   @IsOptional()
   @IsUUID()

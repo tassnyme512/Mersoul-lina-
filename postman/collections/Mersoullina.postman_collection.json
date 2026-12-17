@@ -62,6 +62,10 @@
     {
       "key": "pickupId",
       "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
     }
   ],
   "item": [
@@ -177,6 +181,48 @@
               "type": "noauth"
             }
           }
+        },
+        {
+          "name": "Update my name",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Rania\",\n  \"lastName\": \"Ayari\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Change my password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me/password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Mersoullina@2026\",\n  \"password\": \"Nouveau2026\"\n}"
+            }
+          }
+        },
+        {
+          "name": "My latest logins",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/me/logins"
+          }
         }
       ]
     },
@@ -206,6 +252,14 @@
                 }
               ]
             }
+          }
+        },
+        {
+          "name": "Audit log: logins only",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/audit?category=LOGIN&page=1&size=20"
           }
         }
       ]
@@ -290,6 +344,40 @@
             },
             "url": "{{baseUrl}}/sites/{{siteId}}/settings"
           }
+        },
+        {
+          "name": "Create a site (super admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sites",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SFX\",\n  \"name\": \"Startup Village Sfax\",\n  \"address\": \"Route de Tunis\",\n  \"city\": \"Sfax\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update a site (super admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sites/{{siteId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickupHours\": \"Lun – Ven 09:00 – 18:00 · Sam 09:00 – 13:00\"\n}"
+            }
+          }
         }
       ]
     },
@@ -326,7 +414,7 @@
           }
         },
         {
-          "name": "Create (super admin)",
+          "name": "Create with its members (super admin)",
           "request": {
             "method": "POST",
             "header": [
@@ -337,7 +425,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"siteId\": \"{{siteId}}\",\n  \"companyName\": \"Nouvelle Société SARL\",\n  \"taxId\": \"9999999Z/A/M/000\",\n  \"email\": \"contact@nouvelle.tn\",\n  \"contractType\": \"OPEN_SPACE\"\n}"
+              "raw": "{\n  \"siteId\": \"{{siteId}}\",\n  \"companyName\": \"Nouvelle Société SARL\",\n  \"taxId\": \"9999999Z/A/M/000\",\n  \"email\": \"contact@nouvelle.tn\",\n  \"contractType\": \"OPEN_SPACE\",\n  \"members\": [\n    {\n      \"firstName\": \"Omar\",\n      \"lastName\": \"Zaiem\",\n      \"email\": \"omar@atlastech.tn\"\n    }\n  ]\n}"
             },
             "url": "{{baseUrl}}/companies"
           },
@@ -437,6 +525,14 @@
             },
             "url": "{{baseUrl}}/members"
           }
+        },
+        {
+          "name": "Members of a company",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/members?companyId={{companyId}}"
+          }
         }
       ]
     },
@@ -459,6 +555,23 @@
           }
         },
         {
+          "name": "Invite (super admin, no password)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lastName\": \"Belhadj\",\n  \"firstName\": \"Fares\",\n  \"email\": \"fares@startupvillage.tn\",\n  \"role\": \"RECEPTIONIST\",\n  \"siteIds\": [\n    \"{{siteId}}\"\n  ]\n}"
+            }
+          }
+        },
+        {
           "name": "Create (super admin)",
           "request": {
             "method": "POST",
@@ -473,6 +586,31 @@
               "raw": "{\n  \"lastName\": \"Mejri\",\n  \"firstName\": \"Sami\",\n  \"email\": \"sami.mejri@startupvillage.tn\",\n  \"password\": \"Accueil2026\",\n  \"role\": \"RECEPTIONIST\",\n  \"siteIds\": [\n    \"{{siteId}}\"\n  ]\n}"
             },
             "url": "{{baseUrl}}/users"
+          }
+        },
+        {
+          "name": "Update (role, sites, active)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Resend the invitation",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/users/{{userId}}/invitation"
           }
         }
       ]
@@ -494,6 +632,40 @@
               ]
             }
           }
+        },
+        {
+          "name": "Create (super admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/locations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"siteId\": \"{{siteId}}\",\n  \"code\": \"D2\",\n  \"label\": \"Étagère D\",\n  \"capacity\": 8\n}"
+            }
+          }
+        },
+        {
+          "name": "Change the capacity (super admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/locations/{{locationId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"capacity\": 12\n}"
+            }
+          }
         }
       ]
     },
@@ -512,6 +684,48 @@
               "path": [
                 "carriers"
               ]
+            }
+          }
+        },
+        {
+          "name": "All, with mails of the last 30 days",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/carriers?all=true"
+          }
+        },
+        {
+          "name": "Create (super admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/carriers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"UPS\",\n  \"trackingUrl\": \"https://www.ups.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Deactivate (super admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/carriers/{{carrierId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}"
             }
           }
         }

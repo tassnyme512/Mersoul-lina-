@@ -1,0 +1,122 @@
+/* Data tables of the administration screens (companies, team, carriers, audit). */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ml-text-secondary);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 12px;
+  border-top: 1px solid var(--ml-hairline);
+  font-size: 14px;
+  color: var(--ml-text-on-glass);
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.clickable {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.clickable:hover td {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.selected td {
+  background: rgba(91, 95, 239, 0.09);
+}
+
+.selected:hover td {
+  background: rgba(91, 95, 239, 0.12);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.person b {
+  display: block;
+  color: var(--ml-ink);
+  font-weight: 600;
+}
+
+.person small {
+  display: block;
+  color: var(--ml-text-secondary);
+  font-size: 12.5px;
+}
+
+.muted {
+  color: var(--ml-text-secondary);
+}
+
+.empty {
+  padding: 36px;
+  text-align: center;
+  color: var(--ml-text-secondary);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px 4px;
+  font-size: 13px;
+  color: var(--ml-text-secondary);
+}
+
+.pagination {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.pagination button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.7);
+  font: 600 13px var(--ml-font-body);
+  color: var(--ml-ink);
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ml-text-secondary);
+  cursor: pointer;
+}
+
+.iconButton:hover {
+  background: var(--ml-hairline);
+  color: var(--ml-ink);
+}

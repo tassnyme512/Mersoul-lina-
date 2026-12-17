@@ -23,7 +23,7 @@ import { NotificationCountersDto, ListNotificationsDto } from './dto/notificatio
 export class NotificationsController {
   constructor(private readonly notifications: NotificationsService) {}
 
-  /** GET /api/notifications?siteId=&statut=ECHEC&courrierId=&page=1 */
+  /** GET /api/notifications?siteId=&status=FAILED&mailId=&page=1 */
   @Get()
   list(@CurrentUser() user: AuthUser, @Query() filters: ListNotificationsDto) {
     return this.notifications.list(user, filters);

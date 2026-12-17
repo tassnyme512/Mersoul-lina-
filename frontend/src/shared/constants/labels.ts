@@ -1,5 +1,5 @@
 /** French labels shown in the interface (single source of truth). */
-import type { MailStatus, MailType, NotificationType, IdDocumentType } from './enums';
+import type { ContractType, MailStatus, MailType, NotificationType, IdDocumentType } from './enums';
 
 export const MAIL_STATUS_LABELS: Record<MailStatus, string> = {
   RECEIVED: 'Reçu',
@@ -32,4 +32,10 @@ export const ID_DOCUMENT_TYPE_LABELS: Record<IdDocumentType, string> = {
   DRIVING_LICENSE: 'Permis',
   RESIDENCE_PERMIT: 'Carte de séjour',
   OTHER: 'Autre',
+};
+
+export const CONTRACT_LABELS: Record<ContractType, string> = {
+  PRIVATE_OFFICE: 'Bureau privé',
+  OPEN_SPACE: 'Open space',
+  DOMICILIATION: 'Domiciliation',
 };

@@ -25,7 +25,7 @@ export interface MailToHandOver {
   photos: { id: string }[];
 }
 
-/** Preuve de retrait (RET-04). */
+/** Proof of pickup (RET-04). */
 export interface Pickup {
   id: string;
   siteId: string;
@@ -74,12 +74,12 @@ export function mailsToHandOver(filters: { siteId?: string; companyId?: string; 
   return api<MailToHandOver[]>(`/pickups/to-hand-over?${settings.toString()}`);
 }
 
-/** POST /api/retraits */
+/** POST /api/pickups */
 export function recordHandover(handover: NewHandover) {
   return api<Pickup>('/pickups', { method: 'POST', body: JSON.stringify(handover) });
 }
 
-/** GET /api/retraits/:id */
+/** GET /api/pickups/:id */
 export function findPickup(id: string) {
   return api<Pickup>(`/pickups/${id}`);
 }

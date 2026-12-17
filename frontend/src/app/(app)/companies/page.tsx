@@ -1,14 +1,8 @@
 import type { Metadata } from 'next';
-import { ComingSoonScreen } from '@/shared/ui';
+import { CompaniesPage } from '@/features/companies/components/CompaniesPage';
 
 export const metadata: Metadata = { title: "Sociétés · Mersoul'lina" };
 
 export default function Page() {
-  return (
-    <ComingSoonScreen
-      title="Sociétés"
-      description="Sociétés clientes et leurs membres."
-      task={11}
-    />
-  );
+  return <CompaniesPage />;
 }

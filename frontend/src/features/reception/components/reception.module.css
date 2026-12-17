@@ -47,7 +47,7 @@
   color: var(--ml-text-secondary);
 }
 
-/* ── Tuiles (type d'envoi, emplacements) ────────── */
+/* ── Tiles (item type, locations) ──────────────── */
 .tiles {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -130,7 +130,7 @@
   flex: 1 1 260px;
 }
 
-/* ── Destinataire ───────────────────────────────── */
+/* ── Recipient ─────────────────────────────────── */
 .twoColumns {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -254,7 +254,7 @@
   color: var(--ml-text-secondary);
 }
 
-/* ── Emplacements (tuiles de remplissage) ───────── */
+/* ── Locations (fill tiles) ────────────────────── */
 .locations {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
@@ -350,7 +350,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.summaryNumber.provisoire {
+.summaryNumber.provisional {
   font-size: 18px;
   opacity: 0.85;
 }

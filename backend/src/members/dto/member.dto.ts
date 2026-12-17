@@ -32,7 +32,7 @@ export class UpdateMemberDto extends PartialType(
   active?: boolean;
 }
 
-/** Filtres : GET /api/membres?societeId=…&recherche=ben */
+/** Filters: GET /api/members?companyId=…&search=ben */
 export class ListMembersDto extends PaginationDto {
   @IsOptional()
   @IsUUID()

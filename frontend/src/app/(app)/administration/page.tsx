@@ -1,14 +1,8 @@
 import type { Metadata } from 'next';
-import { ComingSoonScreen } from '@/shared/ui';
+import { TeamPage } from '@/features/administration/components/TeamPage';
 
-export const metadata: Metadata = { title: "Administration · Mersoul'lina" };
+export const metadata: Metadata = { title: "Équipe · Mersoul'lina" };
 
 export default function Page() {
-  return (
-    <ComingSoonScreen
-      title="Administration"
-      description="Équipe et droits, sites et délais, emplacements et transporteurs."
-      task={11}
-    />
-  );
+  return <TeamPage />;
 }

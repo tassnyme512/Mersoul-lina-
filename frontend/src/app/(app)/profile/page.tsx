@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
-import { ComingSoonScreen } from '@/shared/ui';
+import { ProfilePage } from '@/features/profile/components/ProfilePage';
 
-export const metadata: Metadata = { title: "Mon profil · Mersoul'lina" };
+export const metadata: Metadata = { title: "Mon compte · Mersoul'lina" };
 
 export default function Page() {
-  return (
-    <ComingSoonScreen title="Mon profil" description="Vos informations et vos sites." task={11} />
-  );
+  return <ProfilePage />;
 }

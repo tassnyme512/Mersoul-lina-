@@ -51,7 +51,7 @@ export function countNotifications(siteId?: string) {
   );
 }
 
-/** POST /api/notifications/:id/renvoyer */
+/** POST /api/notifications/:id/resend */
 export function resendNotification(id: string) {
   return api<Notification>(`/notifications/${id}/resend`, { method: 'POST' });
 }

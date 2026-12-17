@@ -148,7 +148,7 @@ export function DashboardPage({ siteId }: { siteId: string }) {
       {error && <Alert>{error}</Alert>}
 
       <div className={styles.topRow}>
-        {/* DASH-02 : courriers en attente */}
+        {/* DASH-02: pending mail */}
         <Panel className={styles.hero}>
           <div className={styles.heroHead}>
             <div>
@@ -178,7 +178,7 @@ export function DashboardPage({ siteId }: { siteId: string }) {
           </div>
         </Panel>
 
-        {/* DASH-03 : temps moyen de retrait */}
+        {/* DASH-03: average pickup time */}
         <Panel className={styles.card}>
           <h2 className={styles.cardTitle}>Temps moyen de retrait</h2>
           <p className={styles.figure}>

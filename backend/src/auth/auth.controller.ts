@@ -1,10 +1,15 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Ip, Post } from '@nestjs/common';
-import { SkipAudit } from '../audit/decorators/audit.decorators.js';
+import { Body, Controller, Get, HttpCode, HttpStatus, Ip, Patch, Post, Put } from '@nestjs/common';
+import { AuditEntity, SkipAudit } from '../audit/decorators/audit.decorators.js';
 import { AuthService } from './auth.service.js';
 import { Public } from './decorators/public.decorator.js';
 import { CurrentUser } from './decorators/current-user.decorator.js';
 import { LoginDto } from './dto/login.dto.js';
-import { ForgotPasswordDto, ResetPasswordDto } from './dto/password.dto.js';
+import {
+  ChangeOwnPasswordDto,
+  ForgotPasswordDto,
+  ResetPasswordDto,
+  UpdateProfileDto,
+} from './dto/password.dto.js';
 import type { AuthUser } from './types/auth-user.js';
 
 @Controller('auth')
@@ -28,6 +33,32 @@ export class AuthController {
   @Get('me')
   me(@CurrentUser() user: AuthUser) {
     return this.auth.profile(user.id);
+  }
+
+  /** PATCH /api/auth/me { firstName?, lastName? }: the user changes their own name (logged). */
+  @Patch('me')
+  @AuditEntity('User')
+  updateMe(@CurrentUser() user: AuthUser, @Body() data: UpdateProfileDto) {
+    return this.auth.updateProfile(user.id, data);
+  }
+
+  /** PUT /api/auth/me/password { currentPassword, password }: changes one's own password. */
+  @Put('me/password')
+  @SkipAudit() // Recorded by the service, never the password.
+  @HttpCode(HttpStatus.OK)
+  async changeMyPassword(
+    @CurrentUser() user: AuthUser,
+    @Body() data: ChangeOwnPasswordDto,
+    @Ip() ipAddress: string,
+  ) {
+    await this.auth.changeOwnPassword(user.id, data.currentPassword, data.password, ipAddress);
+    return { message: 'Votre mot de passe a été changé.' };
+  }
+
+  /** GET /api/auth/me/logins: the user's 10 latest logins. */
+  @Get('me/logins')
+  myLogins(@CurrentUser() user: AuthUser) {
+    return this.auth.recentLogins(user.id);
   }
 
   /**

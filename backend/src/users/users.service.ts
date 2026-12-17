@@ -1,8 +1,10 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
+import { AuthService } from '../auth/auth.service.js';
 import type { AuthUser } from '../auth/types/auth-user.js';
 import { toPrisma, type Page } from '../common/pagination/pagination.js';
 import { UserEntity } from './entities/user.entity.js';
@@ -41,9 +43,12 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly auth: AuthService,
   ) {}
 
-  async list(filters: ListUsersDto): Promise<Page<ReturnType<typeof toResponse>>> {
+  async list(
+    filters: ListUsersDto,
+  ): Promise<Page<ReturnType<typeof toResponse> & { lastLoginAt: Date | null }>> {
     const { page, size, skip, take } = toPrisma(filters);
     const search = filters.search?.trim();
     const where: Prisma.UserWhereInput = {
@@ -71,7 +76,24 @@ export class UsersService {
       }),
       this.prisma.user.count({ where }),
     ]);
-    return { elements: rows.map(toResponse), total, page, size };
+
+    // Last login of each user of the page (read from the audit log, one query).
+    const logins = await this.prisma.auditLog.groupBy({
+      by: ['userId'],
+      where: { action: 'LOGIN', userId: { in: rows.map((row) => row.id) } },
+      _max: { dateTime: true },
+    });
+    const lastLogin = new Map(logins.map((login) => [login.userId, login._max.dateTime]));
+
+    return {
+      elements: rows.map((row) => ({
+        ...toResponse(row),
+        lastLoginAt: lastLogin.get(row.id) ?? null,
+      })),
+      total,
+      page,
+      size,
+    };
   }
 
   async find(id: string) {
@@ -80,18 +102,46 @@ export class UsersService {
     );
   }
 
-  /** Creates an account. The password is hashed before being saved. */
+  /**
+   * Creates an account. The password is hashed before being saved.
+   * Without a password, the account gets a random one (unknown to anyone) and an invitation email
+   * lets the person choose their own (ADM-01).
+   */
   async create({ siteIds, password, email, ...data }: CreateUserDto) {
     const user = await this.prisma.user.create({
       data: {
         ...data,
         email: email.trim().toLowerCase(),
-        password: await bcrypt.hash(password, BCRYPT_COST),
+        password: await bcrypt.hash(password ?? randomBytes(32).toString('base64url'), BCRYPT_COST),
         sites: { connect: siteIds.map((id) => ({ id })) },
       },
       select: WITHOUT_PASSWORD,
     });
-    return toResponse(user);
+    const invitationSent = password ? false : await this.trySendInvitation(user.id);
+    return { ...toResponse(user), invitationSent };
+  }
+
+  /** Sends the invitation email again (link expired, email lost…). */
+  async resendInvitation(id: string) {
+    const user = await this.find(id);
+    if (!user.active) {
+      throw new BadRequestException('Ce compte est désactivé.');
+    }
+    if (!(await this.trySendInvitation(id))) {
+      throw new BadRequestException(
+        "L'email d'invitation n'a pas pu être envoyé. Réessayez plus tard.",
+      );
+    }
+    return { ...user, invitationSent: true };
+  }
+
+  private async trySendInvitation(id: string): Promise<boolean> {
+    try {
+      await this.auth.sendInvitation(id);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   async update(author: AuthUser, id: string, { siteIds, email, ...data }: UpdateUserDto) {

@@ -34,13 +34,13 @@ const MAX_PHOTO_SIZE = 8 * 1024 * 1024;
 export class IncomingMailsController {
   constructor(private readonly mails: IncomingMailsService) {}
 
-  /** GET /api/courriers?siteId=…&statut=…&recherche=…&page=1 */
+  /** GET /api/mails?siteId=…&status=…&search=…&page=1 */
   @Get()
   list(@CurrentUser() user: AuthUser, @Query() filters: ListMailsDto) {
     return this.mails.list(user, filters);
   }
 
-  /** GET /api/courriers/compteurs?siteId=… : nombre de courriers par statut. */
+  /** GET /api/mails/counters?siteId=…: number of mails per status. */
   @Get('counters')
   counters(@CurrentUser() user: AuthUser, @Query() { siteId }: CountersDto) {
     return this.mails.counters(user, siteId);

@@ -14,23 +14,47 @@ export class SitesService {
     private readonly audit: AuditService,
   ) {}
 
-  /** Sites visible to the user: all of them for the super admin, their own for the others. */
+  /**
+   * Sites visible to the user: all of them for the super admin, their own for the others.
+   * With a few counters for the "Sites and delays" screen.
+   */
   async list(user: AuthUser) {
     const sites = await this.prisma.site.findMany({
       where: user.role === Role.SUPER_ADMIN ? {} : { id: { in: user.siteIds } },
       orderBy: { name: 'asc' },
+      include: {
+        _count: {
+          select: {
+            companies: { where: { active: true } },
+            locations: { where: { active: true } },
+            users: { where: { active: true } },
+          },
+        },
+      },
     });
-    return sites.map((site) => new SiteEntity(site));
+    return sites.map(({ _count, ...site }) => ({
+      ...new SiteEntity(site),
+      companyCount: _count.companies,
+      locationCount: _count.locations,
+      userCount: _count.users,
+    }));
   }
 
   async find(siteId: string) {
     return new SiteEntity(await this.prisma.site.findUniqueOrThrow({ where: { id: siteId } }));
   }
 
-  /** Creates the site and its default reminder delays (3, 7, 10, 15 days). */
+  /**
+   * Creates the site and its default reminder delays (3, 7, 10, 15 days).
+   * Super administrators are attached to it right away, so it appears in their site switch.
+   */
   async create(data: CreateSiteDto) {
+    const superAdmins = await this.prisma.user.findMany({
+      where: { role: Role.SUPER_ADMIN },
+      select: { id: true },
+    });
     const site = await this.prisma.site.create({
-      data: { ...data, settings: { create: {} } },
+      data: { ...data, settings: { create: {} }, users: { connect: superAdmins } },
     });
     return new SiteEntity(site);
   }
