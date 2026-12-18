@@ -1,5 +1,14 @@
 /** French labels shown in the interface (single source of truth). */
-import type { ContractType, MailStatus, MailType, NotificationType, IdDocumentType } from './enums';
+import type {
+  ContractType,
+  IdDocumentType,
+  IncidentStatus,
+  IncidentType,
+  MailStatus,
+  MailType,
+  NotificationType,
+  OutgoingStatus,
+} from './enums';
 
 export const MAIL_STATUS_LABELS: Record<MailStatus, string> = {
   RECEIVED: 'Reçu',
@@ -38,4 +47,22 @@ export const CONTRACT_LABELS: Record<ContractType, string> = {
   PRIVATE_OFFICE: 'Bureau privé',
   OPEN_SPACE: 'Open space',
   DOMICILIATION: 'Domiciliation',
+};
+
+export const INCIDENT_TYPE_LABELS: Record<IncidentType, string> = {
+  DAMAGED: 'Endommagé',
+  LOST: 'Perdu',
+  WRONG_RECIPIENT: 'Mauvais destinataire',
+  OTHER: 'Autre',
+};
+
+export const INCIDENT_STATUS_LABELS: Record<IncidentStatus, string> = {
+  OPEN: 'Ouvert',
+  RESOLVED: 'Résolu',
+};
+
+export const OUTGOING_STATUS_LABELS: Record<OutgoingStatus, string> = {
+  PREPARED: 'Préparé',
+  SENT: 'Envoyé',
+  DELIVERED: 'Livré',
 };

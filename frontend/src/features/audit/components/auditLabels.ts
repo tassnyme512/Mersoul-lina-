@@ -1,6 +1,13 @@
 import type { AuditEntry } from '@/services/auditService';
 import { ROLE_LABELS } from '@/shared/auth/roles';
-import { CONTRACT_LABELS, MAIL_STATUS_LABELS, MAIL_TYPE_LABELS } from '@/shared/constants/labels';
+import {
+  CONTRACT_LABELS,
+  INCIDENT_STATUS_LABELS,
+  INCIDENT_TYPE_LABELS,
+  MAIL_STATUS_LABELS,
+  MAIL_TYPE_LABELS,
+  OUTGOING_STATUS_LABELS,
+} from '@/shared/constants/labels';
 import type { TagTone } from '@/shared/ui';
 
 /** French name of each kind of object written to the log. */
@@ -15,6 +22,8 @@ const ENTITIES: Record<string, string> = {
   Location: 'Emplacement',
   Carrier: 'Transporteur',
   Notification: 'Notification',
+  Incident: 'Incident',
+  OutgoingMail: 'Envoi',
 };
 
 export const entityLabel = (entity: string) => ENTITIES[entity] ?? entity;
@@ -37,6 +46,10 @@ const ACTIONS: Record<string, { label: string; tone: TagTone }> = {
   RETURN_VALIDATION: { label: 'Retour validé', tone: 'red' },
   RETURN_POSTPONED: { label: 'Retour reporté', tone: 'sand' },
   RESEND: { label: "Renvoi d'email", tone: 'indigo' },
+  INCIDENT_RESOLVED: { label: 'Incident résolu', tone: 'mint' },
+  FILES_ADDED: { label: 'Pièces jointes', tone: 'neutral' },
+  SENT: { label: 'Envoyé', tone: 'indigo' },
+  DELIVERED: { label: 'Livré', tone: 'mint' },
 };
 
 export function actionLabel(entry: AuditEntry): { label: string; tone: TagTone } {
@@ -46,6 +59,9 @@ export function actionLabel(entry: AuditEntry): { label: string; tone: TagTone }
   }
   if (entry.entity === 'Pickup' && entry.action === 'CREATION') {
     return { label: 'Remise', tone: 'indigo' };
+  }
+  if (entry.entity === 'Incident' && entry.action === 'CREATION') {
+    return { label: 'Incident déclaré', tone: 'sand' };
   }
   if (entry.entity === 'Site' && entry.action === 'DELETION') {
     return { label: 'Suppression', tone: 'red' };
@@ -77,6 +93,9 @@ const FIELDS: Record<string, string> = {
   code: 'Code',
   label: 'Description',
   capacity: 'Capacité',
+  trackingNumber: 'Suivi',
+  recipient: 'Destinataire',
+  resolution: 'Solution',
   trackingUrl: 'Suivi',
   reminder1Delay: '1re relance',
   reminder2Delay: '2e relance',
@@ -88,15 +107,27 @@ const DELAYS = new Set(['reminder1Delay', 'reminder2Delay', 'managerAlertDelay',
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 const DATE = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
 
+/** Every status of the application in French (mail, incident, outgoing item). */
+const STATUS_LABELS: Record<string, string> = {
+  ...MAIL_STATUS_LABELS,
+  ...INCIDENT_STATUS_LABELS,
+  ...OUTGOING_STATUS_LABELS,
+};
+
 /** A value made readable: enums in French, dates, yes / no. */
 function readable(field: string, value: unknown): string | null {
   if (value === null || value === undefined || value === '') return null;
   if (typeof value === 'boolean') return value ? 'Oui' : 'Non';
   if (DELAYS.has(field)) return `${value} jours`;
   const text = String(value);
-  if (field === 'status')
-    return MAIL_STATUS_LABELS[text as keyof typeof MAIL_STATUS_LABELS] ?? text;
-  if (field === 'type') return MAIL_TYPE_LABELS[text as keyof typeof MAIL_TYPE_LABELS] ?? text;
+  if (field === 'status') return STATUS_LABELS[text] ?? text;
+  if (field === 'type') {
+    return (
+      MAIL_TYPE_LABELS[text as keyof typeof MAIL_TYPE_LABELS] ??
+      INCIDENT_TYPE_LABELS[text as keyof typeof INCIDENT_TYPE_LABELS] ??
+      text
+    );
+  }
   if (field === 'contractType')
     return CONTRACT_LABELS[text as keyof typeof CONTRACT_LABELS] ?? text;
   if (field === 'role') return ROLE_LABELS[text as keyof typeof ROLE_LABELS] ?? text;
@@ -122,6 +153,8 @@ export function changes(entry: AuditEntry): Change[] {
   const fields = hasBefore
     ? Object.keys(FIELDS).filter(
         (field) =>
+          // Only the fields the service remembered before the change can be compared.
+          field in before &&
           field in after &&
           JSON.stringify(before[field] ?? null) !== JSON.stringify(after[field] ?? null),
       )

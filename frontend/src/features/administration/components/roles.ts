@@ -15,6 +15,9 @@ export const ROLE_TONES: Record<Role, TagTone> = {
 export const RIGHTS: { label: string; roles: Role[] }[] = [
   { label: 'Enregistrer les arrivées', roles: ['RECEPTIONIST'] },
   { label: 'Scanner et remettre un courrier', roles: ['RECEPTIONIST'] },
+  { label: 'Enregistrer le courrier sortant', roles: ['SUPER_ADMIN', 'RECEPTIONIST'] },
+  { label: 'Déclarer un incident', roles: ['SUPER_ADMIN', 'MANAGER', 'RECEPTIONIST'] },
+  { label: 'Clôturer un incident', roles: ['SUPER_ADMIN', 'MANAGER'] },
   { label: 'Corriger une date de réception', roles: ['SUPER_ADMIN', 'MANAGER'] },
   { label: 'Tableau de bord et KPI', roles: ['SUPER_ADMIN', 'MANAGER'] },
   { label: 'Valider les retours (J+15)', roles: ['SUPER_ADMIN', 'MANAGER'] },

@@ -89,6 +89,11 @@ enum IncidentType {
   OTHER
 }
 
+enum IncidentStatus {
+  OPEN
+  RESOLVED
+}
+
 enum IdDocumentType {
   CIN
   PASSPORT
@@ -115,13 +120,13 @@ model Site {
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @db.Timestamptz(3)
 
-  settings          SiteSettings?
-  companies         Company[]
-  locations         Location[]
-  users             User[]
-  mails             IncomingMail[]
+  settings      SiteSettings?
+  companies     Company[]
+  locations     Location[]
+  users         User[]
+  mails         IncomingMail[]
   outgoingMails OutgoingMail[]
-  auditLogs         AuditLog[]
+  auditLogs     AuditLog[]
 
   @@map("sites")
 }
@@ -158,9 +163,9 @@ model Company {
   createdAt    DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
 
-  site              Site           @relation(fields: [siteId], references: [id])
-  members           Member[]
-  mails             IncomingMail[]
+  site          Site           @relation(fields: [siteId], references: [id])
+  members       Member[]
+  mails         IncomingMail[]
   outgoingMails OutgoingMail[]
 
   @@index([siteId])
@@ -203,12 +208,13 @@ model User {
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
   /// Sites the user is assigned to (at least one).
-  sites                Site[]
-  registeredMails IncomingMail[]
-  outgoingMails        OutgoingMail[]
-  performedPickups     Pickup[]
-  declaredIncidents    Incident[]
-  auditLogs            AuditLog[]
+  sites             Site[]
+  registeredMails   IncomingMail[]
+  outgoingMails     OutgoingMail[]
+  performedPickups  Pickup[]
+  declaredIncidents Incident[]     @relation("IncidentDeclaredBy")
+  resolvedIncidents Incident[]     @relation("IncidentResolvedBy")
+  auditLogs         AuditLog[]
 
   @@map("users")
 }
@@ -240,7 +246,7 @@ model Carrier {
   trackingUrl String?
   active      Boolean @default(true)
 
-  mails             IncomingMail[]
+  mails         IncomingMail[]
   outgoingMails OutgoingMail[]
 
   @@map("carriers")
@@ -365,18 +371,29 @@ model Pickup {
   @@map("pickups")
 }
 
-/// Problem found on a mail (ADM-03).
+/// Problem found on a mail (ADM-03): damaged, lost, given to the wrong person…
 model Incident {
-  id           String       @id @default(uuid())
+  id           String         @id @default(uuid())
+  /// Short number shown on the screens: INC-0007.
+  number       Int            @unique @default(autoincrement())
   mailId       String
   type         IncidentType
   description  String
-  declaredAt   DateTime     @default(now()) @db.Timestamptz(3)
+  /// Path of the optional photo in the S3 storage.
+  photoKey     String?
+  status       IncidentStatus @default(OPEN)
+  declaredAt   DateTime       @default(now()) @db.Timestamptz(3)
   declaredById String
+  /// Closed by a manager or the super administrator, with what was done.
+  resolvedAt   DateTime?      @db.Timestamptz(3)
+  resolvedById String?
+  resolution   String?
 
   mail       IncomingMail @relation(fields: [mailId], references: [id])
-  declarePar User         @relation(fields: [declaredById], references: [id])
+  declaredBy User         @relation("IncidentDeclaredBy", fields: [declaredById], references: [id])
+  resolvedBy User?        @relation("IncidentResolvedBy", fields: [resolvedById], references: [id])
 
+  @@index([mailId])
   @@map("incidents")
 }
 
@@ -395,6 +412,7 @@ model OutgoingMail {
   trackingNumber  String?
   status          OutgoingStatus @default(PREPARED)
   sentAt          DateTime?      @db.Timestamptz(3)
+  deliveredAt     DateTime?      @db.Timestamptz(3)
   scanUrl         String?
   depositProofUrl String?
   carrierId       String?
@@ -412,7 +430,7 @@ model OutgoingMail {
 }
 
 // ─────────────────────────────────────────────
-// Journal d'audit (ADM-02)
+// Audit log (ADM-02)
 // ─────────────────────────────────────────────
 
 /// History of every action. Read-only: no row is ever updated or deleted.

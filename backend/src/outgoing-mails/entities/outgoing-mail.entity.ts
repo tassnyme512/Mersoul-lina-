@@ -17,6 +17,7 @@ export class OutgoingMailEntity implements OutgoingMail {
   trackingNumber: string | null;
   status: OutgoingStatus;
   sentAt: Date | null;
+  deliveredAt: Date | null;
   scanUrl: string | null;
   depositProofUrl: string | null;
   carrierId: string | null;

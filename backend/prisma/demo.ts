@@ -339,6 +339,115 @@ async function history(
   );
 }
 
+/**
+ * Incidents in every state and a few outgoing items (Incidents and "Courrier sortant" screens).
+ * Only created once: a second run changes nothing.
+ */
+async function incidentsAndOutgoing(
+  sites: Record<string, { id: string; code: string }>,
+  agents: Record<'TUN' | 'CHA', { id: string }>,
+) {
+  const managers = await prisma.user.findMany({ where: { role: 'MANAGER' } });
+  const managerOf = (siteId: string) =>
+    managers.find((m) => m.email.includes(siteId === sites.TUN.id ? 'tunis' : 'charguia'));
+
+  // Incidents older than 2 days have been handled by the manager.
+  const old = await prisma.incident.findMany({
+    where: { status: 'OPEN', declaredAt: { lt: new Date(Date.now() - 2 * DAY) } },
+    include: { mail: { select: { siteId: true } } },
+  });
+  for (const incident of old) {
+    await prisma.incident.update({
+      where: { id: incident.id },
+      data: {
+        status: 'RESOLVED',
+        resolution: 'Société prévenue, photos transmises au transporteur.',
+        resolvedAt: new Date(incident.declaredAt.getTime() + 2 * DAY),
+        resolvedById: managerOf(incident.mail.siteId)?.id ?? null,
+      },
+    });
+  }
+
+  // One open incident of each other kind, on recent mail of Tunis.
+  if (!(await prisma.incident.count({ where: { type: { in: ['WRONG_RECIPIENT', 'LOST'] } } }))) {
+    const recent = await prisma.incomingMail.findMany({
+      where: { siteId: sites.TUN.id, internalNumber: { contains: '-8' } },
+      orderBy: { receivedAt: 'desc' },
+      take: 2,
+    });
+    const examples = [
+      { type: 'WRONG_RECIPIENT' as const, text: 'Lettre remise à un membre d’une autre société.' },
+      { type: 'LOST' as const, text: 'Colis introuvable à l’emplacement indiqué.' },
+    ];
+    for (const [index, mail] of recent.entries()) {
+      await prisma.incident.create({
+        data: {
+          mailId: mail.id,
+          type: examples[index].type,
+          description: examples[index].text,
+          declaredById: agents.TUN.id,
+        },
+      });
+    }
+  }
+
+  // Outgoing items of Tunis: one to prepare, one sent, two delivered.
+  if (!(await prisma.outgoingMail.count({ where: { siteId: sites.TUN.id } }))) {
+    const companies = await prisma.company.findMany({
+      where: { siteId: sites.TUN.id, active: true },
+      orderBy: { companyName: 'asc' },
+      take: 4,
+    });
+    const carriers = await prisma.carrier.findMany({ where: { active: true } });
+    const items = [
+      {
+        daysAgo: 0,
+        status: 'PREPARED',
+        recipient: 'Cabinet Haddad',
+        address: '12 rue de la Liberté, 3000 Sfax',
+      },
+      {
+        daysAgo: 1,
+        status: 'SENT',
+        recipient: 'Port de Radès',
+        address: 'Zone portuaire, 2040 Radès',
+      },
+      {
+        daysAgo: 2,
+        status: 'DELIVERED',
+        recipient: "Banque de l'Habitat",
+        address: '18 avenue Mohamed V, 1002 Tunis',
+      },
+      {
+        daysAgo: 4,
+        status: 'DELIVERED',
+        recipient: 'Ministère des Finances',
+        address: 'Place du Gouvernement, 1008 Tunis',
+      },
+    ] as const;
+    for (const [index, item] of items.entries()) {
+      const createdAt = new Date(Date.now() - item.daysAgo * DAY - 2 * 3_600_000);
+      await prisma.outgoingMail.create({
+        data: {
+          internalNumber: `TUN-S-${compactDay(createdAt)}-${String(index + 1).padStart(4, '0')}`,
+          siteId: sites.TUN.id,
+          companyId: companies[index % companies.length].id,
+          recipient: item.recipient,
+          address: item.address,
+          carrierId: index === 2 ? null : (carriers[index % carriers.length]?.id ?? null),
+          trackingNumber: item.status === 'PREPARED' ? null : `TN${70451200 + index}`,
+          status: item.status,
+          sentAt: item.status === 'PREPARED' ? null : new Date(createdAt.getTime() + 3_600_000),
+          deliveredAt: item.status === 'DELIVERED' ? new Date(createdAt.getTime() + DAY) : null,
+          registeredById: agents.TUN.id,
+          createdAt,
+        },
+      });
+    }
+  }
+  console.log('Incidents and outgoing mail ready.');
+}
+
 async function main() {
   // 1. Remove the old demo mails (except those handed over: a pickup is final).
   const older = await prisma.incomingMail.findMany({
@@ -444,6 +553,7 @@ async function main() {
   }
   console.log(`\n${MAILS.length} demo mails created.`);
   await history(sites, agents);
+  await incidentsAndOutgoing(sites, agents);
 }
 
 main()

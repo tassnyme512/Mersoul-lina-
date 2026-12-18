@@ -71,6 +71,7 @@ export function NewPasswordPage() {
       router.replace(HOME_PAGE[user.role]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Le mot de passe n'a pas pu être changé.");
+    } finally {
       setSending(false);
     }
   }

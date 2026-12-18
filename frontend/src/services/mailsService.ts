@@ -118,3 +118,22 @@ export function fixReceivedAt(mailId: string, receivedAt: string) {
     body: JSON.stringify({ receivedAt }),
   });
 }
+
+/** The front desk's day, as returned by GET /api/mails/today. */
+export interface Today {
+  received: { total: number; byType: Record<MailType, number> };
+  pickedUp: { total: number; averageHours: number | null };
+  pending: { total: number; over7Days: number };
+  outgoingToPrepare: number;
+  openIncidents: number;
+}
+
+/** GET /api/mails/today: arrivals, handovers, waiting mail (home screen). */
+export function todaySummary(siteId?: string) {
+  return api<Today>(`/mails/today?${toParams({ siteId })}`);
+}
+
+/** The latest arrivals of a site (home screen). */
+export function latestMails(siteId: string | undefined, size = 5) {
+  return api<Page<Mail>>(`/mails?${toParams({ siteId, size })}`);
+}

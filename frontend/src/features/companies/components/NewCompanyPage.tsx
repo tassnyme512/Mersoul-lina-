@@ -65,9 +65,13 @@ export function NewCompanyPage() {
         phone: form.phone || undefined,
         members: members.map(({ firstName, lastName, email }) => ({ firstName, lastName, email })),
       });
+      // The screen stays in memory: it is emptied for the next company.
+      setForm({ ...form, companyName: '', taxId: '', officeNumber: '', email: '', phone: '' });
+      setMembers([]);
       router.push('/companies');
     } catch (err) {
       setError((err as Error).message);
+    } finally {
       setBusy(false);
     }
   }

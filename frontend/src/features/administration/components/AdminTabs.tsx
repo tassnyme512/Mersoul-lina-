@@ -8,6 +8,7 @@ const TABS = [
   { label: 'Équipe', path: '/administration' },
   { label: 'Sites et délais', path: '/administration/sites' },
   { label: 'Emplacements et transporteurs', path: '/administration/references' },
+  { label: 'Incidents', path: '/administration/incidents' },
   { label: "Journal d'audit", path: '/administration/audit-log' },
 ] as const;
 

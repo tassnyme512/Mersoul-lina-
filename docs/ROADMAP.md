@@ -16,4 +16,5 @@ Each task starts once the previous one has been validated and committed.
 | 10  | Dashboard                                                               | DASH-01 to 03, US-09      | Done                |
 | –   | Code, database and documentation in English (interface stays in French) | –                         | Done                |
 | 11  | Administration screens: companies, team, sites, references, audit, account | ADM-01, ADM-02, REL-05 | Done, to be checked |
-| 12  | Secondary features (P2): incidents, outgoing mail, CSV import of members | P2                        | To do               |
+| 12  | Receptionist home, outgoing mail, incidents                             | SOR-01 to 03, ADM-03      | Done, to be checked |
+| 13  | Remaining P2: CSV import of members, domiciliation (scans)              | P2                        | To do               |

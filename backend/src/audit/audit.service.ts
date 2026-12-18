@@ -141,45 +141,64 @@ export class AuditService {
     const add = (entity: string, list: { id: string; label: string }[]) =>
       list.forEach((item) => labels.set(`${entity}:${item.id}`, item.label));
 
-    const [mails, companies, members, users, sites, settings, locations, carriers, pickups] =
-      await Promise.all([
-        this.prisma.incomingMail.findMany({
-          where: { id: { in: ids('IncomingMail') } },
-          select: { id: true, internalNumber: true },
-        }),
-        this.prisma.company.findMany({
-          where: { id: { in: ids('Company') } },
-          select: { id: true, companyName: true },
-        }),
-        this.prisma.member.findMany({
-          where: { id: { in: ids('Member') } },
-          select: { id: true, firstName: true, lastName: true },
-        }),
-        this.prisma.user.findMany({
-          where: { id: { in: ids('User') } },
-          select: { id: true, firstName: true, lastName: true },
-        }),
-        this.prisma.site.findMany({
-          where: { id: { in: ids('Site') } },
-          select: { id: true, name: true },
-        }),
-        this.prisma.siteSettings.findMany({
-          where: { id: { in: ids('SiteSettings') } },
-          select: { id: true, site: { select: { name: true } } },
-        }),
-        this.prisma.location.findMany({
-          where: { id: { in: ids('Location') } },
-          select: { id: true, code: true },
-        }),
-        this.prisma.carrier.findMany({
-          where: { id: { in: ids('Carrier') } },
-          select: { id: true, name: true },
-        }),
-        this.prisma.pickup.findMany({
-          where: { id: { in: ids('Pickup') } },
-          select: { id: true, mails: { select: { internalNumber: true } } },
-        }),
-      ]);
+    const [
+      mails,
+      companies,
+      members,
+      users,
+      sites,
+      settings,
+      locations,
+      carriers,
+      pickups,
+      incidents,
+      outgoing,
+    ] = await Promise.all([
+      this.prisma.incomingMail.findMany({
+        where: { id: { in: ids('IncomingMail') } },
+        select: { id: true, internalNumber: true },
+      }),
+      this.prisma.company.findMany({
+        where: { id: { in: ids('Company') } },
+        select: { id: true, companyName: true },
+      }),
+      this.prisma.member.findMany({
+        where: { id: { in: ids('Member') } },
+        select: { id: true, firstName: true, lastName: true },
+      }),
+      this.prisma.user.findMany({
+        where: { id: { in: ids('User') } },
+        select: { id: true, firstName: true, lastName: true },
+      }),
+      this.prisma.site.findMany({
+        where: { id: { in: ids('Site') } },
+        select: { id: true, name: true },
+      }),
+      this.prisma.siteSettings.findMany({
+        where: { id: { in: ids('SiteSettings') } },
+        select: { id: true, site: { select: { name: true } } },
+      }),
+      this.prisma.location.findMany({
+        where: { id: { in: ids('Location') } },
+        select: { id: true, code: true },
+      }),
+      this.prisma.carrier.findMany({
+        where: { id: { in: ids('Carrier') } },
+        select: { id: true, name: true },
+      }),
+      this.prisma.pickup.findMany({
+        where: { id: { in: ids('Pickup') } },
+        select: { id: true, mails: { select: { internalNumber: true } } },
+      }),
+      this.prisma.incident.findMany({
+        where: { id: { in: ids('Incident') } },
+        select: { id: true, number: true },
+      }),
+      this.prisma.outgoingMail.findMany({
+        where: { id: { in: ids('OutgoingMail') } },
+        select: { id: true, internalNumber: true },
+      }),
+    ]);
 
     add(
       'IncomingMail',
@@ -220,6 +239,14 @@ export class AuditService {
         label: p.mails.map((m) => m.internalNumber).join(', '),
       })),
     );
+    add(
+      'Incident',
+      incidents.map((i) => ({ id: i.id, label: `INC-${String(i.number).padStart(4, '0')}` })),
+    );
+    add(
+      'OutgoingMail',
+      outgoing.map((o) => ({ id: o.id, label: o.internalNumber })),
+    );
     return labels;
   }
 }
@@ -235,7 +262,12 @@ const SETTINGS_ENTITIES = [
   'Member',
 ];
 const CATEGORY_FILTERS: Record<AuditCategory, Prisma.AuditLogWhereInput> = {
-  MAIL: { entity: 'IncomingMail', NOT: { action: 'UPDATE' } },
+  MAIL: {
+    OR: [
+      { entity: { in: ['OutgoingMail', 'Incident'] } },
+      { entity: 'IncomingMail', NOT: { action: 'UPDATE' } },
+    ],
+  },
   PICKUP: { entity: 'Pickup' },
   CORRECTION: { entity: 'IncomingMail', action: 'UPDATE' },
   SETTINGS: {

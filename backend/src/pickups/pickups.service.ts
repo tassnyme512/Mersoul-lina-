@@ -192,7 +192,7 @@ export class PickupsService {
     if (image.length < 200 || !image.subarray(0, 4).equals(SIGNATURE_PNG)) {
       throw new BadRequestException('La signature est vide ou illisible.');
     }
-    const signatureUrl = `retraits/${randomUUID()}.png`;
+    const signatureUrl = `pickups/${randomUUID()}.png`;
     await this.storage.save(signatureUrl, image, 'image/png');
 
     const { pickupId, notificationIds } = await this.prisma.$transaction(async (tx) => {
