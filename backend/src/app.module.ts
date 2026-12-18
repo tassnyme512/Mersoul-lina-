@@ -20,6 +20,8 @@ import { NotificationsModule } from './notifications/notifications.module.js';
 import { PickupsModule } from './pickups/pickups.module.js';
 import { RemindersModule } from './reminders/reminders.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
+import { IncidentsModule } from './incidents/incidents.module.js';
+import { OutgoingMailsModule } from './outgoing-mails/outgoing-mails.module.js';
 
 @Module({
   imports: [
@@ -46,6 +48,8 @@ import { DashboardModule } from './dashboard/dashboard.module.js';
     PickupsModule,
     RemindersModule,
     DashboardModule,
+    IncidentsModule,
+    OutgoingMailsModule,
   ],
   providers: [
     // Turns database errors (duplicate, missing record…) into clear HTTP responses.

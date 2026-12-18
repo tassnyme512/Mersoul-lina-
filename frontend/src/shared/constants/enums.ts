@@ -81,6 +81,12 @@ export const IncidentType = {
 } as const;
 export type IncidentType = (typeof IncidentType)[keyof typeof IncidentType];
 
+export const IncidentStatus = {
+  OPEN: 'OPEN',
+  RESOLVED: 'RESOLVED',
+} as const;
+export type IncidentStatus = (typeof IncidentStatus)[keyof typeof IncidentStatus];
+
 export const SendStatus = {
   PENDING: 'PENDING',
   SENT: 'SENT',

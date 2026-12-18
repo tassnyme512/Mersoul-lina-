@@ -35,6 +35,9 @@ export function LoginForm() {
       router.replace(HOME_PAGE[user.role]);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Connexion impossible.');
+    } finally {
+      // Next.js keeps visited screens in memory: without this reset, the button would stay
+      // on "Connexion…" (disabled) when coming back to this screen after logging out.
       setSending(false);
     }
   }

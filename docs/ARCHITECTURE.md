@@ -128,6 +128,13 @@ Rule RG-5: a confidential document is only handed over to its named recipient (o
 - **My account** (`/profile`, every role): change one's name (`PATCH /auth/me`), change one's password after typing the current one (`PUT /auth/me/password`, action `PASSWORD_CHANGED`), latest logins (`GET /auth/me/logins`). Role, email and sites stay with the super admin.
 - **New shared components**: `Modal` (native `<dialog>`), `Switch`, `Stepper`, `Tag`, `Pagination`, table styles in `shared/ui/table.module.css`; date helper `formatWhen()` in `shared/utils/dates.ts` ("Aujourd'hui, 08:52").
 
+## Home, outgoing mail and incidents (task 12)
+
+- **Receptionist home** (`/home`): `GET /mails/today?siteId=` gives the day since midnight in Tunis (arrivals per type, handovers and average time, mail waiting and how many for more than 7 days, outgoing items to prepare, open incidents). The "À remettre" card groups `GET /pickups/to-hand-over` by recipient.
+- **Outgoing mail** (`/outgoing`, module `outgoing-mails`): number `SITE-S-YYYYMMDD-NNNN` (same protection against duplicates as incoming mail), status `PREPARED` → `SENT` (`POST /:id/send`, tracking number) → `DELIVERED` (`POST /:id/deliver`). Two attachments (PDF or photo) in the S3 storage: scan of the document and proof of deposit (`POST /:id/files`, fields `scan` and `proof`; `GET /:id/files/scan|proof`). The storage paths never leave the server: the API returns `hasScan` / `hasDepositProof`. Recording is for the front desk and the super admin; every role can view.
+- **Incidents** (`/incidents`, also `/administration/incidents`; module `incidents`): declared by every role on a mail of its sites, found by its number (`mailNumber`); optional photo (`POST /:id/photo`, never for a confidential document); short number `INC-0007` (`number` column, auto-increment). Only a manager or the super admin closes an incident (`POST /:id/resolve`, with what was done). `GET /incidents/summary` gives the 30-day incident rate.
+- **Audit log**: new entities `Incident` and `OutgoingMail`, actions `INCIDENT_RESOLVED`, `FILES_ADDED`, `SENT`, `DELIVERED`; the "Courriers" filter also shows them.
+
 ## Database (`backend/prisma/`)
 
 ```
@@ -162,7 +169,10 @@ src/
 │   ├── companies/           companies and members, "Nouvelle société" (super admin)
 │   ├── administration/      team, sites and delays, locations and carriers (super admin)
 │   ├── audit/               audit log (manager and super admin)
-│   └── profile/             "Mon compte" (every role)
+│   ├── profile/             "Mon compte" (every role)
+│   ├── home/                "Accueil" of the receptionist
+│   ├── outgoing/            "Courrier sortant"
+│   └── incidents/           incidents (declare, follow, close)
 ├── services/                backend calls: api.ts + one file per feature
 ├── shared/
 │   ├── ui/                  design system components: Panel, Button, Field, StatusBadge…

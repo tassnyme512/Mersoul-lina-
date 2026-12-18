@@ -66,6 +66,14 @@
     {
       "key": "userId",
       "value": ""
+    },
+    {
+      "key": "incidentId",
+      "value": ""
+    },
+    {
+      "key": "outgoingId",
+      "value": ""
     }
   ],
   "item": [
@@ -796,6 +804,14 @@
           }
         },
         {
+          "name": "Today (home screen)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/mails/today?siteId={{siteId}}"
+          }
+        },
+        {
           "name": "Record (receptionist)",
           "request": {
             "method": "POST",
@@ -1366,6 +1382,168 @@
               ]
             },
             "description": "Super admin: every site, with the site comparison (perSite), the incident rate and the accounts inactive for 30 days. A manager receives their own sites."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Incidents",
+      "item": [
+        {
+          "name": "List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/incidents?siteId={{siteId}}&status=&page=1"
+          }
+        },
+        {
+          "name": "Incident rate (30 days)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/incidents/summary?siteId={{siteId}}"
+          }
+        },
+        {
+          "name": "Declare",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/incidents",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mailNumber\": \"TUN-20261216-8001\",\n  \"type\": \"DAMAGED\",\n  \"description\": \"Carton déchiré à l'angle, contenu visible.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add a photo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/incidents/{{incidentId}}/photo"
+          }
+        },
+        {
+          "name": "View the photo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/incidents/{{incidentId}}/photo"
+          }
+        },
+        {
+          "name": "Close (manager)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/incidents/{{incidentId}}/resolve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolution\": \"Société prévenue, réclamation envoyée au transporteur.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Outgoing mail",
+      "item": [
+        {
+          "name": "List (with counters)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/outgoing-mails?siteId={{siteId}}&status=&search=&page=1"
+          }
+        },
+        {
+          "name": "Record (receptionist)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/outgoing-mails",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"siteId\": \"{{siteId}}\",\n  \"companyId\": \"{{companyId}}\",\n  \"recipient\": \"Cabinet Haddad\",\n  \"address\": \"12 rue de la Liberté, 3000 Sfax\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add the scan",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "scan",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/outgoing-mails/{{outgoingId}}/files"
+          }
+        },
+        {
+          "name": "Open the scan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/outgoing-mails/{{outgoingId}}/files/scan"
+          }
+        },
+        {
+          "name": "Mark as sent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/outgoing-mails/{{outgoingId}}/send",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trackingNumber\": \"AX7788\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Mark as delivered",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/outgoing-mails/{{outgoingId}}/deliver"
           }
         }
       ]

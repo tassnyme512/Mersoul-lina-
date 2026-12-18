@@ -46,6 +46,12 @@ export class IncomingMailsController {
     return this.mails.counters(user, siteId);
   }
 
+  /** GET /api/mails/today?siteId=: the front desk's day (home screen of the receptionist). */
+  @Get('today')
+  today(@CurrentUser() user: AuthUser, @Query() { siteId }: CountersDto) {
+    return this.mails.today(user, siteId);
+  }
+
   @Get(':id')
   find(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.mails.find(user, id);

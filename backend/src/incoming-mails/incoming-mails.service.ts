@@ -15,6 +15,7 @@ import { NotificationsService } from '../notifications/notifications.service.js'
 import type { AuthUser } from '../auth/types/auth-user.js';
 import { filterBySites, checkSiteAccess } from '../common/site-access/site-access.js';
 import { toPrisma } from '../common/pagination/pagination.js';
+import { calendarDays, tunisDate } from '../reminders/calendar.js';
 import { nextNumber, dayPrefix } from './numbering.js';
 import type { CreateMailDto, ListMailsDto } from './dto/mail.dto.js';
 
@@ -23,7 +24,7 @@ export const IN_STOCK_STATUSES: MailStatus[] = ['RECEIVED', 'NOTIFIED', 'REMINDE
 
 /** Photos: 5 at most per mail, common image formats. */
 export const MAX_PHOTOS = 5;
-export const TYPES_IMAGE: Record<string, string> = {
+export const IMAGE_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/webp': 'webp',
@@ -230,6 +231,61 @@ export class IncomingMailsService {
     return { byStatus, pending, total: Object.values(byStatus).reduce((a, b) => a + b, 0) };
   }
 
+  /**
+   * The front desk's day ("Accueil" screen): arrivals and handovers since midnight (Tunis time),
+   * mail waiting (of which more than 7 days), outgoing items to prepare and open incidents.
+   */
+  async today(user: AuthUser, siteId?: string) {
+    if (siteId) checkSiteAccess(user, siteId);
+    const sites = { ...filterBySites(user), ...(siteId ? { siteId } : {}) };
+    const now = new Date();
+    // Tunisia stays at UTC+1 all year: midnight in Tunis is 23:00 UTC the day before.
+    const midnight = new Date(Date.parse(`${tunisDate(now)}T00:00:00+01:00`));
+
+    const [received, pickedUp, pending, outgoingToPrepare, openIncidents] = await Promise.all([
+      this.prisma.incomingMail.groupBy({
+        by: ['type'],
+        where: { ...sites, receivedAt: { gte: midnight } },
+        _count: { _all: true },
+      }),
+      this.prisma.incomingMail.findMany({
+        where: { ...sites, pickup: { dateTime: { gte: midnight } } },
+        select: { receivedAt: true, pickup: { select: { dateTime: true } } },
+      }),
+      this.prisma.incomingMail.findMany({
+        where: { ...sites, status: { in: IN_STOCK_STATUSES }, pickupId: null },
+        select: { receivedAt: true },
+      }),
+      this.prisma.outgoingMail.count({ where: { ...sites, status: 'PREPARED' } }),
+      this.prisma.incident.count({ where: { mail: sites, status: 'OPEN' } }),
+    ]);
+
+    const byType = Object.fromEntries(Object.values(MailType).map((type) => [type, 0])) as Record<
+      MailType,
+      number
+    >;
+    for (const group of received) byType[group.type] = group._count._all;
+    const hours = pickedUp.map(
+      (mail) => (mail.pickup!.dateTime.getTime() - mail.receivedAt.getTime()) / 3_600_000,
+    );
+
+    return {
+      received: { total: received.reduce((sum, g) => sum + g._count._all, 0), byType },
+      pickedUp: {
+        total: pickedUp.length,
+        averageHours: hours.length
+          ? Math.round(hours.reduce((a, b) => a + b, 0) / hours.length)
+          : null,
+      },
+      pending: {
+        total: pending.length,
+        over7Days: pending.filter((mail) => calendarDays(mail.receivedAt, now) > 7).length,
+      },
+      outgoingToPrepare,
+      openIncidents,
+    };
+  }
+
   /** One mail, with its relations. Checks that the user has access to its site. */
   async find(user: AuthUser, id: string) {
     return toResponse(await this.load(user, id));
@@ -260,13 +316,13 @@ export class IncomingMailsService {
       throw new BadRequestException(`${MAX_PHOTOS} photos au maximum par courrier.`);
     }
     for (const file of files) {
-      if (!TYPES_IMAGE[file.mimetype]) {
+      if (!IMAGE_TYPES[file.mimetype]) {
         throw new BadRequestException('Seules les images JPEG, PNG ou WebP sont acceptées.');
       }
     }
 
     for (const file of files) {
-      const key = `courriers/${mail.id}/${randomUUID()}.${TYPES_IMAGE[file.mimetype]}`;
+      const key = `mails/${mail.id}/${randomUUID()}.${IMAGE_TYPES[file.mimetype]}`;
       await this.storage.save(key, file.buffer, file.mimetype);
       await this.prisma.photo.create({ data: { mailId: mail.id, url: key } });
     }

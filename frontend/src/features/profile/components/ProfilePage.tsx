@@ -22,11 +22,12 @@ const ACCESS: Record<Role, string[]> = {
   MANAGER: [
     'Tableau de bord et KPI de vos sites',
     'Relances et retours à l’expéditeur (J+15)',
-    'Corrections et journal d’audit',
+    'Corrections, incidents et journal d’audit',
   ],
   RECEPTIONIST: [
     'Enregistrer les arrivées de courrier',
     'Scanner le QR code, faire signer, remettre',
+    'Courrier sortant et déclaration d’incidents',
     'Courriers de vos sites uniquement',
   ],
 };
