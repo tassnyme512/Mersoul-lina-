@@ -129,6 +129,7 @@ export class IncomingMailsService {
             priority: data.priority ?? 'NORMAL',
             confidentiality,
             trackingNumber,
+            driverPhone: data.driverPhone?.trim() || null,
             sender: data.sender?.trim() || null,
             description,
             companyId: data.companyId,

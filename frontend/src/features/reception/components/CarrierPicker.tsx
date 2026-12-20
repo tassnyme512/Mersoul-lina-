@@ -1,5 +1,5 @@
 import type { Carrier } from '@/services/referenceDataService';
-import { Field, Chip } from '@/shared/ui';
+import { AddCarrier, Field, Chip } from '@/shared/ui';
 import { Step } from './Step';
 import styles from './reception.module.css';
 
@@ -18,9 +18,13 @@ interface CarrierPickerProps {
   onNumberTracking: (number: string) => void;
   onSender: (sender: string) => void;
   onDescription: (description: string) => void;
+  driverPhone: string;
+  onDriverPhone: (phone: string) => void;
+  /** A carrier added with "+ Autre transporteur". */
+  onCarrierAdded: (carrier: Carrier) => void;
 }
 
-/** Step 2: carrier and tracking number (REC-04). */
+/** Step 2: carrier (or a new one), tracking number and driver's phone (REC-04). */
 export function CarrierPicker({
   carriers,
   carrierId,
@@ -33,7 +37,12 @@ export function CarrierPicker({
   onNumberTracking,
   onSender,
   onDescription,
+  driverPhone,
+  onDriverPhone,
+  onCarrierAdded,
 }: CarrierPickerProps) {
+  // A real carrier is chosen (not "hand delivered"): its driver's number can be noted.
+  const realCarrier = carrierId !== null && carrierId !== HAND_DELIVERED;
   return (
     <Step number={2} title="Qui l'a apporté ?">
       <div className={styles.chips} role="group" aria-label="Transporteur">
@@ -49,6 +58,7 @@ export function CarrierPicker({
         <Chip active={carrierId === HAND_DELIVERED} onClick={() => onCarrier(HAND_DELIVERED)}>
           Déposé à la main
         </Chip>
+        <AddCarrier onAdded={onCarrierAdded} />
       </div>
       <div className={styles.fieldRow}>
         <Field
@@ -64,6 +74,19 @@ export function CarrierPicker({
           // A barcode scanner gun behaves like a keyboard: it "types" the number into this field.
           autoComplete="off"
         />
+        {realCarrier && (
+          <Field
+            label="Numéro du livreur (facultatif)"
+            icon="phone"
+            type="tel"
+            inputMode="tel"
+            value={driverPhone}
+            onChange={(e) => onDriverPhone(e.target.value)}
+            placeholder="Ex. : 22 333 444"
+            maxLength={30}
+            autoComplete="off"
+          />
+        )}
       </div>
       <div className={styles.fieldRow}>
         <Field

@@ -8,7 +8,7 @@ import {
   type Carrier,
   type Company,
 } from '@/services/referenceDataService';
-import { Alert, Button, Chip, Field, Panel } from '@/shared/ui';
+import { AddCarrier, Alert, Button, Chip, Field, Panel } from '@/shared/ui';
 import { FilePicker } from './FilePicker';
 import { Steps } from './Steps';
 import styles from './outgoing.module.css';
@@ -32,6 +32,7 @@ export function NewOutgoingForm({
   const [address, setAddress] = useState('');
   const [carrierId, setCarrierId] = useState<string>(BY_HAND);
   const [trackingNumber, setTrackingNumber] = useState('');
+  const [driverPhone, setDriverPhone] = useState('');
   const [scan, setScan] = useState<File | null>(null);
   const [proof, setProof] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -71,6 +72,7 @@ export function NewOutgoingForm({
         address,
         carrierId: carrierId === BY_HAND ? undefined : carrierId,
         trackingNumber: trackingNumber.trim() || undefined,
+        driverPhone: carrierId !== BY_HAND ? driverPhone.trim() || undefined : undefined,
       });
       if (scan || proof) {
         outgoing = await uploadOutgoingFiles(outgoing.id, {
@@ -162,8 +164,32 @@ export function NewOutgoingForm({
               {carrier.name}
             </Chip>
           ))}
+          <AddCarrier
+            onAdded={(added) => {
+              // The new carrier joins the list (in alphabetical order) and is selected.
+              setCarriers((list) =>
+                list.some((c) => c.id === added.id)
+                  ? list
+                  : [...list, added].sort((a, b) => a.name.localeCompare(b.name, 'fr')),
+              );
+              setCarrierId(added.id);
+            }}
+          />
         </div>
       </div>
+      {carrierId !== BY_HAND && (
+        <Field
+          label="Numéro du livreur (facultatif)"
+          icon="phone"
+          type="tel"
+          inputMode="tel"
+          placeholder="Ex. : 22 333 444"
+          maxLength={30}
+          autoComplete="off"
+          value={driverPhone}
+          onChange={(e) => setDriverPhone(e.target.value)}
+        />
+      )}
       <Field
         label="Numéro de suivi"
         icon="scan"

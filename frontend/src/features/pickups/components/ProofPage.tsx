@@ -8,6 +8,7 @@ import { useAuth } from '@/shared/auth/AuthProvider';
 import { ID_DOCUMENT_TYPE_LABELS } from '@/shared/constants/labels';
 import { Icon } from '@/shared/icons/Icon';
 import { Alert, Button, MailTypeIcon, Panel } from '@/shared/ui';
+import { PickupSteps } from './PickupSteps';
 import styles from './pickups.module.css';
 
 const HOUR = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' });
@@ -71,83 +72,86 @@ export function ProofPage({ id }: { id: string }) {
   const recipients = [...new Set(notifications.map((n) => n.recipientEmail))];
 
   return (
-    <Panel className={styles.proof}>
-      <div className={styles.stamp} aria-label="Courrier remis">
-        REMIS
-      </div>
-      <h1>{pickup.collectorName}</h1>
-
-      <div className={styles.labels}>
-        {pickup.mails.map((mail) => (
-          <Link key={mail.id} href={`/mails/${mail.id}`}>
-            <span>{mail.internalNumber}</span>
-          </Link>
-        ))}
-        <span>{pickup.isProxy ? 'Mandataire' : 'Destinataire'}</span>
-        <span>
-          {ID_DOCUMENT_TYPE_LABELS[pickup.idDocumentType]} ••{pickup.idDocumentLastChars}
-        </span>
-        <span>{HOUR.format(date)}</span>
-      </div>
-
-      <div className={styles.proofImages}>
-        <figure>
-          {/* eslint-disable-next-line @next/next/no-img-element -- protected image loaded with the token (blob:) */}
-          {signature && <img src={signature} alt={`Signature de ${pickup.collectorName}`} />}
-          <figcaption style={{ color: 'var(--ml-text-secondary)' }}>Signé</figcaption>
-        </figure>
-        <figure className={styles.photo}>
-          {photo ? (
-            // eslint-disable-next-line @next/next/no-img-element -- protected photo loaded with the token (blob:)
-            <img src={photo} alt="Photo de l'envoi" />
-          ) : (
-            <MailTypeIcon type={first.type} size={56} />
-          )}
-          <figcaption>
-            {HOUR.format(date)} ·{' '}
-            {first.siteId && user?.sites.find((s) => s.id === first.siteId)?.code} ·{' '}
-            {first.location.code}
-          </figcaption>
-        </figure>
-      </div>
-
-      <div className={styles.details}>
-        Remis le {DATE_TIME.format(date)} par {pickup.agent.firstName} {pickup.agent.lastName} ·
-        adresse IP {pickup.ipAddress}
-      </div>
-
-      {user?.role === 'RECEPTIONIST' && (
-        <div className={styles.wideButton}>
-          <Link href="/pickups" style={{ width: '100%' }}>
-            <Button variant="primary" size="large">
-              <Icon name="scan" size={18} />
-              Scanner le QR code suivant
-            </Button>
-          </Link>
+    <>
+      <PickupSteps current={5} />
+      <Panel className={styles.proof}>
+        <div className={styles.stamp} aria-label="Courrier remis">
+          REMIS
         </div>
-      )}
+        <h1>{pickup.collectorName}</h1>
 
-      <div className={styles.confirmationEmail} aria-live="polite">
-        {failures.length > 0 ? (
-          <>
-            <Icon name="alert" size={16} />
-            <span>
-              La confirmation n&apos;a pas pu partir.{' '}
-              <Link href="/notifications">Voir les notifications</Link>
-            </span>
-          </>
-        ) : sent.length === notifications.length && notifications.length > 0 ? (
-          <>
-            <Icon name="check" size={16} />
-            Confirmation envoyée à {recipients.join(', ')}
-          </>
-        ) : (
-          <>
-            <Icon name="clock" size={16} />
-            Confirmation en cours d&apos;envoi à {recipients.join(', ')}
-          </>
+        <div className={styles.labels}>
+          {pickup.mails.map((mail) => (
+            <Link key={mail.id} href={`/mails/${mail.id}`}>
+              <span>{mail.internalNumber}</span>
+            </Link>
+          ))}
+          <span>{pickup.isProxy ? 'Mandataire' : 'Destinataire'}</span>
+          <span>
+            {ID_DOCUMENT_TYPE_LABELS[pickup.idDocumentType]} ••{pickup.idDocumentLastChars}
+          </span>
+          <span>{HOUR.format(date)}</span>
+        </div>
+
+        <div className={styles.proofImages}>
+          <figure>
+            {/* eslint-disable-next-line @next/next/no-img-element -- protected image loaded with the token (blob:) */}
+            {signature && <img src={signature} alt={`Signature de ${pickup.collectorName}`} />}
+            <figcaption style={{ color: 'var(--ml-text-secondary)' }}>Signé</figcaption>
+          </figure>
+          <figure className={styles.photo}>
+            {photo ? (
+              // eslint-disable-next-line @next/next/no-img-element -- protected photo loaded with the token (blob:)
+              <img src={photo} alt="Photo de l'envoi" />
+            ) : (
+              <MailTypeIcon type={first.type} size={56} />
+            )}
+            <figcaption>
+              {HOUR.format(date)} ·{' '}
+              {first.siteId && user?.sites.find((s) => s.id === first.siteId)?.code} ·{' '}
+              {first.location.code}
+            </figcaption>
+          </figure>
+        </div>
+
+        <div className={styles.details}>
+          Remis le {DATE_TIME.format(date)} par {pickup.agent.firstName} {pickup.agent.lastName} ·
+          adresse IP {pickup.ipAddress}
+        </div>
+
+        {user?.role === 'RECEPTIONIST' && (
+          <div className={styles.wideButton}>
+            <Link href="/pickups" style={{ width: '100%' }}>
+              <Button variant="primary" size="large">
+                <Icon name="scan" size={18} />
+                Scanner le QR code suivant
+              </Button>
+            </Link>
+          </div>
         )}
-      </div>
-    </Panel>
+
+        <div className={styles.confirmationEmail} aria-live="polite">
+          {failures.length > 0 ? (
+            <>
+              <Icon name="alert" size={16} />
+              <span>
+                La confirmation n&apos;a pas pu partir.{' '}
+                <Link href="/notifications">Voir les notifications</Link>
+              </span>
+            </>
+          ) : sent.length === notifications.length && notifications.length > 0 ? (
+            <>
+              <Icon name="check" size={16} />
+              Confirmation envoyée à {recipients.join(', ')}
+            </>
+          ) : (
+            <>
+              <Icon name="clock" size={16} />
+              Confirmation en cours d&apos;envoi à {recipients.join(', ')}
+            </>
+          )}
+        </div>
+      </Panel>
+    </>
   );
 }

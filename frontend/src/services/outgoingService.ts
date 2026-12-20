@@ -9,6 +9,8 @@ export interface OutgoingMail {
   recipient: string;
   address: string;
   trackingNumber: string | null;
+  /** Phone number of the driver who collected the item. */
+  driverPhone: string | null;
   status: OutgoingStatus;
   sentAt: string | null;
   deliveredAt: string | null;
@@ -30,6 +32,7 @@ export interface NewOutgoing {
   address: string;
   carrierId?: string;
   trackingNumber?: string;
+  driverPhone?: string;
 }
 
 export type FileKind = 'scan' | 'proof';

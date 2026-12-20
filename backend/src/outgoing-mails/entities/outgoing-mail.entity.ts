@@ -15,6 +15,7 @@ export class OutgoingMailEntity implements OutgoingMail {
   recipient: string;
   address: string;
   trackingNumber: string | null;
+  driverPhone: string | null;
   status: OutgoingStatus;
   sentAt: Date | null;
   deliveredAt: Date | null;

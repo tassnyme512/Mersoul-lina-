@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { CarrierEntity } from './entities/carrier.entity.js';
@@ -35,8 +35,23 @@ export class CarriersService {
     return new CarrierEntity(await this.prisma.carrier.findUniqueOrThrow({ where: { id } }));
   }
 
+  /**
+   * Adds a carrier. A carrier with the same name (case ignored) is returned instead of a duplicate;
+   * if it had been deactivated, it is reactivated, since someone needs it again.
+   */
   async create(data: CreateCarrierDto) {
-    return new CarrierEntity(await this.prisma.carrier.create({ data: data }));
+    const name = data.name.trim();
+    if (name.length < 2) throw new BadRequestException('Indiquez le nom du transporteur.');
+    const existing = await this.prisma.carrier.findFirst({
+      where: { name: { equals: name, mode: 'insensitive' } },
+    });
+    if (existing) {
+      if (existing.active) return new CarrierEntity(existing);
+      return new CarrierEntity(
+        await this.prisma.carrier.update({ where: { id: existing.id }, data: { active: true } }),
+      );
+    }
+    return new CarrierEntity(await this.prisma.carrier.create({ data: { ...data, name } }));
   }
 
   async update(id: string, data: UpdateCarrierDto) {

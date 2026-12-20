@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { loadPhoto, fixReceivedAt, findMail, type Mail } from '@/services/mailsService';
 import {
@@ -33,7 +33,7 @@ const DELIVERABLE_STATUSES: MailStatus[] = ['NOTIFIED', 'REMINDED', 'TO_RETURN']
 
 const FORMAT_DATE = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
 
-/** Detail of a mail. The actions (remind, hand over, incident) come with the next tasks. */
+/** Detail of a mail: its information on the left, its history as a timeline on the right. */
 export function MailDetailPage({ id }: { id: string }) {
   const { user } = useAuth();
   const [mail, setMail] = useState<Mail | null>(null);
@@ -60,12 +60,16 @@ export function MailDetailPage({ id }: { id: string }) {
   const addressedTo = mail.member
     ? `${mail.member.firstName} ${mail.member.lastName}`
     : 'Toute la société';
+  const canFixDate =
+    (user?.role === 'MANAGER' || user?.role === 'SUPER_ADMIN') &&
+    !mail.pickup &&
+    mail.status !== 'RETURNED';
 
   return (
     <>
       <PageHeader
         title={mail.internalNumber}
-        subtitle={`Reçu le ${FORMAT_DATE.format(new Date(mail.receivedAt))} · enregistré par ${mail.registeredBy.firstName} ${mail.registeredBy.lastName}`}
+        subtitle={`Reçu le ${FORMAT_DATE.format(new Date(mail.receivedAt))} · ${mail.site.name}`}
         actions={
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <Link href="/mails">
@@ -87,146 +91,219 @@ export function MailDetailPage({ id }: { id: string }) {
       />
 
       <div className={styles.detail}>
-        <Panel>
-          <h2 className={styles.blockTitle}>Envoi</h2>
-          <div className={styles.info}>
-            <div className={styles.info}>
-              <span>Statut</span>
-              <StatusBadge status={mail.status} />
-            </div>
-            <div className={styles.info}>
-              <span>Ancienneté</span>
-              <Age receivedAt={mail.receivedAt} />
-              {mail.returnPostponedUntil && (
-                <span style={{ marginTop: 6 }}>
-                  Retour reporté au {FORMAT_DATE.format(new Date(mail.returnPostponedUntil))}
-                </span>
-              )}
-              {(user?.role === 'MANAGER' || user?.role === 'SUPER_ADMIN') &&
-                !mail.pickup &&
-                mail.status !== 'RETURNED' && (
-                  <ReceivedAtCorrection mail={mail} onFixed={setMail} />
-                )}
-            </div>
-            <div className={styles.info}>
-              <span>Type</span>
-              <b className={styles.type}>
-                <MailTypeIcon type={mail.type} />
-                {MAIL_TYPE_LABELS[mail.type]}
-                {mail.priority === 'URGENT' && <span className={styles.urgent}>Urgent</span>}
-              </b>
-            </div>
-            <div className={styles.info}>
-              <span>Confidentialité</span>
-              <b>{confidential ? 'Confidentiel' : 'Standard'}</b>
-            </div>
-            <div className={styles.info}>
-              <span>Transporteur</span>
-              <b>{mail.carrier?.name ?? 'Déposé à la main'}</b>
-            </div>
-            <div className={styles.info}>
-              <span>Numéro de suivi</span>
-              <b>{mail.trackingNumber ?? '—'}</b>
-            </div>
-            <div className={styles.info}>
-              <span>Expéditeur</span>
-              <b>{mail.sender ?? '—'}</b>
-            </div>
-            {!confidential && (
-              <div className={styles.info}>
-                <span>Description</span>
-                <b>{mail.description ?? '—'}</b>
-              </div>
+        <Panel className={styles.sheet}>
+          {/* Summary: type, status, age, location */}
+          <div className={styles.summary}>
+            <span className={styles.type}>
+              <MailTypeIcon type={mail.type} />
+              {MAIL_TYPE_LABELS[mail.type]}
+            </span>
+            {mail.priority === 'URGENT' && <span className={styles.urgent}>Urgent</span>}
+            {confidential && (
+              <span className={styles.confidential}>
+                <Icon name="lock" size={13} />
+                Confidentiel
+              </span>
             )}
-            <div className={styles.info}>
-              <span>Emplacement</span>
-              <b className={styles.location}>
-                <Icon name="pin" size={13} />
-                {mail.location.code} · {mail.location.label}
-              </b>
-            </div>
-            <div className={styles.info}>
-              <span>Site</span>
-              <b>{mail.site.name}</b>
-            </div>
+            <StatusBadge status={mail.status} />
+            <Age receivedAt={mail.receivedAt} />
+            <span className={styles.location}>
+              <Icon name="pin" size={13} />
+              {mail.location.code} · {mail.location.label}
+            </span>
           </div>
 
-          <h2 className={styles.blockTitle} style={{ marginTop: 28 }}>
-            Photos
-          </h2>
-          {confidential ? (
-            <p style={{ margin: 0, color: 'var(--ml-text-secondary)' }}>
-              Document confidentiel : aucune photo.
+          <section className={styles.group} aria-labelledby="destinataire">
+            <h2 id="destinataire" className={styles.blockTitle}>
+              Destinataire
+            </h2>
+            <dl className={styles.rows}>
+              <Row label="Pour">{addressedTo}</Row>
+              {mail.member && <Row label="Email">{mail.member.email}</Row>}
+              <Row label="Société">{mail.company.companyName}</Row>
+            </dl>
+          </section>
+
+          <section className={styles.group} aria-labelledby="transport">
+            <h2 id="transport" className={styles.blockTitle}>
+              Transport
+            </h2>
+            <dl className={styles.rows}>
+              <Row label="Transporteur">{mail.carrier?.name ?? 'Déposé à la main'}</Row>
+              <Row label="N° de suivi">{mail.trackingNumber ?? '—'}</Row>
+              {mail.carrier && (
+                <Row label="N° du livreur">
+                  {mail.driverPhone ? (
+                    <a href={`tel:${mail.driverPhone}`}>{mail.driverPhone}</a>
+                  ) : (
+                    '—'
+                  )}
+                </Row>
+              )}
+              <Row label="Expéditeur">{mail.sender ?? '—'}</Row>
+              {!confidential && <Row label="Description">{mail.description ?? '—'}</Row>}
+            </dl>
+          </section>
+
+          <section className={styles.group} aria-labelledby="photos">
+            <h2 id="photos" className={styles.blockTitle}>
+              Photos
+            </h2>
+            {confidential ? (
+              <p className={styles.muted}>Document confidentiel : aucune photo.</p>
+            ) : mail.photos.length === 0 ? (
+              <p className={styles.muted}>Aucune photo.</p>
+            ) : (
+              <div className={styles.photos}>
+                {mail.photos.map((photo) => (
+                  <ProtectedPhoto key={photo.id} mailId={mail.id} photoId={photo.id} />
+                ))}
+              </div>
+            )}
+          </section>
+
+          {mail.returnPostponedUntil && (
+            <p className={styles.notice}>
+              <Icon name="clock" size={16} />
+              Retour reporté : le courrier est gardé jusqu&apos;au{' '}
+              {FORMAT_DATE.format(new Date(mail.returnPostponedUntil))}.
             </p>
-          ) : mail.photos.length === 0 ? (
-            <p style={{ margin: 0, color: 'var(--ml-text-secondary)' }}>Aucune photo.</p>
-          ) : (
-            <div className={styles.photos}>
-              {mail.photos.map((photo) => (
-                <ProtectedPhoto key={photo.id} mailId={mail.id} photoId={photo.id} />
-              ))}
-            </div>
           )}
+          {canFixDate && <ReceivedAtCorrection mail={mail} onFixed={setMail} />}
         </Panel>
 
-        <Panel>
-          <h2 className={styles.blockTitle}>Destinataire</h2>
-          <div className={styles.info} style={{ gridTemplateColumns: '1fr' }}>
-            <div className={styles.info}>
-              <span>Pour</span>
-              <b>{addressedTo}</b>
-            </div>
-            {mail.member && (
-              <div className={styles.info}>
-                <span>Email</span>
-                <b>{mail.member.email}</b>
-              </div>
-            )}
-            <div className={styles.info}>
-              <span>Société</span>
-              <b>{mail.company.companyName}</b>
-            </div>
-          </div>
-
-          {mail.pickup && (
-            <>
-              <h2 className={styles.blockTitle} style={{ marginTop: 28 }}>
-                Retrait
-              </h2>
-              <div className={styles.info} style={{ gridTemplateColumns: '1fr' }}>
-                <div className={styles.info}>
-                  <span>Remis à</span>
-                  <b>
-                    {mail.pickup.collectorName}
-                    {mail.pickup.isProxy ? ' (mandataire)' : ''}
-                  </b>
-                </div>
-                <div className={styles.info}>
-                  <span>Le</span>
-                  <b>{FORMAT_DATE.format(new Date(mail.pickup.dateTime))}</b>
-                </div>
-                <div className={styles.info}>
-                  <span>Pièce vérifiée · remis par</span>
-                  <b>
-                    {ID_DOCUMENT_TYPE_LABELS[mail.pickup.idDocumentType]} ••
-                    {mail.pickup.idDocumentLastChars} · {mail.pickup.agent.firstName}{' '}
-                    {mail.pickup.agent.lastName}
-                  </b>
-                </div>
-                <Link href={`/pickups/proof/${mail.pickup.id}`}>
-                  <Button size="small">Voir la preuve de retrait</Button>
-                </Link>
-              </div>
-            </>
-          )}
-
-          <h2 className={styles.blockTitle} style={{ marginTop: 28 }}>
-            Notifications
-          </h2>
-          <NotificationHistory mailId={mail.id} />
+        <Panel className={styles.sheet}>
+          <h2 className={styles.blockTitle}>Historique</h2>
+          <History mail={mail} />
         </Panel>
       </div>
     </>
+  );
+}
+
+/** One "label / value" line of the detail. */
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className={styles.rowLine}>
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+const SHORT_DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', {
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
+
+/**
+ * Timeline of the mail: received, emails sent (NOT-03, with "Renvoyer" if a send failed), handover.
+ * What happened is drawn in full, what is still planned with a dashed line.
+ */
+function History({ mail }: { mail: Mail }) {
+  const [notifications, setNotifications] = useState<Notification[] | null>(null);
+  const [resending, setResending] = useState(false);
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    listNotifications({ mailId: mail.id })
+      .then((page) => !cancelled && setNotifications(page.elements))
+      .catch(() => !cancelled && setNotifications([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [mail.id, version]);
+
+  async function resend(id: string) {
+    setResending(true);
+    try {
+      await resendNotification(id);
+    } finally {
+      setResending(false);
+      setVersion((v) => v + 1);
+    }
+  }
+
+  // Oldest first, like the rest of the timeline.
+  const sent = [...(notifications ?? [])].sort(
+    (a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt),
+  );
+  const waiting = DELIVERABLE_STATUSES.includes(mail.status);
+
+  return (
+    <ol className={styles.timeline}>
+      <li data-state="done">
+        <b>Reçu à l&apos;accueil</b>
+        <small>
+          {SHORT_DATE_FORMAT.format(new Date(mail.receivedAt))} · par {mail.registeredBy.firstName}{' '}
+          {mail.registeredBy.lastName} · rangé en {mail.location.code}
+        </small>
+      </li>
+
+      {sent.map((notification) => (
+        <li key={notification.id} data-state="done">
+          <b>{NOTIFICATION_TYPE_LABELS[notification.type]}</b>
+          <small>
+            {SHORT_DATE_FORMAT.format(new Date(notification.sentAt))} ·{' '}
+            {notification.recipientEmail}
+          </small>
+          <span className={styles.timelineActions}>
+            <SendBadge status={notification.sendStatus} />
+            {notification.sendStatus !== 'SENT' && (
+              <Button size="small" disabled={resending} onClick={() => resend(notification.id)}>
+                <Icon name="resend" size={15} />
+                {resending ? 'Envoi…' : 'Renvoyer'}
+              </Button>
+            )}
+          </span>
+        </li>
+      ))}
+      {notifications && sent.length === 0 && mail.status === 'RECEIVED' && (
+        <li data-state="planned">
+          <b>Notification de l&apos;arrivée</b>
+          <small>Envoyée quand le courrier est validé</small>
+        </li>
+      )}
+
+      {mail.pickup ? (
+        <li data-state="done">
+          <b>
+            Remis à {mail.pickup.collectorName}
+            {mail.pickup.isProxy ? ' (mandataire)' : ''}
+          </b>
+          <small>
+            {SHORT_DATE_FORMAT.format(new Date(mail.pickup.dateTime))} ·{' '}
+            {ID_DOCUMENT_TYPE_LABELS[mail.pickup.idDocumentType]} ••
+            {mail.pickup.idDocumentLastChars} · remis par {mail.pickup.agent.firstName}{' '}
+            {mail.pickup.agent.lastName}
+          </small>
+          <Link href={`/pickups/proof/${mail.pickup.id}`} className={styles.timelineLink}>
+            Voir la preuve de retrait
+          </Link>
+        </li>
+      ) : mail.status === 'RETURNED' ? (
+        <li data-state="done">
+          <b>Retourné à l&apos;expéditeur</b>
+          <small>Le courrier n&apos;a pas été retiré à temps</small>
+        </li>
+      ) : (
+        <>
+          <li data-state="planned">
+            <b>Remise au comptoir</b>
+            <small>{waiting ? 'En attente du destinataire' : 'Après la notification'}</small>
+          </li>
+          {mail.returnPostponedUntil && (
+            <li data-state="planned">
+              <b>Retour proposé</b>
+              <small>
+                À partir du {SHORT_DATE_FORMAT.format(new Date(mail.returnPostponedUntil))}
+              </small>
+            </li>
+          )}
+        </>
+      )}
+    </ol>
   );
 }
 
@@ -252,67 +329,6 @@ function ProtectedPhoto({ mailId, photoId }: { mailId: string; photoId: string }
 
   // eslint-disable-next-line @next/next/no-img-element -- private image loaded with the token (blob:)
   return url ? <img src={url} alt="Photo de l'envoi" /> : null;
-}
-
-const SHORT_DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-});
-
-/** Emails sent for this mail (NOT-03), with a "Resend" button if the send failed. */
-function NotificationHistory({ mailId }: { mailId: string }) {
-  const [notifications, setNotifications] = useState<Notification[] | null>(null);
-  const [resending, setResending] = useState(false);
-  const [version, setVersion] = useState(0);
-
-  useEffect(() => {
-    let cancelled = false;
-    listNotifications({ mailId })
-      .then((page) => !cancelled && setNotifications(page.elements))
-      .catch(() => !cancelled && setNotifications([]));
-    return () => {
-      cancelled = true;
-    };
-  }, [mailId, version]);
-
-  async function resend(id: string) {
-    setResending(true);
-    try {
-      await resendNotification(id);
-    } finally {
-      setResending(false);
-      setVersion((v) => v + 1);
-    }
-  }
-
-  if (!notifications) return null;
-  if (notifications.length === 0) {
-    return (
-      <p style={{ margin: 0, color: 'var(--ml-text-secondary)' }}>
-        Aucune : le courrier n&apos;a pas encore été validé.
-      </p>
-    );
-  }
-  return (
-    <div className={styles.info} style={{ gridTemplateColumns: '1fr' }}>
-      {notifications.map((notification) => (
-        <div key={notification.id} className={styles.info}>
-          <span>
-            {NOTIFICATION_TYPE_LABELS[notification.type]} ·{' '}
-            {SHORT_DATE_FORMAT.format(new Date(notification.sentAt))}
-          </span>
-          <SendBadge status={notification.sendStatus} />
-          <span style={{ marginTop: 4 }}>{notification.recipientEmail}</span>
-          {notification.sendStatus !== 'SENT' && (
-            <Button size="small" disabled={resending} onClick={() => resend(notification.id)}>
-              <Icon name="resend" size={15} />
-              {resending ? 'Envoi…' : 'Renvoyer'}
-            </Button>
-          )}
-        </div>
-      ))}
-    </div>
-  );
 }
 
 /** Value of a "date and time" field (local time of the computer) for a given instant. */
@@ -346,7 +362,8 @@ function ReceivedAtCorrection({ mail, onFixed }: { mail: Mail; onFixed: (c: Mail
 
   if (!open) {
     return (
-      <div style={{ marginTop: 8 }}>
+      <div className={styles.correction}>
+        <span>Erreur sur la date de réception ?</span>
         <Button size="small" onClick={() => setOpen(true)}>
           Corriger la date de réception
         </Button>
@@ -354,7 +371,8 @@ function ReceivedAtCorrection({ mail, onFixed }: { mail: Mail; onFixed: (c: Mail
     );
   }
   return (
-    <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className={styles.correction}>
+      <span>Nouvelle date de réception (les relances sont recalculées)</span>
       <input
         type="datetime-local"
         aria-label="Nouvelle date de réception"

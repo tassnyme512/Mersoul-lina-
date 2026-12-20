@@ -19,6 +19,8 @@ export interface Mail {
   priority: Priority;
   confidentiality: Confidentiality;
   trackingNumber: string | null;
+  /** Phone number of the delivery driver. */
+  driverPhone: string | null;
   sender: string | null;
   description: string | null;
   site: { id: string; code: string; name: string };
@@ -55,6 +57,7 @@ export interface NewMail {
   confidentiality: Confidentiality;
   carrierId?: string;
   trackingNumber?: string;
+  driverPhone?: string;
   sender?: string;
   description?: string;
   companyId: string;

@@ -3,9 +3,11 @@ import styles from './home.module.css';
 /** Return delay: the ring is full when the mail reaches J+15 (DESIGN.md §2). */
 const FULL_AFTER_DAYS = 15;
 
-function ageColor(days: number) {
+/** Color of the reminder level reached (DESIGN.md §2: 0–2 days, J+3, J+7, J+10, J+15). */
+export function ageColor(days: number) {
   if (days >= 15) return 'var(--ml-age-15)';
-  if (days >= 10) return 'var(--ml-age-7)';
+  if (days >= 10) return 'var(--ml-age-10)';
+  if (days >= 7) return 'var(--ml-age-7)';
   if (days >= 3) return 'var(--ml-age-3)';
   return 'var(--ml-age-0)';
 }

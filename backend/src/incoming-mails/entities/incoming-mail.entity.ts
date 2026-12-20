@@ -21,6 +21,7 @@ export class IncomingMailEntity implements IncomingMail {
   receivedAt: Date;
   type: MailType;
   trackingNumber: string | null;
+  driverPhone: string | null;
   sender: string | null;
   description: string | null;
   priority: Priority;
