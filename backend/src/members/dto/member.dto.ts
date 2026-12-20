@@ -23,7 +23,7 @@ export class CreateMemberDto {
   phone?: string;
 }
 
-/** Update: a member never changes company (a new one is created instead). */
+/** Update: the company is not changed here (the front desk moves a member when they change jobs). */
 export class UpdateMemberDto extends PartialType(
   OmitType(CreateMemberDto, ['companyId'] as const),
 ) {

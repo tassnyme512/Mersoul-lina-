@@ -16,6 +16,7 @@ export class CompanyEntity implements Company {
   phone: string | null;
   officeNumber: string | null;
   contractType: ContractType;
+  isHost: boolean;
   active: boolean;
   createdAt: Date;
   updatedAt: Date;

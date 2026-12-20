@@ -59,6 +59,11 @@ export interface NewMail {
   description?: string;
   companyId: string;
   memberId?: string;
+  /**
+   * In place of memberId: a person typed at the front desk. Unknown email: the person is created in
+   * the company; known in another company: they are moved to this one (they changed jobs).
+   */
+  recipient?: { email: string; firstName: string; lastName: string };
   locationId: string;
 }
 

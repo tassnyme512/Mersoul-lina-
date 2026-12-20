@@ -1,97 +1,18 @@
-import { Logo, Panel } from '@/shared/ui';
+import Image from 'next/image';
 import styles from './login.module.css';
 
-const STEPS = [
-  { label: 'Reçu', color: '#A9ABFF', delay: 300 },
-  { label: 'Notifié', color: '#5B5FEF', delay: 550 },
-  { label: 'Remis', color: '#2E8B57', delay: 800 },
-];
-
-/** Dark left panel: logo, tagline, journey of a mail, sites and illustration. */
+/** Left side of the login screen: a photo of the Cothinking space, cut on a slant like the logo blocks. */
 export function BrandPanel() {
   return (
-    <Panel dark className={styles.brand}>
-      <Logo variant="light" size={46} nameSize={24} />
-
-      <div className={styles.slogan}>
-        <h1>
-          Chaque colis,
-          <br />
-          de l&apos;accueil
-          <br />à la signature.
-        </h1>
-        <p>Le bureau d&apos;ordre de Startup Village, Tunis et La Charguia.</p>
-        <div className={styles.journey} aria-label="Parcours d'un courrier : reçu, notifié, remis">
-          {STEPS.map((step, index) => (
-            <span key={step.label} style={{ display: 'contents' }}>
-              {index > 0 && <span className={styles.link} aria-hidden="true" />}
-              <span className={styles.step} style={{ animationDelay: `${step.delay}ms` }}>
-                <i style={{ background: step.color }} />
-                {step.label}
-              </span>
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <div className={styles.footer}>
-        <div className={styles.sites}>
-          <span className={styles.site}>Tunis</span>
-          <span className={styles.site}>La Charguia</span>
-        </div>
-        <div className={styles.illustration}>
-          <ParcelStack />
-        </div>
-      </div>
-    </Panel>
-  );
-}
-
-/** Mockup illustration: three parcels and an envelope. */
-function ParcelStack() {
-  const parcel = (
-    <>
-      <path d="M60 20l40 20-40 20-40-20z" fill="#E4E5FF" />
-      <path d="M20 40l40 20v44l-40-20z" fill="#A9ABFF" />
-      <path d="M60 60l40-20v44l-40 20z" fill="#7C80FF" />
-      <path d="M36.4 31.8l7.2-3.6 40 20-7.2 3.6z" fill="#14142B" fillOpacity="0.82" />
-      <path d="M76.4 51.8l7.2-3.6v44l-7.2 3.6z" fill="#14142B" fillOpacity="0.7" />
-    </>
-  );
-  const label = (
-    <>
-      <path d="M28 60l16 8v11l-16-8z" fill="#FFFFFF" />
-      <path d="M31 65l10 5M31 69l7 3.5" stroke="#7C80FF" strokeWidth="1.4" />
-    </>
-  );
-  return (
-    <svg
-      width="300"
-      height="203"
-      viewBox="0 0 340 230"
-      role="img"
-      aria-label="Pile de colis"
-      style={{ display: 'block' }}
-    >
-      <ellipse cx="175" cy="212" rx="140" ry="14" fill="#5B5FEF" fillOpacity="0.12" />
-      <g transform="translate(30 60) scale(1.45)">
-        {parcel}
-        {label}
-      </g>
-      <g transform="translate(150 92) scale(1.15)">{parcel}</g>
-      <g transform="translate(95 -10) scale(1.05)">
-        <path d="M60 20l40 20-40 20-40-20z" fill="#F1F1FF" />
-        <path d="M20 40l40 20v44l-40-20z" fill="#C7C9FF" />
-        <path d="M60 60l40-20v44l-40 20z" fill="#9A9DFF" />
-        <path d="M36.4 31.8l7.2-3.6 40 20-7.2 3.6z" fill="#14142B" fillOpacity="0.82" />
-        <path d="M76.4 51.8l7.2-3.6v44l-7.2 3.6z" fill="#14142B" fillOpacity="0.7" />
-        {label}
-      </g>
-      <g transform="translate(232 18) rotate(12)">
-        <rect width="78" height="52" rx="6" fill="#FFFFFF" />
-        <path d="M4 6l35 24 35-24" fill="none" stroke="#5B5FEF" strokeWidth="2.2" />
-        <circle cx="62" cy="40" r="7" fill="#F2B54B" />
-      </g>
-    </svg>
+    <div className={styles.brand}>
+      <Image
+        src="/brand/cothinking.jpg"
+        alt="L'espace Cothinking de Startup Village"
+        fill
+        priority
+        sizes="(max-width: 900px) 100vw, 58vw"
+        className={styles.photo}
+      />
+    </div>
   );
 }

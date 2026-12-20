@@ -17,7 +17,7 @@ import { filterBySites, checkSiteAccess } from '../common/site-access/site-acces
 import { toPrisma } from '../common/pagination/pagination.js';
 import { calendarDays, tunisDate } from '../reminders/calendar.js';
 import { nextNumber, dayPrefix } from './numbering.js';
-import type { CreateMailDto, ListMailsDto } from './dto/mail.dto.js';
+import type { CreateMailDto, ListMailsDto, RecipientDto } from './dto/mail.dto.js';
 
 /** Statuses of a mail that is still physically at the front desk. */
 export const IN_STOCK_STATUSES: MailStatus[] = ['RECEIVED', 'NOTIFIED', 'REMINDED', 'TO_RETURN'];
@@ -97,7 +97,15 @@ export class IncomingMailsService {
       throw new BadRequestException('Un document confidentiel ne doit pas avoir de description.');
     }
 
+    if (data.memberId && data.recipient) {
+      throw new BadRequestException(
+        'Choisissez un membre existant ou saisissez un destinataire, pas les deux.',
+      );
+    }
     await this.checkLinks(data);
+    const memberId = data.recipient
+      ? await this.resolveRecipient(user, data.companyId, data.recipient)
+      : (data.memberId ?? null);
 
     const site = await this.prisma.site.findUniqueOrThrow({ where: { id: data.siteId } });
     const receivedAt = new Date();
@@ -124,7 +132,7 @@ export class IncomingMailsService {
             sender: data.sender?.trim() || null,
             description,
             companyId: data.companyId,
-            memberId: data.memberId ?? null,
+            memberId,
             locationId: data.locationId,
             carrierId: data.carrierId ?? null,
             registeredById: user.id,
@@ -139,6 +147,68 @@ export class IncomingMailsService {
       }
     }
     throw new ConflictException('Impossible de générer un numéro interne. Réessayez.');
+  }
+
+  /**
+   * Finds or records the person typed at the front desk, in the chosen company, and returns their id.
+   * Only the site of that company is searched: the same email on another site is another person.
+   * The change is written to the audit log (the request itself is logged as a mail creation).
+   */
+  private async resolveRecipient(user: AuthUser, companyId: string, recipient: RecipientDto) {
+    const email = recipient.email.trim().toLowerCase();
+    const names = { firstName: recipient.firstName.trim(), lastName: recipient.lastName.trim() };
+    const company = await this.prisma.company.findUniqueOrThrow({ where: { id: companyId } });
+    const known = await this.prisma.member.findMany({
+      where: { email: { equals: email, mode: 'insensitive' }, company: { siteId: company.siteId } },
+      orderBy: [{ active: 'desc' }, { updatedAt: 'desc' }],
+    });
+
+    // Already in this company (possibly deactivated): reuse them.
+    const here = known.find((member) => member.companyId === companyId);
+    if (here) {
+      if (!here.active) {
+        const member = await this.prisma.member.update({
+          where: { id: here.id },
+          data: { active: true },
+        });
+        await this.logMember(user, company.siteId, 'MEMBER_REACTIVATED', here, member);
+      }
+      return here.id;
+    }
+
+    // Known in another company of the site: they now work here, the member is moved.
+    // Their earlier mail keeps its company (the mail stores it), so the history stays correct.
+    const elsewhere = known[0];
+    if (elsewhere) {
+      const member = await this.prisma.member.update({
+        where: { id: elsewhere.id },
+        data: { ...names, companyId, active: true },
+      });
+      await this.logMember(user, company.siteId, 'MEMBER_MOVED', elsewhere, member);
+      return member.id;
+    }
+
+    const member = await this.prisma.member.create({ data: { ...names, email, companyId } });
+    await this.logMember(user, company.siteId, 'MEMBER_CREATED', null, member);
+    return member.id;
+  }
+
+  private logMember(
+    user: AuthUser,
+    siteId: string,
+    action: string,
+    before: unknown,
+    after: { id: string },
+  ) {
+    return this.audit.save({
+      action,
+      entity: 'Member',
+      entityId: after.id,
+      userId: user.id,
+      siteId,
+      valuesBefore: before,
+      valuesAfter: after,
+    });
   }
 
   /** Checks that the company, the member, the location and the carrier match the site. */

@@ -13,7 +13,7 @@ body {
 }
 
 html {
-  scrollbar-color: #e2e3fc transparent;
+  scrollbar-color: var(--ml-primary-soft) transparent;
 }
 
 body {
@@ -21,19 +21,7 @@ body {
   font-family: var(--ml-font-body);
   font-size: 15px;
   -webkit-font-smoothing: antialiased;
-  background:
-    radial-gradient(
-      1100px 520px at 18% -12%,
-      rgba(169, 172, 255, 0.55) 0%,
-      rgba(169, 172, 255, 0) 70%
-    ),
-    radial-gradient(
-      900px 600px at 100% 30%,
-      rgba(205, 190, 255, 0.35) 0%,
-      rgba(205, 190, 255, 0) 65%
-    ),
-    var(--ml-bg);
-  background-attachment: fixed;
+  background: var(--ml-bg);
 }
 
 h1,
@@ -43,7 +31,7 @@ h3 {
   color: var(--ml-ink);
   font-family: var(--ml-font-display);
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 a {
@@ -52,17 +40,17 @@ a {
 }
 
 ::selection {
-  background: var(--ml-indigo);
+  background: var(--ml-primary);
   color: #ffffff;
 }
 
 input,
 textarea {
-  caret-color: var(--ml-indigo);
+  caret-color: var(--ml-primary);
 }
 
 :focus-visible {
-  outline: 2px solid var(--ml-indigo);
+  outline: 2px solid var(--ml-primary);
   outline-offset: 2px;
 }
 

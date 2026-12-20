@@ -1,6 +1,6 @@
 /* Mersoul'lina design system components (DESIGN.md §4). */
 
-/* ── Glass panel ───────────────────────────────── */
+/* ── Panel: white card with a thin line ────────── */
 .panel {
   background: var(--ml-glass-bg);
   backdrop-filter: var(--ml-glass-blur);
@@ -13,24 +13,24 @@
 
 .darkPanel {
   background: var(--ml-dark-panel);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--ml-line);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 20px 50px rgba(20, 20, 43, 0.3);
+    0 20px 50px rgba(var(--ml-ink-rgb), 0.3);
   color: #ffffff;
 }
 
-/* ── Buttons (pills) ───────────────────────────── */
+/* ── Buttons ───────────────────────────────────── */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 12px 20px;
-  border-radius: 99px;
+  border-radius: var(--ml-radius-pill);
   font: 600 14px var(--ml-font-body);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid var(--ml-ink);
+  background: var(--ml-surface);
   color: var(--ml-ink);
   cursor: pointer;
   white-space: nowrap;
@@ -38,7 +38,7 @@
 }
 
 .button:hover {
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--ml-surface-hover);
 }
 
 .button:disabled {
@@ -47,14 +47,13 @@
 }
 
 .primary {
-  background: var(--ml-indigo);
+  background: var(--ml-primary);
   color: #ffffff;
-  border-color: var(--ml-indigo);
-  box-shadow: 0 10px 22px rgba(91, 95, 239, 0.32);
+  border-color: var(--ml-primary);
 }
 
 .primary:hover {
-  background: var(--ml-indigo-hover);
+  background: var(--ml-primary-hover);
 }
 
 .dark {
@@ -64,7 +63,7 @@
 }
 
 .dark:hover {
-  background: #26264a;
+  background: #02293f;
 }
 
 .small {
@@ -98,27 +97,37 @@
   margin-bottom: 8px;
 }
 
-.input {
+.inputWrap {
   position: relative;
   display: flex;
   align-items: center;
 }
 
-.input > svg {
+/* The icon sits on top of the field, on the left. */
+.inputWrap > svg {
   position: absolute;
   left: 16px;
+  z-index: 1;
   pointer-events: none;
 }
 
 .input {
   width: 100%;
   height: 52px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: var(--ml-radius-field);
+  border: 1px solid transparent;
+  border-bottom: 2px solid var(--ml-line);
+  border-radius: var(--ml-radius-field) var(--ml-radius-field) 0 0;
   padding: 0 16px;
   font: 15px var(--ml-font-body);
   color: var(--ml-ink);
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--ml-field-bg);
+}
+
+/* Underlined fields, as on the login page: the line turns brand blue when typing. */
+.input:focus {
+  outline: none;
+  border-bottom-color: var(--sv-blue);
+  background: var(--ml-surface);
 }
 
 .input.withIcon {
@@ -145,7 +154,7 @@
   align-items: center;
   gap: 7px;
   padding: 4px 10px;
-  border-radius: 99px;
+  border-radius: var(--ml-radius-pill);
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -163,9 +172,9 @@
 .segmented {
   display: inline-flex;
   padding: 3px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: var(--ml-radius-pill);
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-line);
 }
 
 .segment:disabled {
@@ -176,7 +185,7 @@
 .segment {
   border: 0;
   background: transparent;
-  border-radius: 99px;
+  border-radius: var(--ml-radius-pill);
   padding: 7px 12px;
   font: 500 13px var(--ml-font-body);
   color: var(--ml-text-on-glass);
@@ -185,11 +194,11 @@
 }
 
 .segment:hover {
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--ml-surface-hover);
 }
 
 .segment[aria-pressed='true'] {
-  background: var(--ml-indigo);
+  background: var(--ml-primary);
   color: #ffffff;
 }
 
@@ -222,7 +231,7 @@
   border-radius: 32%;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 6px 14px rgba(20, 20, 43, 0.22);
+    0 6px 14px rgba(var(--ml-ink-rgb), 0.22);
 }
 
 .logoName {
@@ -310,8 +319,8 @@
 .ageGauge i {
   width: 12px;
   height: 5px;
-  border-radius: 99px;
-  background: rgba(20, 20, 43, 0.1);
+  border-radius: var(--ml-radius-pill);
+  background: rgba(var(--ml-ink-rgb), 0.1);
 }
 
 /* ── Chip (filters, choices) ───────────────────── */
@@ -319,9 +328,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.6);
-  border-radius: 99px;
+  border: 1px solid var(--ml-line);
+  background: var(--ml-surface);
+  border-radius: var(--ml-radius-pill);
   padding: 9px 15px;
   font: 500 13px var(--ml-font-body);
   color: var(--ml-text-on-glass);
@@ -330,17 +339,17 @@
 }
 
 .chip:hover {
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--ml-surface-hover);
 }
 
 .chip[aria-pressed='true'] {
-  background: var(--ml-indigo);
+  background: var(--ml-primary);
   color: #ffffff;
   border-color: var(--ml-ink);
 }
 
 .chip[aria-pressed='true']:hover {
-  background: var(--ml-indigo-hover);
+  background: var(--ml-primary-hover);
 }
 
 .chipCounter {
@@ -357,12 +366,12 @@
   border: 1px solid var(--ml-glass-border);
   border-radius: var(--ml-radius-panel);
   background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 30px 80px rgba(20, 20, 43, 0.22);
+  box-shadow: 0 30px 80px rgba(var(--ml-ink-rgb), 0.22);
   color: var(--ml-text-on-glass);
 }
 
 .modal::backdrop {
-  background: rgba(20, 20, 43, 0.28);
+  background: rgba(var(--ml-ink-rgb), 0.28);
   backdrop-filter: blur(4px);
 }
 
@@ -397,7 +406,7 @@
   width: 46px;
   height: 46px;
   border-radius: 14px;
-  background: var(--ml-indigo-soft);
+  background: var(--ml-primary-soft);
   color: var(--ml-link);
 }
 
@@ -456,7 +465,7 @@
 }
 
 .switch[aria-checked='true'] {
-  background: var(--ml-indigo);
+  background: var(--ml-primary);
 }
 
 .switch:disabled {
@@ -472,7 +481,7 @@
   height: 20px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 1px 3px rgba(20, 20, 43, 0.25);
+  box-shadow: 0 1px 3px rgba(var(--ml-ink-rgb), 0.25);
   transition: transform 0.18s ease;
 }
 
@@ -486,9 +495,9 @@
   align-items: center;
   gap: 8px;
   padding: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-radius-pill);
+  background: var(--ml-surface);
 }
 
 .stepper button {
@@ -549,13 +558,13 @@
   color: #3a3b5c;
 }
 
-.tag-indigo {
+.tag-blue {
   background: var(--ml-status-notified-bg);
   color: var(--ml-status-notified-fg);
 }
 
 .tag-solid {
-  background: var(--ml-indigo);
+  background: var(--ml-primary);
   color: #ffffff;
 }
 
@@ -575,7 +584,7 @@
 }
 
 .tag-outline {
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--ml-surface);
   border: 1px solid var(--ml-hairline);
   color: var(--ml-text-on-glass);
   font-weight: 500;

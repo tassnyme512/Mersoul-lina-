@@ -6,6 +6,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
 import { PrismaClient, Role, ContractType } from '../src/generated/prisma/client.js';
+import { hostCompany } from '../src/companies/host-company.js';
 
 try {
   process.loadEnvFile('../.env');
@@ -167,6 +168,14 @@ async function main() {
       create: { ...data, settings: { create: {} } },
     });
     sitesByCode[site.code] = site.id;
+
+    // The site's own "Startup Village" company (site team, manager).
+    const host = hostCompany(site.code);
+    await prisma.company.upsert({
+      where: { taxId: host.taxId },
+      update: {},
+      create: { ...host, siteId: site.id },
+    });
 
     for (const location of LOCATIONS) {
       await prisma.location.upsert({

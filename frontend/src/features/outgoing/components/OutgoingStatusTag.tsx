@@ -4,7 +4,7 @@ import { Tag, type TagTone } from '@/shared/ui';
 
 const TONES: Record<OutgoingStatus, TagTone> = {
   PREPARED: 'neutral',
-  SENT: 'indigo',
+  SENT: 'blue',
   DELIVERED: 'mint',
 };
 

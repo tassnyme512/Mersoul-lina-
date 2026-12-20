@@ -98,7 +98,7 @@
 }
 
 .runResult svg {
-  color: var(--ml-indigo);
+  color: var(--ml-primary);
   flex: none;
 }
 
@@ -125,9 +125,9 @@
 
 .roleLabel {
   padding: 2px 9px;
-  border-radius: 99px;
-  background: rgba(91, 95, 239, 0.12);
-  color: var(--ml-indigo);
+  border-radius: var(--ml-radius-pill);
+  background: rgba(var(--ml-primary-rgb), 0.12);
+  color: var(--ml-primary);
   font-size: 12px;
   font-weight: 600;
 }
@@ -200,8 +200,8 @@
 .returnArrow {
   padding: 16px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.75);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-line);
   display: flex;
   flex-direction: column;
   gap: 12px;

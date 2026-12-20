@@ -1,8 +1,12 @@
 import type { Role } from '@/shared/constants/enums';
 
+/** One color of the logo per module, shown as a small square in the menu. */
+export type ModuleColor = 'blue' | 'yellow' | 'green' | 'pink';
+
 export interface MenuEntry {
   label: string;
   path: string;
+  color?: ModuleColor;
 }
 
 /**
@@ -12,25 +16,25 @@ export interface MenuEntry {
 export const MENUS: Record<Role, MenuEntry[]> = {
   SUPER_ADMIN: [
     { label: 'Vue globale', path: '/global-view' },
-    { label: 'Courriers', path: '/mails' },
-    { label: 'Relances', path: '/reminders' },
-    { label: 'Sociétés', path: '/companies' },
-    { label: 'Administration', path: '/administration' },
+    { label: 'Courriers', path: '/mails', color: 'blue' },
+    { label: 'Relances', path: '/reminders', color: 'yellow' },
+    { label: 'Sociétés', path: '/companies', color: 'green' },
+    { label: 'Administration', path: '/administration', color: 'pink' },
   ],
   MANAGER: [
     { label: 'Tableau de bord', path: '/dashboard' },
-    { label: 'Courriers', path: '/mails' },
-    { label: 'Relances', path: '/reminders' },
-    { label: 'Incidents', path: '/incidents' },
-    { label: "Journal d'audit", path: '/audit-log' },
+    { label: 'Courriers', path: '/mails', color: 'blue' },
+    { label: 'Relances', path: '/reminders', color: 'yellow' },
+    { label: 'Incidents', path: '/incidents', color: 'pink' },
+    { label: "Journal d'audit", path: '/audit-log', color: 'pink' },
   ],
   RECEPTIONIST: [
     { label: 'Accueil', path: '/home' },
-    { label: 'Courriers', path: '/mails' },
-    { label: 'Réception', path: '/reception' },
-    { label: 'Retraits', path: '/pickups' },
-    { label: 'Sortants', path: '/outgoing' },
-    { label: 'Incidents', path: '/incidents' },
+    { label: 'Courriers', path: '/mails', color: 'blue' },
+    { label: 'Réception', path: '/reception', color: 'blue' },
+    { label: 'Retraits', path: '/pickups', color: 'yellow' },
+    { label: 'Sortants', path: '/outgoing', color: 'green' },
+    { label: 'Incidents', path: '/incidents', color: 'pink' },
   ],
 };
 

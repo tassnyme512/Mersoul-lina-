@@ -126,9 +126,9 @@
   text-decoration: none;
 }
 
-/* ── Hero card (indigo) ───────────────────────── */
+/* ── Hero card (blue) ───────────────────────── */
 .hero {
-  background: linear-gradient(140deg, #4347d6 0%, var(--ml-indigo) 55%, #6d70f3 100%);
+  background: var(--ml-brand-gradient);
   border-color: rgba(255, 255, 255, 0.3);
   color: #ffffff;
   display: flex;
@@ -205,7 +205,7 @@
 }
 
 .hero .breakdown span + span {
-  border-left: 2px solid #5b5fef;
+  border-left: 2px solid var(--ml-primary);
 }
 
 /* 14-day curve */
@@ -231,7 +231,7 @@
   margin: -5px 0 0 -5px;
   border-radius: 99px;
   background: #ffffff;
-  box-shadow: 0 0 0 2px var(--ml-indigo);
+  box-shadow: 0 0 0 2px var(--ml-primary);
   pointer-events: none;
 }
 
@@ -240,7 +240,7 @@
   transform: translate(-50%, calc(-100% - 12px));
   padding: 3px 8px;
   border-radius: 8px;
-  background: rgba(20, 20, 43, 0.85);
+  background: rgba(var(--ml-ink-rgb), 0.85);
   font-size: 12px;
   white-space: nowrap;
   pointer-events: none;
@@ -261,7 +261,7 @@
 .breakdownEmpty {
   display: flex;
   height: 10px;
-  border-radius: 99px;
+  border-radius: var(--ml-radius-pill);
   overflow: hidden;
   margin-top: 10px;
   background: var(--ml-hairline);
@@ -381,7 +381,7 @@
 }
 
 .legend li[data-active] {
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--ml-surface);
 }
 
 .legend li span {
@@ -458,7 +458,7 @@
 }
 
 .histoColumn[data-hover] {
-  background: rgba(91, 95, 239, 0.06);
+  background: rgba(var(--ml-primary-rgb), 0.06);
 }
 
 .histoStack {
@@ -488,7 +488,7 @@
 .histoLabel {
   margin-bottom: 4px;
   padding: 1px 7px;
-  border-radius: 99px;
+  border-radius: var(--ml-radius-pill);
   background: var(--ml-ink);
   color: #ffffff;
   font-size: 11px;
@@ -517,14 +517,14 @@
   min-width: 130px;
   padding: 8px 10px;
   border-radius: 12px;
-  background: rgba(20, 20, 43, 0.92);
+  background: rgba(var(--ml-ink-rgb), 0.92);
   color: #ffffff;
   font-size: 12px;
   display: flex;
   flex-direction: column;
   gap: 3px;
   pointer-events: none;
-  box-shadow: 0 8px 20px rgba(20, 20, 43, 0.2);
+  box-shadow: 0 8px 20px rgba(var(--ml-ink-rgb), 0.2);
 }
 
 .bubble[data-side='right'] {
@@ -602,8 +602,8 @@
   background: var(--ml-age-7);
 }
 
-.tile[data-tone='indigo'] {
-  background: var(--ml-indigo-soft);
+.tile[data-tone='blue'] {
+  background: var(--ml-primary-soft);
   color: var(--ml-link);
 }
 
@@ -624,7 +624,7 @@
 .action,
 .primaryAction {
   padding: 7px 14px;
-  border-radius: 99px;
+  border-radius: var(--ml-radius-pill);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
@@ -632,13 +632,13 @@
 }
 
 .action {
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--ml-surface);
   color: var(--ml-ink);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--ml-line);
 }
 
 .primaryAction {
-  background: var(--ml-indigo);
+  background: var(--ml-primary);
   color: #ffffff;
 }
 
@@ -700,7 +700,7 @@
 
 .rankingTrack {
   height: 8px;
-  border-radius: 99px;
+  border-radius: var(--ml-radius-pill);
   background: var(--ml-hairline);
   overflow: hidden;
 }
@@ -708,8 +708,8 @@
 .rankingTrack span {
   display: block;
   height: 100%;
-  border-radius: 99px;
-  background: var(--ml-indigo);
+  border-radius: var(--ml-radius-pill);
+  background: var(--ml-primary);
 }
 
 /* ── Tables ─────────────────────────────────────── */
@@ -775,7 +775,7 @@
   height: 34px;
   border-radius: 10px;
   border: 1px solid var(--ml-hairline);
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--ml-surface);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -786,7 +786,7 @@
 
 .state {
   padding: 3px 10px;
-  border-radius: 99px;
+  border-radius: var(--ml-radius-pill);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;

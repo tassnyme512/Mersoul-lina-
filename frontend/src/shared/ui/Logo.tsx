@@ -1,8 +1,8 @@
 import styles from './ui.module.css';
 
 interface LogoProps {
-  /** light: white badge (on a dark background) · indigo: indigo badge (navigation bar). */
-  variant?: 'light' | 'indigo';
+  /** light: white badge (on a dark background) · blue: blue badge (navigation bar). */
+  variant?: 'light' | 'blue';
   size?: number;
   /** Size of the name next to the logo (0 to hide it). */
   nameSize?: number;
@@ -10,11 +10,11 @@ interface LogoProps {
 
 /**
  * Mersoul'lina logo (DESIGN.md §7): an envelope whose flap draws an M,
- * and a lavender dot, "a mail for us". The dot and the flap move slowly.
+ * and a light blue dot, "a mail for us". The dot and the flap move slowly.
  */
-export function Logo({ variant = 'indigo', size = 36, nameSize = 20 }: LogoProps) {
+export function Logo({ variant = 'blue', size = 36, nameSize = 20 }: LogoProps) {
   const light = variant === 'light';
-  const stroke = light ? '#14142B' : '#FFFFFF';
+  const stroke = light ? '#033958' : '#FFFFFF';
   return (
     <span className={styles.logo}>
       <span
@@ -22,7 +22,7 @@ export function Logo({ variant = 'indigo', size = 36, nameSize = 20 }: LogoProps
         style={{
           width: size,
           height: size,
-          background: light ? '#FFFFFF' : 'var(--ml-indigo)',
+          background: light ? '#FFFFFF' : 'var(--ml-primary)',
         }}
       >
         <svg
@@ -36,7 +36,7 @@ export function Logo({ variant = 'indigo', size = 36, nameSize = 20 }: LogoProps
           <path
             className={styles.logoFlap}
             d="M4.8 11.5 L11 19.5 L16 13.5 L21 19.5 L27.2 11.5"
-            stroke="#A9ABFF"
+            stroke="#8FD6F2"
             strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -46,8 +46,8 @@ export function Logo({ variant = 'indigo', size = 36, nameSize = 20 }: LogoProps
             cx="25.5"
             cy="7"
             r="3.6"
-            fill="#A9ABFF"
-            stroke={light ? '#FFFFFF' : '#14142B'}
+            fill="#8FD6F2"
+            stroke={light ? '#FFFFFF' : '#033958'}
             strokeWidth="1.6"
           />
         </svg>

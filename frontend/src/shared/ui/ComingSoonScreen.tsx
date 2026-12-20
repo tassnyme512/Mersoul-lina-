@@ -16,7 +16,7 @@ export function ComingSoonScreen({ title, description, task }: ComingSoonScreenP
     <>
       <PageHeader title={title} subtitle={description} />
       <Panel style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 28 }}>
-        <Icon name="tools" size={22} color="var(--ml-indigo)" />
+        <Icon name="tools" size={22} color="var(--ml-primary)" />
         <span style={{ fontSize: 15, color: 'var(--ml-text-on-glass)' }}>
           Cet écran sera construit à la tâche {task} de la feuille de route.
         </span>

@@ -1,66 +1,89 @@
 /*
  * Mersoul'lina design tokens — source: DESIGN.md (§2 colors, §3 typography).
+ * Colors follow the Startup Village brand (logo and site): navy, blue, yellow, green, pink,
+ * on white, flat cards and square-ish corners.
  * Never hard-code a color in a component: use these variables.
  */
 :root {
+  /* Startup Village brand colors (taken from the logo) */
+  --sv-navy: #033958;
+  --sv-blue: #16aee5;
+  --sv-yellow: #fcb332;
+  --sv-green: #6cbb61;
+  --sv-pink: #ee265d;
+
   /* Base colors */
-  --ml-ink: #14142b;
-  --ml-text-secondary: #55577a;
-  --ml-text-on-glass: #2a2b45;
-  --ml-indigo: #5b5fef;
-  --ml-lavender: #a9abff;
-  --ml-link: #3b3db8;
-  --ml-bg: #ecedf6;
-  --ml-hairline: rgba(20, 20, 43, 0.08);
+  --ml-ink: #033958;
+  --ml-ink-rgb: 3, 57, 88;
+  --ml-text-secondary: #4e6878;
+  --ml-text-on-glass: #1e3f55;
+  /* Main action: the navy of the logo text (buttons, active tab). */
+  --ml-primary: #033958;
+  --ml-primary-rgb: 3, 57, 88;
+  --ml-primary-hover: #02293f;
+  --ml-primary-soft: #e7f6fd;
+  --ml-primary-light: #8fd6f2;
+  --ml-link: #0a6e9e;
+  --ml-bg: #ffffff;
+  --ml-surface: #ffffff;
+  --ml-surface-hover: #f3f6f8;
+  --ml-field-bg: #f3f6f8;
+  --ml-line: #e3eaef;
+  --ml-hairline: rgba(3, 57, 88, 0.08);
+  /* Light tints of the four logo colors: one per module (reception, pickups, outgoing, incidents). */
+  --sv-blue-tint: #e7f6fd;
+  --sv-yellow-tint: #fff6e4;
+  --sv-green-tint: #edf7eb;
+  --sv-pink-tint: #fdeaf0;
+  /* Big colored cards (summaries): flat navy, like the logo text. */
+  --ml-brand-gradient: linear-gradient(#033958, #033958);
+  --ml-brand-shadow: none;
 
   /* Mail statuses (background / text) */
-  --ml-status-received-bg: #e7e8f2;
-  --ml-status-received-fg: #3a3b5c;
-  --ml-status-notified-bg: #e2e3fc;
-  --ml-status-notified-fg: #4046c8;
-  --ml-status-reminded-bg: #fbebcb;
-  --ml-status-reminded-fg: #8a5a0b;
-  --ml-status-picked-up-bg: #ddf1e4;
-  --ml-status-picked-up-fg: #22663e;
-  --ml-status-to-return-bg: #f9dede;
-  --ml-status-to-return-fg: #a12c2c;
-  --ml-status-returned-bg: #e7e8f2;
-  --ml-status-returned-fg: #55577a;
+  --ml-status-received-bg: #e6edf2;
+  --ml-status-received-fg: #33536a;
+  --ml-status-notified-bg: #dcf1fb;
+  --ml-status-notified-fg: #0a6e9e;
+  --ml-status-reminded-bg: #fef0d3;
+  --ml-status-reminded-fg: #8a5a00;
+  --ml-status-picked-up-bg: #e3f3e0;
+  --ml-status-picked-up-fg: #2f7a2a;
+  --ml-status-to-return-bg: #fde1e9;
+  --ml-status-to-return-fg: #b8164a;
+  --ml-status-returned-bg: #e6edf2;
+  --ml-status-returned-fg: #4e6878;
 
-  /* Age (reminders) */
-  --ml-age-0: #5b5fef;
-  --ml-age-3: #e0a93b;
-  --ml-age-7: #d68c1e;
-  --ml-age-10: #e2693d;
-  --ml-age-15: #e04848;
+  /* Age (reminders): brand blue, then yellow towards pink */
+  --ml-age-0: #16aee5;
+  --ml-age-3: #fcb332;
+  --ml-age-7: #f7942b;
+  --ml-age-10: #f2643f;
+  --ml-age-15: #ee265d;
 
   /* Glass panel */
-  --ml-glass-bg: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.66) 0%,
-    rgba(255, 255, 255, 0.32) 100%
-  );
-  --ml-glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --ml-dark-panel: linear-gradient(135deg, rgba(28, 28, 60, 0.94) 0%, rgba(20, 20, 43, 0.88) 100%);
-  --ml-indigo-hover: #4a4ed8;
-  --ml-indigo-soft: #d9daff;
-  --ml-success: #2e8b57;
-  --ml-danger: #e04848;
-  --ml-danger-bg: #f9dede;
-  --ml-danger-fg: #a12c2c;
-  --ml-glass-border: rgba(255, 255, 255, 0.75);
-  --ml-glass-blur: blur(28px) saturate(170%);
-  --ml-glass-shadow: 0 18px 44px rgba(20, 20, 43, 0.09);
-  --ml-radius-panel: 28px;
-  --ml-radius-nav: 22px;
-  --ml-radius-field: 14px;
+  /* Panels: flat white cards with a thin line (the "glass" names are kept for the components). */
+  --ml-glass-bg: #ffffff;
+  --ml-glass-inset: 0 0 0 0 transparent;
+  --ml-dark-panel: #033958;
+  --ml-success: #2f7a2a;
+  --ml-danger: #d81b52;
+  --ml-danger-bg: #fde1e9;
+  --ml-danger-fg: #b8164a;
+  --ml-glass-border: #e3eaef;
+  --ml-glass-blur: none;
+  --ml-glass-shadow: 0 1px 2px rgba(3, 57, 88, 0.04);
+  /* Square-ish corners, like the blocks of the logo. */
+  --ml-radius-panel: 8px;
+  --ml-radius-nav: 6px;
+  --ml-radius-field: 6px;
+  --ml-radius-pill: 6px;
 
   /* Layout */
   --ml-max-width: 1400px;
   --ml-page-margin: 20px;
   --ml-gap: 16px;
 
-  /* Typography (fonts loaded in app/layout.tsx) */
-  --ml-font-display: var(--font-bricolage), system-ui, sans-serif;
-  --ml-font-body: var(--font-schibsted), system-ui, sans-serif;
+  /* Typography: Montserrat, the Startup Village font (loaded in app/layout.tsx) */
+  --ml-font-display: var(--font-montserrat), system-ui, sans-serif;
+  --ml-font-body: var(--font-montserrat), system-ui, sans-serif;
 }

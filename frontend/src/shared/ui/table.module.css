@@ -31,15 +31,15 @@
 }
 
 .clickable:hover td {
-  background: rgba(255, 255, 255, 0.4);
+  background: var(--ml-surface-hover);
 }
 
 .selected td {
-  background: rgba(91, 95, 239, 0.09);
+  background: rgba(var(--ml-primary-rgb), 0.09);
 }
 
 .selected:hover td {
-  background: rgba(91, 95, 239, 0.12);
+  background: rgba(var(--ml-primary-rgb), 0.12);
 }
 
 .person {
@@ -91,9 +91,9 @@
   justify-content: center;
   min-width: 32px;
   height: 32px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-radius-pill);
+  background: var(--ml-surface);
   font: 600 13px var(--ml-font-body);
   color: var(--ml-ink);
   cursor: pointer;

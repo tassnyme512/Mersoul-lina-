@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/shared/auth/AuthProvider';
 import { HOME_PAGE } from '@/shared/auth/roles';
 import { Icon } from '@/shared/icons/Icon';
-import { Alert, Button, Field, Panel } from '@/shared/ui';
+import Image from 'next/image';
+import { Alert, Button, Field } from '@/shared/ui';
 import styles from './login.module.css';
 
 /** Login form (US-01): email, password, "stay signed in". */
@@ -43,10 +44,18 @@ export function LoginForm() {
   }
 
   return (
-    <Panel as="form" className={styles.form} onSubmit={submit} noValidate>
+    <form className={styles.form} onSubmit={submit} noValidate>
+      <Image
+        src="/brand/startup-village.png"
+        alt="Startup Village"
+        width={140}
+        height={90}
+        priority
+        className={styles.brandLogo}
+      />
       <div>
-        <h2>Connexion</h2>
-        <p className={styles.subtitle}>Accès réservé au personnel de l&apos;accueil.</p>
+        <h2>Mersoul&apos;lina</h2>
+        <p className={styles.subtitle}>Connectez-vous avec votre compte du personnel.</p>
       </div>
 
       {error && <Alert>{error}</Alert>}
@@ -98,6 +107,6 @@ export function LoginForm() {
         <Icon name="lock" size={13} thickness={2} />
         Connexion chiffrée · actions tracées
       </span>
-    </Panel>
+    </form>
   );
 }

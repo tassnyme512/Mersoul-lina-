@@ -7,8 +7,6 @@ import {
   siteLocations,
   listCarriers,
   type Location,
-  type Member,
-  type Company,
   type Carrier,
 } from '@/services/referenceDataService';
 import { useAuth } from '@/shared/auth/AuthProvider';
@@ -22,11 +20,15 @@ import { PhotoPicker } from './PhotoPicker';
 import { CarrierPicker, HAND_DELIVERED } from './CarrierPicker';
 import { TypePicker } from './TypePicker';
 import { Summary } from './Summary';
+import { WizardSteps } from './WizardSteps';
+import { STEPS } from './steps';
+import { recipientCompany, recipientMissing, recipientName, type Recipient } from './recipient';
 import styles from './reception.module.css';
 
 /**
- * "New mail" screen (REC-01 to REC-09, US-02, US-03).
- * When "Valider et notifier" is clicked:
+ * "New mail" screen (REC-01 to REC-09, US-02, US-03), one step at a time for the counter tablet:
+ * type, carrier, recipient, photos, location. The summary on the right fills in along the way.
+ * When "Valider et notifier" is clicked (last step):
  *   1. the mail is recorded (status RECEIVED, internal number assigned by the server);
  *   2. the photos are uploaded;
  *   3. the mail is validated (status NOTIFIED, QR code created, arrival email queued).
@@ -44,8 +46,7 @@ export function NewMailPage() {
   const [trackingNumber, setNumberTracking] = useState('');
   const [sender, setSender] = useState('');
   const [description, setDescription] = useState('');
-  const [company, setCompany] = useState<Company | null>(null);
-  const [member, setMember] = useState<Member | null>(null);
+  const [recipient, setRecipient] = useState<Recipient | null>(null);
   const [photos, setPhotos] = useState<File[]>([]);
   const [locationId, setLocationId] = useState<string | null>(null);
 
@@ -55,6 +56,7 @@ export function NewMailPage() {
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Mail | null>(null);
   const [done, setDone] = useState<Mail | null>(null);
+  const [current, setCurrent] = useState(0);
 
   useEffect(() => {
     listCarriers()
@@ -74,7 +76,7 @@ export function NewMailPage() {
       <>
         <PageHeader title="Nouveau courrier" />
         <Panel style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <Icon name="building" color="var(--ml-indigo)" />
+          <Icon name="building" color="var(--ml-primary)" />
           Choisissez d&apos;abord un site dans la barre de navigation (Tunis ou La Charguia).
         </Panel>
       </>
@@ -83,44 +85,75 @@ export function NewMailPage() {
 
   const confidential = type === 'DOCUMENT_CONFIDENTIAL' || confidentiality === 'CONFIDENTIAL';
   const trackingRequired = type === 'REGISTERED';
-  const missing = !type
-    ? "Choisissez le type d'envoi."
-    : trackingRequired && !trackingNumber.trim()
-      ? 'Un recommandé exige un numéro de suivi.'
-      : !company
-        ? 'Choisissez la société destinataire.'
-        : !locationId
-          ? "Choisissez l'emplacement de rangement."
-          : null;
+  const company = recipientCompany(recipient);
+
+  // What blocks each step (null: the step is complete).
+  const blocking = [
+    !type ? "Choisissez le type d'envoi." : null,
+    !carrierId
+      ? 'Choisissez le transporteur.'
+      : trackingRequired && !trackingNumber.trim()
+        ? 'Un recommandé exige un numéro de suivi.'
+        : null,
+    recipientMissing(recipient),
+    null,
+    !locationId ? "Choisissez l'emplacement de rangement." : null,
+  ];
+  const missing = blocking.find((message) => message !== null) ?? null;
+  // The steps that can be opened: up to the first incomplete one.
+  const firstIncomplete = blocking.findIndex((message) => message !== null);
+  const reachable = firstIncomplete === -1 ? STEPS.length - 1 : firstIncomplete;
 
   const carrier = carriers.find((t) => t.id === carrierId);
   const location = locations.find((e) => e.id === locationId);
+  const carrierText =
+    carrierId === HAND_DELIVERED
+      ? 'Déposé à la main'
+      : carrier
+        ? `${carrier.name}${trackingNumber.trim() ? ` · ${trackingNumber.trim()}` : ''}`
+        : '—';
+  // "Aucune" only once the photo step has been passed: before, nothing is decided yet.
+  const photoText = photos.length
+    ? `${photos.length} photo${photos.length > 1 ? 's' : ''}`
+    : confidential
+      ? 'Aucune (confidentiel)'
+      : current > 3
+        ? 'Aucune'
+        : '—';
   const rows = [
     {
       label: 'Type',
       value: type
-        ? `${TYPE_APPEARANCE[type].shortLabel} · ${priority === 'URGENT' ? 'urgente' : 'normal'}`
+        ? `${TYPE_APPEARANCE[type].shortLabel} · ${priority === 'URGENT' ? 'urgente' : 'normale'}`
         : '—',
     },
-    {
-      label: 'Transporteur',
-      value: carrierId === HAND_DELIVERED ? 'Déposé à la main' : (carrier?.name ?? '—'),
-    },
+    { label: 'Transporteur', value: carrierText },
     {
       label: 'Pour',
-      value: member ? `${member.firstName} ${member.lastName}` : company ? 'Toute la société' : '—',
+      value: recipientMissing(recipient)
+        ? '—'
+        : `${recipientName(recipient)} · ${company?.companyName ?? ''}`,
     },
-    { label: 'Société', value: company?.companyName ?? '—' },
-    { label: 'Photos', value: confidential ? 'Aucune (confidentiel)' : String(photos.length) },
+    { label: 'Photos', value: photoText },
     { label: 'Emplacement', value: location?.code ?? '—' },
-  ];
-  const recipient = member ? member.firstName : (company?.companyName ?? 'Le destinataire');
+  ].map((row, index) => ({ ...row, color: STEPS[index].color, done: index < current }));
+  const name =
+    recipient?.kind === 'company'
+      ? recipient.company.companyName
+      : recipient?.kind === 'member'
+        ? recipient.member.firstName
+        : recipient?.firstName || 'Le destinataire';
   const help = confidential
-    ? `${recipient} reçoit un email avec son QR code de retrait, sans photo ni description.`
-    : `${recipient} reçoit un email avec la photo et son QR code de retrait.`;
+    ? `${name} reçoit un email avec son QR code de retrait, sans photo ni description.`
+    : `${name} reçoit un email avec la photo et son QR code de retrait.`;
+
+  const lastStep = current === STEPS.length - 1;
+  function next() {
+    if (blocking[current] === null && !lastStep) setCurrent(current + 1);
+  }
 
   async function validate() {
-    if (missing || !type || !company || !locationId || !site) return;
+    if (missing || !type || !company || !recipient || !locationId || !site) return;
     setError(null);
     try {
       let mail = draft;
@@ -136,7 +169,15 @@ export function NewMailPage() {
           sender: sender.trim() || undefined,
           description: confidential ? undefined : description.trim() || undefined,
           companyId: company.id,
-          memberId: member?.id,
+          memberId: recipient.kind === 'member' ? recipient.member.id : undefined,
+          recipient:
+            recipient.kind === 'typed'
+              ? {
+                  email: recipient.email.trim(),
+                  firstName: recipient.firstName.trim(),
+                  lastName: recipient.lastName.trim(),
+                }
+              : undefined,
           locationId,
         });
         setDraft(mail);
@@ -163,13 +204,13 @@ export function NewMailPage() {
     setNumberTracking('');
     setSender('');
     setDescription('');
-    setCompany(null);
-    setMember(null);
+    setRecipient(null);
     setPhotos([]);
     setLocationId(null);
     setDraft(null);
     setDone(null);
     setError(null);
+    setCurrent(0);
   }
 
   if (done) {
@@ -211,54 +252,94 @@ export function NewMailPage() {
   return (
     <>
       <PageHeader
-        title="Nouveau courrier"
-        subtitle={`Cinq étapes, une seule page · site de ${site.name.replace(/^Startup Village\s+/i, '')}`}
+        title="Nouvelle arrivée"
+        subtitle={`Site de ${site.name.replace(/^Startup Village\s+/i, '')} · étape ${current + 1} sur ${STEPS.length}`}
+      />
+      <WizardSteps
+        current={current}
+        values={rows.map((row) => row.value)}
+        reachable={locked ? current : reachable}
+        onOpen={setCurrent}
       />
       <div className={styles.grid}>
-        <fieldset
-          disabled={locked || inProgress !== null}
+        <form
           className={styles.column}
-          style={{ border: 0, padding: 0, margin: 0 }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            next();
+          }}
         >
-          <TypePicker
-            type={type}
-            priority={priority}
-            confidentiality={confidentiality}
-            onType={(value) => {
-              setType(value);
-              if (value === 'DOCUMENT_CONFIDENTIAL') setConfidentiality('CONFIDENTIAL');
-            }}
-            onPriority={setPriority}
-            onConfidentiality={setConfidentiality}
-          />
-          <CarrierPicker
-            carriers={carriers}
-            carrierId={carrierId}
-            trackingNumber={trackingNumber}
-            trackingRequired={trackingRequired}
-            sender={sender}
-            description={description}
-            confidential={confidential}
-            onSender={setSender}
-            onDescription={setDescription}
-            onCarrier={setCarrierId}
-            onNumberTracking={setNumberTracking}
-          />
-          <RecipientPicker
-            siteId={site.id}
-            company={company}
-            memberId={member?.id ?? null}
-            onCompany={setCompany}
-            onMember={setMember}
-          />
-          <PhotoPicker photos={photos} confidential={confidential} onChange={setPhotos} />
-          <LocationPicker locations={locations} locationId={locationId} onChange={setLocationId} />
-        </fieldset>
+          <fieldset
+            disabled={locked || inProgress !== null}
+            style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
+          >
+            {current === 0 && (
+              <TypePicker
+                type={type}
+                priority={priority}
+                confidentiality={confidentiality}
+                onType={(value) => {
+                  setType(value);
+                  if (value === 'DOCUMENT_CONFIDENTIAL') setConfidentiality('CONFIDENTIAL');
+                }}
+                onPriority={setPriority}
+                onConfidentiality={setConfidentiality}
+              />
+            )}
+            {current === 1 && (
+              <CarrierPicker
+                carriers={carriers}
+                carrierId={carrierId}
+                trackingNumber={trackingNumber}
+                trackingRequired={trackingRequired}
+                sender={sender}
+                description={description}
+                confidential={confidential}
+                onSender={setSender}
+                onDescription={setDescription}
+                onCarrier={setCarrierId}
+                onNumberTracking={setNumberTracking}
+              />
+            )}
+            {current === 2 && (
+              <RecipientPicker siteId={site.id} recipient={recipient} onChange={setRecipient} />
+            )}
+            {current === 3 && (
+              <PhotoPicker photos={photos} confidential={confidential} onChange={setPhotos} />
+            )}
+            {current === 4 && (
+              <LocationPicker
+                locations={locations}
+                locationId={locationId}
+                onChange={setLocationId}
+              />
+            )}
+          </fieldset>
+
+          <div className={styles.wizardNav}>
+            <Button
+              type="button"
+              onClick={() => setCurrent(current - 1)}
+              disabled={current === 0 || locked}
+              className={current === 0 ? styles.hidden : undefined}
+            >
+              Retour
+            </Button>
+            {blocking[current] && <span className={styles.blocking}>{blocking[current]}</span>}
+            {!lastStep && (
+              <Button variant="primary" type="submit" disabled={blocking[current] !== null}>
+                Suivant : {STEPS[current + 1].label.toLowerCase()}
+                <Icon name="send" size={16} />
+              </Button>
+            )}
+          </div>
+        </form>
 
         <Summary
           siteCode={site.code}
           rows={rows}
           ready={missing === null}
+          final={lastStep}
           missing={locked ? null : missing}
           inProgress={inProgress}
           error={error}

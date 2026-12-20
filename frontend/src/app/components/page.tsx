@@ -126,7 +126,7 @@ export default function Page() {
         <h2 style={{ fontSize: 19 }}>Étiquettes, interrupteur, compteur, fenêtre</h2>
         <div style={section}>
           <Tag tone="neutral">Réceptionniste</Tag>
-          <Tag tone="indigo">Bureau privé</Tag>
+          <Tag tone="blue">Bureau privé</Tag>
           <Tag tone="solid">Super administrateur</Tag>
           <Tag tone="mint">Open space</Tag>
           <Tag tone="sand">Domiciliation</Tag>

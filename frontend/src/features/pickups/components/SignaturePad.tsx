@@ -44,7 +44,7 @@ export const SignaturePad = forwardRef<SignaturePadRef, { onChange: (signed: boo
         context.lineCap = 'round';
         context.lineJoin = 'round';
         context.lineWidth = 2.6;
-        context.strokeStyle = '#14142b';
+        context.strokeStyle = '#033958';
       }
     }, []);
 

@@ -4,7 +4,7 @@ import type { TagTone } from '@/shared/ui';
 /** Color of the role label (Team screen). */
 export const ROLE_TONES: Record<Role, TagTone> = {
   SUPER_ADMIN: 'solid',
-  MANAGER: 'indigo',
+  MANAGER: 'blue',
   RECEPTIONIST: 'neutral',
 };
 

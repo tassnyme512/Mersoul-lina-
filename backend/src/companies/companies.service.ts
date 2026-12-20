@@ -34,7 +34,8 @@ export class CompaniesService {
     const [rows, total] = await Promise.all([
       this.prisma.company.findMany({
         where,
-        orderBy: { companyName: 'asc' },
+        // The site's own team first, then the clients in alphabetical order.
+        orderBy: [{ isHost: 'desc' }, { companyName: 'asc' }],
         skip,
         take,
         // Active members and mail still waiting at the front desk (companies screen).

@@ -39,22 +39,26 @@ export function LocationPicker({ locations, locationId, onChange }: LocationPick
               onClick={() => onChange(location.id)}
             >
               <span className={styles.locationHead}>
+                <Icon name="pin" size={18} />
                 {location.code}
-                <small>
-                  {location.occupancy}/{location.capacity}
-                </small>
               </span>
+              <small className={styles.locationLabel}>{location.label}</small>
+              <small className={styles.locationCount}>
+                {full ? 'Plein' : `${location.occupancy}/${location.capacity} occupés`}
+              </small>
               <span className={styles.gauge}>
-                <i style={{ width: `${rate}%` }} />
+                <i style={{ width: `${rate}%` }} data-high={rate > 80 || undefined} />
               </span>
+              {suggestion?.id === location.id && <span className={styles.suggested}>Suggéré</span>}
             </button>
           );
         })}
       </div>
       {suggestion && (
         <div className={styles.note}>
-          <Icon name="star" size={15} color="var(--ml-indigo)" />
-          {suggestion.code} suggéré : c&apos;est l&apos;emplacement qui a le plus de place libre.
+          <Icon name="star" size={15} color="var(--ml-primary)" />
+          {suggestion.code} est suggéré : c&apos;est l&apos;emplacement qui a le plus de place
+          libre.
         </div>
       )}
     </Step>

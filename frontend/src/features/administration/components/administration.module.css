@@ -8,14 +8,14 @@
   align-self: flex-start;
   padding: 5px;
   border: 1px solid var(--ml-glass-border);
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.55);
+  border-radius: var(--ml-radius-pill);
+  background: var(--ml-surface);
   backdrop-filter: var(--ml-glass-blur);
 }
 
 .tab {
   padding: 9px 16px;
-  border-radius: 99px;
+  border-radius: var(--ml-radius-pill);
   font: 500 14px var(--ml-font-body);
   color: var(--ml-text-on-glass);
   text-decoration: none;
@@ -23,11 +23,11 @@
 }
 
 .tab:hover {
-  background: rgba(255, 255, 255, 0.75);
+  background: var(--ml-surface-hover);
 }
 
 .tab[aria-current='page'] {
-  background: var(--ml-indigo);
+  background: var(--ml-primary);
   color: #ffffff;
 }
 
@@ -55,8 +55,8 @@
 
 .counter {
   padding: 3px 10px;
-  border-radius: 99px;
-  background: rgba(20, 20, 43, 0.06);
+  border-radius: var(--ml-radius-pill);
+  background: rgba(var(--ml-ink-rgb), 0.06);
   font-size: 12.5px;
   font-weight: 600;
   color: var(--ml-text-on-glass);
@@ -199,12 +199,12 @@
 }
 
 .yes {
-  background: var(--ml-indigo);
+  background: var(--ml-primary);
   color: #ffffff;
 }
 
 .no {
-  background: rgba(20, 20, 43, 0.07);
+  background: rgba(var(--ml-ink-rgb), 0.07);
 }
 
 /* ── Sites and delays ─────────────────────────── */
@@ -238,7 +238,7 @@
 
 .siteCard[aria-pressed='true'] {
   border-color: var(--ml-ink);
-  background: linear-gradient(140deg, #4347d6 0%, var(--ml-indigo) 60%, #6d70f3 100%);
+  background: var(--ml-brand-gradient);
   color: #ffffff;
 }
 
@@ -340,7 +340,7 @@
   margin: 0;
   padding: 13px 16px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--ml-surface);
   font-size: 14px;
   color: var(--ml-text-on-glass);
 }
@@ -370,9 +370,9 @@
   flex-direction: column;
   gap: 6px;
   padding: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--ml-line);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--ml-surface);
 }
 
 .locationHead {
@@ -404,15 +404,15 @@
 .fillBar {
   height: 6px;
   margin: 4px 0;
-  border-radius: 99px;
-  background: rgba(20, 20, 43, 0.08);
+  border-radius: var(--ml-radius-pill);
+  background: rgba(var(--ml-ink-rgb), 0.08);
   overflow: hidden;
 }
 
 .fillBar span {
   display: block;
   height: 100%;
-  border-radius: 99px;
+  border-radius: var(--ml-radius-pill);
 }
 
 .locationFoot {
@@ -434,7 +434,7 @@
   height: 32px;
   border: 0;
   border-radius: 50%;
-  background: var(--ml-indigo);
+  background: var(--ml-primary);
   color: #ffffff;
   cursor: pointer;
 }
@@ -446,7 +446,7 @@
   justify-content: center;
   gap: 8px;
   min-height: 120px;
-  border: 1.5px dashed rgba(20, 20, 43, 0.2);
+  border: 1.5px dashed rgba(var(--ml-ink-rgb), 0.2);
   border-radius: 18px;
   background: transparent;
   font: 600 14px var(--ml-font-body);
@@ -455,7 +455,7 @@
 }
 
 .addLocation:hover {
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--ml-surface-hover);
 }
 
 .inlineStepper {
@@ -483,7 +483,7 @@
   gap: 12px;
   padding: 16px;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--ml-surface);
 }
 
 @media (max-width: 1100px) {

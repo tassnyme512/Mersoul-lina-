@@ -22,7 +22,7 @@ export function Field({ label, icon, right, suffix, error, className = '', ...pr
         <label htmlFor={id}>{label}</label>
         {right}
       </div>
-      <div className={styles.input}>
+      <div className={styles.inputWrap}>
         {icon && <Icon name={icon} size={18} color="var(--ml-text-secondary)" />}
         <input
           id={id}

@@ -58,7 +58,7 @@ export function TodoRow({
   principal = false,
 }: {
   icon: IconName;
-  tone: 'danger' | 'attention' | 'indigo';
+  tone: 'danger' | 'attention' | 'blue';
   text: ReactNode;
   subText?: string;
   action: string;

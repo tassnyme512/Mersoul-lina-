@@ -15,6 +15,8 @@ export interface Company {
   email: string;
   officeNumber: string | null;
   contractType: ContractType;
+  /** The Startup Village team of the site (staff, manager). */
+  isHost: boolean;
 }
 
 export interface Member {
@@ -45,6 +47,17 @@ export interface Carrier {
 export function searchCompanies(siteId: string, search: string) {
   const settings = new URLSearchParams({ siteId, search, size: '8' });
   return api<Page<Company>>(`/companies?${settings}`);
+}
+
+/** A member found by the front desk, with their company. */
+export interface MemberWithCompany extends Member {
+  company: { id: string; companyName: string; isHost: boolean };
+}
+
+/** Search of a person on the whole site, by name or email (reception, step 3). */
+export function searchMembers(siteId: string, search: string) {
+  const settings = new URLSearchParams({ siteId, search, size: '6' });
+  return api<Page<MemberWithCompany>>(`/members?${settings}`);
 }
 
 export function companyMembers(companyId: string) {
