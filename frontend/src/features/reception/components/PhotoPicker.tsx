@@ -21,7 +21,7 @@ export function PhotoPicker({ photos, confidential, onChange }: PhotoPickerProps
 
   if (confidential) {
     return (
-      <Step number={4} title="Photos de l'envoi">
+      <Step number={4} title="Photos du courrier">
         <div className={styles.note} style={{ marginTop: 0 }}>
           <Icon name="lock" size={16} />
           Document confidentiel : aucune photo n&apos;est prise ni envoyée.
@@ -36,7 +36,11 @@ export function PhotoPicker({ photos, confidential, onChange }: PhotoPickerProps
   }
 
   return (
-    <Step number={4} title="Photos de l'envoi" help={`${photos.length}/${MAX_PHOTOS}`}>
+    <Step
+      number={4}
+      title="Photos du courrier"
+      help={`${photos.length}/${MAX_PHOTOS} · facultatif`}
+    >
       <div className={styles.photos}>
         {photos.map((photo, index) => (
           <div key={`${photo.name}-${index}`} className={styles.thumbnail}>

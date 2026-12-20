@@ -4,7 +4,7 @@ import styles from './companies.module.css';
 
 /** Color of the contract label: private office, open space, domiciliation. */
 export const CONTRACT_TONES: Record<ContractType, TagTone> = {
-  PRIVATE_OFFICE: 'indigo',
+  PRIVATE_OFFICE: 'blue',
   OPEN_SPACE: 'mint',
   DOMICILIATION: 'sand',
 };

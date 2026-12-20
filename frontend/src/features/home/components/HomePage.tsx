@@ -1,22 +1,31 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { latestMails, todaySummary, type Mail, type Today } from '@/services/mailsService';
 import { mailsToHandOver, type MailToHandOver } from '@/services/pickupsService';
 import { useAuth } from '@/shared/auth/AuthProvider';
 import { useSite } from '@/shared/auth/SiteProvider';
-import { Icon, type IconName } from '@/shared/icons/Icon';
-import { Age, Alert, Avatar, MailTypeIcon, Panel, StatusBadge, TYPE_APPEARANCE } from '@/shared/ui';
-import table from '@/shared/ui/table.module.css';
+import {
+  Alert,
+  daysSince,
+  DamagedParcelIllustration,
+  EnvelopeIllustration,
+  LogoBlocks,
+  ParcelIllustration,
+  QrIllustration,
+  StatusBadge,
+  TYPE_APPEARANCE,
+} from '@/shared/ui';
+import { AgeRing } from './AgeRing';
+import { WaitingDonut, type WaitingSlice } from './WaitingDonut';
 import styles from './home.module.css';
 
 const LONG_DATE = new Intl.DateTimeFormat('fr-FR', {
   weekday: 'long',
   day: 'numeric',
   month: 'long',
-  year: 'numeric',
 });
 const HOUR = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
 
@@ -47,13 +56,27 @@ function groupByRecipient(mails: MailToHandOver[]): Expected[] {
   );
 }
 
+/** Waiting mail split by age, with the colors of the reminder levels (DESIGN.md §2). */
+function waitingSlices(mails: MailToHandOver[]): WaitingSlice[] {
+  const slices: WaitingSlice[] = [
+    { label: '15 jours et plus', color: 'var(--ml-age-15)', count: 0 },
+    { label: '10 à 14 jours', color: 'var(--ml-age-7)', count: 0 },
+    { label: '3 à 9 jours', color: 'var(--ml-age-3)', count: 0 },
+    { label: '0 à 2 jours', color: 'var(--ml-age-0)', count: 0 },
+  ];
+  for (const mail of mails) {
+    const days = daysSince(mail.receivedAt);
+    slices[days >= 15 ? 0 : days >= 10 ? 1 : days >= 3 ? 2 : 3].count++;
+  }
+  return slices;
+}
+
 const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`;
 
-/** "Accueil" screen of the receptionist: the day at the front desk at a glance. */
+/** "Accueil" screen of the receptionist: a mosaic of the day at the front desk. */
 export function HomePage() {
   const { user } = useAuth();
   const { selectedSite } = useSite();
-  const router = useRouter();
   const siteId = selectedSite === 'all' ? undefined : selectedSite;
   const siteName = user?.sites
     .find((s) => s.id === siteId)
@@ -67,7 +90,7 @@ export function HomePage() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([todaySummary(siteId), mailsToHandOver({ siteId }), latestMails(siteId)])
+    Promise.all([todaySummary(siteId), mailsToHandOver({ siteId }), latestMails(siteId, 4)])
       .then(([day, toHandOver, page]) => {
         if (cancelled) return;
         setSummary(day);
@@ -81,217 +104,169 @@ export function HomePage() {
   }, [siteId]);
 
   const expected = waiting ? groupByRecipient(waiting) : [];
-  const received = summary?.received;
-  const detail = received
-    ? (['PARCEL', 'REGISTERED', 'DOCUMENT_CONFIDENTIAL'] as const)
-        .filter((type) => received.byType[type] > 0)
-        .map((type) => `${received.byType[type]} ${TYPE_APPEARANCE[type].shortLabel.toLowerCase()}`)
-        .join(', ')
-    : '';
-
-  const actions: {
-    href: '/reception' | '/pickups' | '/outgoing' | '/incidents';
-    icon: IconName;
-    title: string;
-    text: string;
-    main?: boolean;
-  }[] = [
-    {
-      href: '/reception',
-      icon: 'plus',
-      title: 'Enregistrer une arrivée',
-      text: 'Photo, transporteur, emplacement',
-      main: true,
-    },
-    { href: '/pickups', icon: 'scan', title: 'Scanner un QR code', text: 'Remise au comptoir' },
-    {
-      href: '/outgoing',
-      icon: 'send',
-      title: 'Courrier sortant',
-      text: summary
-        ? summary.outgoingToPrepare
-          ? `${plural(summary.outgoingToPrepare, 'envoi')} à préparer`
-          : 'Aucun envoi à préparer'
-        : '…',
-    },
-    {
-      href: '/incidents',
-      icon: 'alert',
-      title: 'Déclarer un incident',
-      text: summary?.openIncidents
-        ? `${plural(summary.openIncidents, 'incident')} en cours`
-        : 'Endommagé, perdu, mauvais destinataire',
-    },
-  ];
+  const figure = (value: number | undefined) => value ?? '…';
 
   return (
     <>
-      <div className={styles.header}>
-        <h1>Bonjour {user?.firstName}</h1>
-        <p>
-          Accueil{siteName ? ` de ${siteName}` : ''} · {LONG_DATE.format(today)}
-        </p>
-      </div>
-
       {error && <Alert>{error}</Alert>}
 
-      <div className={styles.layout}>
-        <div className={styles.left}>
-          <div className={styles.actions}>
-            {actions.map((action) => (
-              <Link
-                key={action.href}
-                href={action.href}
-                className={`${styles.action} ${action.main ? styles.mainAction : ''}`}
-              >
-                <span className={styles.actionIcon}>
-                  <Icon name={action.icon} size={22} />
+      <div className={styles.mosaic}>
+        {/* Photo of the space, greeting and the day's figures */}
+        <section className={styles.hero}>
+          <Image
+            src="/brand/cothinking.jpg"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 1100px) 100vw, 50vw"
+            className={styles.heroPhoto}
+          />
+          <div className={styles.heroContent}>
+            <LogoBlocks size={16} />
+            <div>
+              <h1>Bonjour {user?.firstName}</h1>
+              <p className={styles.date}>
+                Accueil{siteName ? ` de ${siteName}` : ''} · {LONG_DATE.format(today)}
+              </p>
+            </div>
+            <div className={styles.heroFigures}>
+              <span>
+                <b>{figure(summary?.received.total)}</b> arrivées
+              </span>
+              <span>
+                <b>{figure(summary?.pickedUp.total)}</b> remis
+              </span>
+              <span>
+                <b>{figure(summary?.pending.total)}</b> en attente
+              </span>
+              <Link href="/incidents" className={styles.incidentChip}>
+                <DamagedParcelIllustration size={48} />
+                <span>
+                  <b>{plural(summary?.openIncidents ?? 0, 'incident')}</b>
+                  <small>Déclarer ou voir</small>
                 </span>
-                <span className={styles.actionText}>
-                  <b>{action.title}</b>
-                  <small>{action.text}</small>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <Link href="/reception" className={`${styles.tile} ${styles.blue}`}>
+          <span className={styles.tileTitle}>
+            <i />
+            Nouvelle arrivée
+          </span>
+          <span className={styles.tileArt}>
+            <ParcelIllustration size={130} />
+          </span>
+          <span className={styles.tileFigure}>
+            <b>+</b>
+            <small>5 étapes, pas à pas</small>
+          </span>
+        </Link>
+
+        <Link href="/pickups" className={`${styles.tile} ${styles.yellow}`}>
+          <span className={styles.tileTitle}>
+            <i />
+            Scanner un QR code
+          </span>
+          <span className={styles.tileArt}>
+            <QrIllustration size={120} />
+          </span>
+          <span className={styles.tileFigure}>
+            <b>{waiting ? expected.length : '…'}</b>
+            <small>{expected.length === 1 ? 'personne attendue' : 'personnes attendues'}</small>
+          </span>
+        </Link>
+
+        {/* Waiting time of the mail still at the front desk */}
+        <section className={styles.card}>
+          <h2>Temps d&apos;attente</h2>
+          <WaitingDonut slices={waitingSlices(waiting ?? [])} total={waiting?.length} />
+        </section>
+
+        {/* People to serve, the ring fills up until the return delay (J+15) */}
+        <section className={styles.toHandOver} aria-label="À remettre">
+          <div className={styles.toHandOverHead}>
+            <h2>À remettre</h2>
+            <span>
+              {waiting
+                ? `${plural(expected.length, 'personne')} · ${plural(waiting.length, 'courrier')}`
+                : '…'}
+            </span>
+          </div>
+          <div className={styles.people}>
+            {expected.slice(0, 8).map((person) => (
+              <Link key={person.key} href="/pickups" className={styles.person}>
+                <AgeRing
+                  firstName={person.firstName}
+                  lastName={person.lastName}
+                  days={daysSince(person.mails[0].receivedAt)}
+                />
+                <small>
+                  {person.firstName} {person.lastName.charAt(0)}
+                  {person.lastName ? '.' : ''}
+                </small>
+              </Link>
+            ))}
+            {waiting && expected.length === 0 && (
+              <p className={styles.nobody}>Personne n&apos;est attendu : tout a été remis.</p>
+            )}
+          </div>
+        </section>
+
+        <Link href="/outgoing" className={`${styles.tile} ${styles.green}`}>
+          <span className={styles.tileTitle}>
+            <i />
+            Courrier sortant
+          </span>
+          <span className={styles.tileArt}>
+            <EnvelopeIllustration size={118} leaving />
+          </span>
+          <span className={styles.tileFigure}>
+            <b>{figure(summary?.outgoingToPrepare)}</b>
+            <small>
+              {summary?.outgoingToPrepare === 1 ? 'envoi à préparer' : 'envois à préparer'}
+            </small>
+          </span>
+        </Link>
+
+        {/* Last arrivals, as illustrated cards */}
+        <section className={styles.latest}>
+          <div className={styles.latestHead}>
+            <h2>Dernières arrivées</h2>
+            <Link href="/mails">Tout voir</Link>
+          </div>
+          <div className={styles.latestCards}>
+            {latest?.map((mail) => (
+              <Link key={mail.id} href={`/mails/${mail.id}`} className={styles.mailCard}>
+                {mail.type === 'PARCEL' || mail.type === 'GIFT' ? (
+                  <ParcelIllustration size={64} />
+                ) : (
+                  <EnvelopeIllustration
+                    size={64}
+                    stamp={mail.type === 'LETTER' ? '#16AEE5' : '#EE265D'}
+                  />
+                )}
+                <span className={styles.mailText}>
+                  <b>
+                    {mail.member
+                      ? `${mail.member.firstName} ${mail.member.lastName}`
+                      : mail.company.companyName}
+                  </b>
+                  <small>
+                    {TYPE_APPEARANCE[mail.type].shortLabel} · {mail.location.code} ·{' '}
+                    {HOUR.format(new Date(mail.receivedAt))}
+                  </small>
+                  <StatusBadge status={mail.status} />
                 </span>
               </Link>
             ))}
-          </div>
-
-          <div className={styles.figures}>
-            <Panel className={styles.figure}>
-              <small>Arrivées aujourd&apos;hui</small>
-              <p>
-                <b>{received?.total ?? '…'}</b> courriers
-              </p>
-              <span>{detail ? `dont ${detail}` : 'Aucun colis ni recommandé'}</span>
-            </Panel>
-            <Panel className={styles.figure}>
-              <small>Remis aujourd&apos;hui</small>
-              <p>
-                <b>{summary?.pickedUp.total ?? '…'}</b> courriers
-              </p>
-              <span>
-                {summary?.pickedUp.averageHours != null
-                  ? `temps moyen ${summary.pickedUp.averageHours} h`
-                  : 'Aucune remise pour le moment'}
-              </span>
-            </Panel>
-            <Panel className={styles.figure}>
-              <small>En attente</small>
-              <p>
-                <b>{summary?.pending.total ?? '…'}</b> courriers
-              </p>
-              <span>{summary ? `dont ${summary.pending.over7Days} de plus de 7 jours` : ''}</span>
-            </Panel>
-          </div>
-        </div>
-
-        <section className={styles.toHandOver} aria-label="À remettre">
-          <small>À remettre</small>
-          <p className={styles.bigFigure}>
-            <b>{waiting ? expected.length : '…'}</b>
-            <span>
-              {expected.length === 1 ? 'personne attendue' : 'personnes attendues'} ·{' '}
-              {plural(waiting?.length ?? 0, 'courrier')}
-            </span>
-          </p>
-          <ul>
-            {expected.slice(0, 4).map((person) => {
-              const first = person.mails[0];
-              return (
-                <li key={person.key}>
-                  <Avatar firstName={person.firstName} lastName={person.lastName || ' '} />
-                  <div>
-                    <b>
-                      {person.firstName} {person.lastName}
-                    </b>
-                    <small>
-                      {person.mails.length > 1
-                        ? `${person.mails.length} courriers · ${first.company.companyName}`
-                        : `${TYPE_APPEARANCE[first.type].shortLabel} · ${first.location.code} · ${first.internalNumber.slice(-4)}`}
-                    </small>
-                  </div>
-                  <span className={styles.since}>
-                    <Age receivedAt={first.receivedAt} />
-                  </span>
-                </li>
-              );
-            })}
-            {waiting && expected.length === 0 && (
-              <li className={styles.nobody}>Personne n&apos;est attendu : tout a été remis.</li>
+            {latest?.length === 0 && (
+              <p className={styles.nobody}>Aucun courrier pour le moment.</p>
             )}
-          </ul>
-          <Link href="/pickups" className={styles.scanButton}>
-            <Icon name="scan" size={16} />
-            Scanner un QR code
-          </Link>
+          </div>
         </section>
       </div>
-
-      <Panel className={styles.latest}>
-        <div className={styles.latestHead}>
-          <h2>Dernières arrivées</h2>
-          <Link href="/mails">Tout voir</Link>
-        </div>
-        <div className={styles.scroll}>
-          <table className={table.table}>
-            <thead>
-              <tr>
-                <th>Numéro</th>
-                <th>Destinataire</th>
-                <th>Type</th>
-                <th>Emplacement</th>
-                <th>Heure</th>
-                <th>Statut</th>
-              </tr>
-            </thead>
-            <tbody>
-              {latest?.map((mail) => (
-                <tr
-                  key={mail.id}
-                  className={table.clickable}
-                  onClick={() => router.push(`/mails/${mail.id}`)}
-                >
-                  <td>
-                    <Link href={`/mails/${mail.id}`} className={styles.number}>
-                      {mail.internalNumber}
-                    </Link>
-                  </td>
-                  <td>
-                    <div className={table.person}>
-                      {mail.member ? (
-                        <Avatar firstName={mail.member.firstName} lastName={mail.member.lastName} />
-                      ) : (
-                        <Avatar firstName={mail.company.companyName} lastName=" " />
-                      )}
-                      <b>
-                        {mail.member
-                          ? `${mail.member.firstName} ${mail.member.lastName}`
-                          : mail.company.companyName}
-                      </b>
-                    </div>
-                  </td>
-                  <td>
-                    <span className={styles.type}>
-                      <MailTypeIcon type={mail.type} />
-                      {TYPE_APPEARANCE[mail.type].shortLabel}
-                    </span>
-                  </td>
-                  <td>
-                    <span className={styles.location}>
-                      <Icon name="pin" size={13} />
-                      {mail.location.code}
-                    </span>
-                  </td>
-                  <td>{HOUR.format(new Date(mail.receivedAt))}</td>
-                  <td>
-                    <StatusBadge status={mail.status} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {latest?.length === 0 && <div className={table.empty}>Aucun courrier pour le moment.</div>}
-      </Panel>
     </>
   );
 }

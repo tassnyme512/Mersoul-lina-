@@ -31,7 +31,7 @@ export const entityLabel = (entity: string) => ENTITIES[entity] ?? entity;
 /** Label and color of each action. */
 const ACTIONS: Record<string, { label: string; tone: TagTone }> = {
   CREATION: { label: 'Création', tone: 'mint' },
-  UPDATE: { label: 'Modification', tone: 'indigo' },
+  UPDATE: { label: 'Modification', tone: 'blue' },
   DELETION: { label: 'Désactivation', tone: 'red' },
   VALIDATION: { label: 'Validation', tone: 'mint' },
   PHOTOS_ADDED: { label: 'Photos ajoutées', tone: 'neutral' },
@@ -40,16 +40,20 @@ const ACTIONS: Record<string, { label: string; tone: TagTone }> = {
   RESET_REQUESTED: { label: 'Mot de passe oublié', tone: 'neutral' },
   PASSWORD_RESET: { label: 'Nouveau mot de passe', tone: 'neutral' },
   PASSWORD_CHANGED: { label: 'Mot de passe changé', tone: 'neutral' },
-  INVITATION_SENT: { label: 'Invitation', tone: 'indigo' },
+  INVITATION_SENT: { label: 'Invitation', tone: 'blue' },
   REMINDERS_RUN: { label: 'Relances du matin', tone: 'sand' },
   MANUAL_REMINDER: { label: 'Relance manuelle', tone: 'sand' },
   RETURN_VALIDATION: { label: 'Retour validé', tone: 'red' },
   RETURN_POSTPONED: { label: 'Retour reporté', tone: 'sand' },
-  RESEND: { label: "Renvoi d'email", tone: 'indigo' },
+  RESEND: { label: "Renvoi d'email", tone: 'blue' },
   INCIDENT_RESOLVED: { label: 'Incident résolu', tone: 'mint' },
   FILES_ADDED: { label: 'Pièces jointes', tone: 'neutral' },
-  SENT: { label: 'Envoyé', tone: 'indigo' },
+  SENT: { label: 'Envoyé', tone: 'blue' },
   DELIVERED: { label: 'Livré', tone: 'mint' },
+  // A recipient typed at the front desk (reception, step 3).
+  MEMBER_CREATED: { label: 'Destinataire ajouté', tone: 'mint' },
+  MEMBER_MOVED: { label: 'Changement de société', tone: 'sand' },
+  MEMBER_REACTIVATED: { label: 'Destinataire réactivé', tone: 'blue' },
 };
 
 export function actionLabel(entry: AuditEntry): { label: string; tone: TagTone } {
@@ -58,7 +62,7 @@ export function actionLabel(entry: AuditEntry): { label: string; tone: TagTone }
     return { label: 'Correction', tone: 'sand' };
   }
   if (entry.entity === 'Pickup' && entry.action === 'CREATION') {
-    return { label: 'Remise', tone: 'indigo' };
+    return { label: 'Remise', tone: 'blue' };
   }
   if (entry.entity === 'Incident' && entry.action === 'CREATION') {
     return { label: 'Incident déclaré', tone: 'sand' };

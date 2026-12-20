@@ -38,8 +38,8 @@ const LONG_DATE = new Intl.DateTimeFormat('fr-FR', {
 
 /** Status colors: the same cues as the badges and the age. */
 export const STATUS_PARTS = [
-  { key: 'RECEIVED', label: 'Reçu', color: 'var(--ml-lavender)' },
-  { key: 'NOTIFIED', label: 'Notifié', color: 'var(--ml-indigo)' },
+  { key: 'RECEIVED', label: 'Reçu', color: 'var(--ml-primary-light)' },
+  { key: 'NOTIFIED', label: 'Notifié', color: 'var(--ml-primary)' },
   { key: 'REMINDED', label: 'Relancé', color: 'var(--ml-age-3)' },
   { key: 'TO_RETURN', label: 'À retourner', color: 'var(--ml-age-15)' },
 ] as const;
@@ -99,13 +99,13 @@ export function DashboardPage({ siteId }: { siteId: string }) {
           key: '24',
           label: 'Sous 24 h',
           value: i.pickup.within24hShare ?? 0,
-          color: 'var(--ml-indigo)',
+          color: 'var(--ml-primary)',
         },
         {
           key: '48',
           label: 'De 24 à 48 h',
           value: (i.pickup.within48hShare ?? 0) - (i.pickup.within24hShare ?? 0),
-          color: 'var(--ml-lavender)',
+          color: 'var(--ml-primary-light)',
         },
         {
           key: 'plus',
@@ -245,8 +245,8 @@ export function DashboardPage({ siteId }: { siteId: string }) {
                 {
                   key: 'total',
                   label: 'Reçus',
-                  color: 'var(--ml-indigo)',
-                  softColor: '#c9cbf2',
+                  color: 'var(--ml-primary)',
+                  softColor: '#a8ddf3',
                 },
               ]}
               value={(index) => days[index].total}
@@ -285,7 +285,7 @@ export function DashboardPage({ siteId }: { siteId: string }) {
             />
             <TodoRow
               icon="email"
-              tone="indigo"
+              tone="blue"
               text={
                 <>
                   <b>{i?.toHandle.failedEmails ?? 0}</b> email

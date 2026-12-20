@@ -6,9 +6,9 @@ import styles from './ui.module.css';
 const COLORS: Record<MailStatus, string> = {
   RECEIVED: 'received',
   NOTIFIED: 'notified',
-  REMINDED: 'reminder',
-  PICKED_UP: 'pickedUp',
-  TO_RETURN: 'a-retourner',
+  REMINDED: 'reminded',
+  PICKED_UP: 'picked-up',
+  TO_RETURN: 'to-return',
   RETURNED: 'returned',
 };
 

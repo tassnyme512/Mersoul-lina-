@@ -18,3 +18,10 @@ export { Switch } from './Switch';
 export { Stepper } from './Stepper';
 export { Tag, type TagTone } from './Tag';
 export { Pagination } from './Pagination';
+export {
+  ParcelIllustration,
+  EnvelopeIllustration,
+  QrIllustration,
+  DamagedParcelIllustration,
+  LogoBlocks,
+} from './Illustrations';

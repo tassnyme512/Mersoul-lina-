@@ -6,11 +6,11 @@ export const TYPE_APPEARANCE: Record<
   MailType,
   { icon: IconName; color: string; shortLabel: string }
 > = {
-  LETTER: { icon: 'letter', color: '#5B5FEF', shortLabel: 'Lettre' },
-  PARCEL: { icon: 'parcel', color: '#5B5FEF', shortLabel: 'Colis' },
-  REGISTERED: { icon: 'registered', color: '#E04848', shortLabel: 'Recommandé' },
-  GIFT: { icon: 'gift', color: '#D68C1E', shortLabel: 'Cadeau' },
-  DOCUMENT_CONFIDENTIAL: { icon: 'lock', color: '#14142B', shortLabel: 'Confidentiel' },
+  LETTER: { icon: 'letter', color: '#0A7CB0', shortLabel: 'Lettre' },
+  PARCEL: { icon: 'parcel', color: '#0A7CB0', shortLabel: 'Colis' },
+  REGISTERED: { icon: 'registered', color: '#D81B52', shortLabel: 'Recommandé' },
+  GIFT: { icon: 'gift', color: '#D98E04', shortLabel: 'Cadeau' },
+  DOCUMENT_CONFIDENTIAL: { icon: 'lock', color: '#033958', shortLabel: 'Confidentiel' },
 };
 
 export function MailTypeIcon({ type, size = 16 }: { type: MailType; size?: number }) {

@@ -116,7 +116,7 @@ export function ProfilePage() {
                   {user.firstName} {user.lastName}
                 </h2>
                 <div className={styles.tags}>
-                  <Tag tone={user.role === 'SUPER_ADMIN' ? 'solid' : 'indigo'}>
+                  <Tag tone={user.role === 'SUPER_ADMIN' ? 'solid' : 'blue'}>
                     {ROLE_LABELS[user.role]}
                   </Tag>
                   {allSites ? (

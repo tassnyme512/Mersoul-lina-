@@ -1,24 +1,34 @@
 import type { ReactNode } from 'react';
-import { Panel } from '@/shared/ui';
+import { STEPS } from './steps';
 import styles from './reception.module.css';
 
 interface StepProps {
+  /** 1 to 5. */
   number: number;
+  /** The question of the step, e.g. "Quel type de courrier ?". */
   title: string;
   help?: string;
   children: ReactNode;
 }
 
-/** One of the 5 reception steps: numbered badge, title, content. */
+/** The step shown on screen: numbered block in the step color, question, content. */
 export function Step({ number, title, help, children }: StepProps) {
+  const { label, color } = STEPS[number - 1];
   return (
-    <Panel aria-labelledby={`etape-${number}`}>
+    <section
+      className={styles.stepBody}
+      aria-labelledby={`etape-${number}`}
+      style={{ ['--step-color' as string]: `var(--sv-${color})` }}
+    >
       <div className={styles.step}>
         <span className={styles.number}>{number}</span>
-        <h2 id={`etape-${number}`}>{title}</h2>
+        <div>
+          <span className={styles.stepLabel}>{label}</span>
+          <h2 id={`etape-${number}`}>{title}</h2>
+        </div>
         {help && <span className={styles.stepHelp}>{help}</span>}
       </div>
       {children}
-    </Panel>
+    </section>
   );
 }

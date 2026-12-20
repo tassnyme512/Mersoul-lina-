@@ -16,8 +16,8 @@ const LONG_DATE = new Intl.DateTimeFormat('fr-FR', {
   month: 'long',
   year: 'numeric',
 });
-/** Fixed color per site (never by rank): Tunis indigo, La Charguia lavender. */
-const SITE_COLORS = ['var(--ml-indigo)', 'var(--ml-lavender)', '#7c7fd6', '#d0d1fb'];
+/** Fixed color per site (never by rank), from the brand colors: Tunis blue, La Charguia yellow. */
+const SITE_COLORS = ['var(--ml-primary)', 'var(--sv-yellow)', 'var(--sv-green)', 'var(--sv-pink)'];
 
 const decimal = (value: number) => value.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 
@@ -241,7 +241,7 @@ function GlobalViewPage() {
           <ul className={styles.toHandle}>
             <TodoRow
               icon="person"
-              tone="indigo"
+              tone="blue"
               text={
                 <b>
                   {inactive.length} compte{inactive.length > 1 ? 's' : ''} inactif
@@ -260,7 +260,7 @@ function GlobalViewPage() {
               <TodoRow
                 key={s.id}
                 icon="tools"
-                tone="indigo"
+                tone="blue"
                 text={<b>Délais de {shortName(s.name)} par défaut</b>}
                 subText="Aucun réglage propre au site"
                 action="Régler"

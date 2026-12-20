@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from 'react';
 import styles from './ui.module.css';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** primary: main action (indigo) · dark: ink · secondary: glass. */
+  /** primary: main action (blue) · dark: ink · secondary: glass. */
   variant?: 'primary' | 'dark' | 'secondary';
   size?: 'normal' | 'small' | 'large';
 }

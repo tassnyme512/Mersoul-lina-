@@ -5,9 +5,10 @@ import type { MailType } from '../common/enums/index.js';
  * Inline styles: most email clients ignore style sheets.
  */
 
-const INDIGO = '#5b5fef';
-const INK = '#14142b';
-const GRAY = '#5c5c7a';
+/** Startup Village colors: brand blue (darkened for white text), navy, blue-gray. */
+const BLUE = '#0a7cb0';
+const INK = '#033958';
+const GRAY = '#4e6878';
 
 /** Article + name of the item type, for a sentence: "un colis", "une lettre"… */
 const TYPE_IN_SENTENCE: Record<MailType, string> = {
@@ -37,11 +38,11 @@ const FORMAT_DATE = new Intl.DateTimeFormat('fr-FR', {
 function frame(title: string, content: string): string {
   return `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>${escape(title)}</title></head>
-<body style="margin:0;padding:24px;background:#eef0fb;font-family:Arial,Helvetica,sans-serif;color:${INK};">
+<body style="margin:0;padding:24px;background:#eef4f8;font-family:Montserrat,Arial,Helvetica,sans-serif;color:${INK};">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:20px;overflow:hidden;">
-    <tr><td style="background:${INDIGO};padding:22px 28px;color:#ffffff;font-size:18px;font-weight:bold;">Mersoul'lina · Startup Village</td></tr>
+    <tr><td style="background:${BLUE};padding:22px 28px;color:#ffffff;font-size:18px;font-weight:bold;">Mersoul'lina · Startup Village</td></tr>
     <tr><td style="padding:28px;font-size:15px;line-height:1.55;">${content}</td></tr>
-    <tr><td style="padding:16px 28px;background:#f6f7fd;color:${GRAY};font-size:12px;">
+    <tr><td style="padding:16px 28px;background:#f2f8fb;color:${GRAY};font-size:12px;">
       Cet email est envoyé automatiquement par le bureau d'ordre de Startup Village. Merci de ne pas y répondre.
     </td></tr>
   </table>
@@ -107,7 +108,7 @@ export function arrivalEmail(d: ArrivalData): { subject: string; html: string; t
        ${row('Horaires', escape(hours))}
      </table>
      ${confidentialWarning}
-     <div style="margin:24px 0;padding:20px;border-radius:16px;background:#f6f7fd;text-align:center;">
+     <div style="margin:24px 0;padding:20px;border-radius:16px;background:#f2f8fb;text-align:center;">
        <img src="cid:${d.cidQr}" alt="QR code de retrait" width="200" height="200" style="width:200px;height:200px;">
        <p style="margin:10px 0 0;font-size:14px;">Présentez ce QR code à l'accueil pour retirer votre envoi.<br>
        <span style="color:${GRAY};font-size:12px;">Il ne fonctionne qu'une seule fois. Ne le partagez pas.</span></p>
@@ -241,7 +242,7 @@ export function reminderEmail(d: ReminderData): { subject: string; html: string;
          ? `<p style="margin:18px 0 0;color:${GRAY};font-size:13px;">Document confidentiel : il ne sera remis qu'à vous, sur présentation d'une pièce d'identité.</p>`
          : ''
      }
-     <div style="margin:24px 0 0;padding:20px;border-radius:16px;background:#f6f7fd;text-align:center;">
+     <div style="margin:24px 0 0;padding:20px;border-radius:16px;background:#f2f8fb;text-align:center;">
        <img src="cid:${d.cidQr}" alt="QR code de retrait" width="200" height="200" style="width:200px;height:200px;">
        <p style="margin:10px 0 0;font-size:14px;">Votre QR code de retrait, toujours valable.</p>
      </div>`,
@@ -292,7 +293,7 @@ export function managerAlertEmail(d: ManagerAlertData): {
        ${row('En attente depuis', `${d.days} jours`)}
      </table>
      <p style="margin:24px 0 0;text-align:center;">
-       <a href="${escape(d.link)}" style="display:inline-block;padding:12px 22px;border-radius:999px;background:${INDIGO};color:#ffffff;font-weight:bold;text-decoration:none;">Voir les relances</a>
+       <a href="${escape(d.link)}" style="display:inline-block;padding:12px 22px;border-radius:999px;background:${BLUE};color:#ffffff;font-weight:bold;text-decoration:none;">Voir les relances</a>
      </p>`,
   );
   const text = [
@@ -320,7 +321,7 @@ export function resetEmail(
     `<p style="margin:0 0 14px;">Bonjour ${escape(firstName)},</p>
      <p style="margin:0 0 18px;">Vous avez demandé à changer votre mot de passe Mersoul'lina. Cliquez sur le bouton ci-dessous pour en choisir un nouveau.</p>
      <p style="margin:24px 0;text-align:center;">
-       <a href="${escape(link)}" style="display:inline-block;padding:14px 26px;border-radius:999px;background:${INDIGO};color:#ffffff;font-weight:bold;text-decoration:none;">Choisir un nouveau mot de passe</a>
+       <a href="${escape(link)}" style="display:inline-block;padding:14px 26px;border-radius:999px;background:${BLUE};color:#ffffff;font-weight:bold;text-decoration:none;">Choisir un nouveau mot de passe</a>
      </p>
      <p style="margin:0;color:${GRAY};font-size:13px;">Ce lien est valable 30 minutes et ne fonctionne qu'une fois. Si vous n'êtes pas à l'origine de cette demande, ignorez cet email : votre mot de passe ne change pas.</p>`,
   );
@@ -350,7 +351,7 @@ export function invitationEmail(
     `<p style="margin:0 0 14px;">Bonjour ${escape(firstName)},</p>
      <p style="margin:0 0 18px;">Un compte Mersoul'lina vient d'être créé pour vous. Cliquez sur le bouton ci-dessous pour choisir votre mot de passe et vous connecter.</p>
      <p style="margin:24px 0;text-align:center;">
-       <a href="${escape(link)}" style="display:inline-block;padding:14px 26px;border-radius:999px;background:${INDIGO};color:#ffffff;font-weight:bold;text-decoration:none;">Activer mon compte</a>
+       <a href="${escape(link)}" style="display:inline-block;padding:14px 26px;border-radius:999px;background:${BLUE};color:#ffffff;font-weight:bold;text-decoration:none;">Activer mon compte</a>
      </p>
      <p style="margin:0;color:${GRAY};font-size:13px;">Ce lien est valable 7 jours et ne fonctionne qu'une fois.</p>`,
   );

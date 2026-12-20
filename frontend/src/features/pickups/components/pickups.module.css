@@ -21,7 +21,7 @@
   content: '';
   height: 4px;
   border-radius: 99px;
-  background: rgba(20, 20, 43, 0.1);
+  background: rgba(var(--ml-ink-rgb), 0.1);
 }
 
 .steps li.done {
@@ -30,7 +30,7 @@
 }
 
 .steps li.done::before {
-  background: var(--ml-indigo);
+  background: var(--ml-primary);
 }
 
 .steps ol,
@@ -51,7 +51,7 @@ ol.steps {
   border-radius: 30px;
   padding: 16px;
   background: linear-gradient(160deg, #2a2a48 0%, #1c1c38 100%);
-  box-shadow: 0 26px 50px rgba(20, 20, 43, 0.25);
+  box-shadow: 0 26px 50px rgba(var(--ml-ink-rgb), 0.25);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -84,14 +84,14 @@ ol.steps {
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #e4e5ff;
+  color: rgba(255, 255, 255, 0.85);
   z-index: 2;
 }
 
 .cameraLabel i {
   width: 7px;
   height: 7px;
-  border-radius: 99px;
+  border-radius: var(--ml-radius-pill);
   background: var(--ml-danger);
 }
 
@@ -144,8 +144,8 @@ ol.steps {
   right: 0;
   top: 50%;
   height: 2px;
-  background: var(--ml-lavender);
-  box-shadow: 0 0 12px var(--ml-lavender);
+  background: var(--ml-primary-light);
+  box-shadow: 0 0 12px var(--ml-primary-light);
   animation: balayage 2.2s ease-in-out infinite;
 }
 
@@ -173,7 +173,7 @@ ol.steps {
   gap: 14px;
   max-width: 380px;
   text-align: center;
-  color: #e4e5ff;
+  color: rgba(255, 255, 255, 0.85);
   font-size: 14px;
 }
 
@@ -183,8 +183,8 @@ ol.steps {
   gap: 14px;
   padding: 14px 16px;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-line);
   color: #ffffff;
   min-height: 70px;
 }
@@ -192,7 +192,7 @@ ol.steps {
 .scanResult small {
   display: block;
   font-size: 13px;
-  color: #e4e5ff;
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .scanResult b {
@@ -208,14 +208,14 @@ ol.steps {
   flex: none;
   width: 40px;
   height: 40px;
-  border-radius: 99px;
+  border-radius: var(--ml-radius-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
 .okBadge {
-  background: #22663e;
+  background: var(--ml-success);
 }
 
 .koBadge {
@@ -260,7 +260,7 @@ ol.steps {
   width: 52px;
   border-radius: 16px;
   border: 0;
-  background: var(--ml-indigo);
+  background: var(--ml-primary);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -279,8 +279,8 @@ ol.steps {
   gap: 12px;
   padding: 10px 12px;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--ml-line);
+  background: var(--ml-surface);
   text-align: left;
   font: 14px var(--ml-font-body);
   color: var(--ml-ink);
@@ -288,7 +288,7 @@ ol.steps {
 }
 
 .expected:hover {
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--ml-surface-hover);
 }
 
 .expected small {
@@ -307,7 +307,7 @@ ol.steps {
   gap: 4px;
   padding: 3px 9px;
   border-radius: 8px;
-  border: 1px solid rgba(20, 20, 43, 0.12);
+  border: 1px solid rgba(var(--ml-ink-rgb), 0.12);
   background: #ffffff;
   font-size: 12.5px;
   font-weight: 600;
@@ -337,8 +337,8 @@ ol.steps {
 .number {
   width: 28px;
   height: 28px;
-  border-radius: 99px;
-  background: var(--ml-indigo);
+  border-radius: var(--ml-radius-pill);
+  background: var(--ml-primary);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -371,8 +371,8 @@ ol.steps {
   gap: 14px;
   padding: 12px 14px;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-line);
 }
 
 .mailRow b {
@@ -392,7 +392,7 @@ ol.steps {
   width: 42px;
   height: 42px;
   border-radius: 13px;
-  background: rgba(91, 95, 239, 0.12);
+  background: rgba(var(--ml-primary-rgb), 0.12);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -404,7 +404,7 @@ ol.steps {
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: 99px;
+  border-radius: var(--ml-radius-pill);
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -424,7 +424,7 @@ ol.steps {
   flex: none;
   width: 28px;
   height: 28px;
-  border-radius: 99px;
+  border-radius: var(--ml-radius-pill);
   border: 0;
   background: transparent;
   color: var(--ml-text-secondary);
@@ -435,7 +435,7 @@ ol.steps {
 }
 
 .remove:hover {
-  background: rgba(20, 20, 43, 0.06);
+  background: rgba(var(--ml-ink-rgb), 0.06);
 }
 
 .additions {
@@ -469,8 +469,8 @@ ol.steps {
   width: 62px;
   height: 62px;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--ml-line);
+  background: var(--ml-surface);
   text-align: center;
   font: 700 26px var(--ml-font-display);
   color: var(--ml-ink);
@@ -479,8 +479,8 @@ ol.steps {
 }
 
 .boxes input:focus {
-  border-color: var(--ml-indigo);
-  box-shadow: 0 0 0 3px rgba(91, 95, 239, 0.18);
+  border-color: var(--ml-primary);
+  box-shadow: 0 0 0 3px rgba(var(--ml-primary-rgb), 0.18);
 }
 
 /* Signature area */
@@ -489,7 +489,7 @@ ol.steps {
   height: 200px;
   border-radius: 20px;
   background: #ffffff;
-  border: 1px solid rgba(20, 20, 43, 0.08);
+  border: 1px solid rgba(var(--ml-ink-rgb), 0.08);
   touch-action: none;
 }
 
@@ -518,7 +518,7 @@ ol.steps {
   left: 18%;
   right: 18%;
   bottom: 36px;
-  border-bottom: 2px dashed rgba(20, 20, 43, 0.12);
+  border-bottom: 2px dashed rgba(var(--ml-ink-rgb), 0.12);
   pointer-events: none;
 }
 
@@ -542,7 +542,7 @@ ol.steps {
   padding: 22px 26px;
   border-radius: 26px;
   color: #ffffff;
-  background: linear-gradient(150deg, #5b5fef 0%, #4a4ed8 70%, #6c70f2 100%);
+  background: var(--ml-brand-gradient);
   box-shadow: 0 22px 44px rgba(60, 64, 200, 0.3);
 }
 
@@ -553,7 +553,7 @@ ol.steps {
 
 .confirmBar small {
   font-size: 13.5px;
-  color: #e4e5ff;
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .confirmButton {
@@ -562,9 +562,9 @@ ol.steps {
   align-items: center;
   gap: 8px;
   padding: 13px 22px;
-  border-radius: 99px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: rgba(20, 20, 43, 0.18);
+  border-radius: var(--ml-radius-pill);
+  border: 1px solid var(--ml-line);
+  background: rgba(var(--ml-ink-rgb), 0.18);
   color: #ffffff;
   font: 600 15px var(--ml-font-body);
   cursor: pointer;
@@ -572,7 +572,7 @@ ol.steps {
 }
 
 .confirmButton:hover:not(:disabled) {
-  background: rgba(20, 20, 43, 0.3);
+  background: rgba(var(--ml-ink-rgb), 0.3);
 }
 
 .confirmButton:disabled {
@@ -594,9 +594,9 @@ ol.steps {
 
 .stamp {
   padding: 6px 16px;
-  border: 3px solid #2e7d52;
+  border: 3px solid var(--ml-success);
   border-radius: 8px;
-  color: #2e7d52;
+  color: var(--ml-success);
   font: 800 30px var(--ml-font-display);
   letter-spacing: 0.08em;
   transform: rotate(-4deg);
@@ -618,7 +618,7 @@ ol.steps {
 .labels span {
   padding: 3px 9px;
   border-radius: 8px;
-  border: 1px solid rgba(20, 20, 43, 0.12);
+  border: 1px solid rgba(var(--ml-ink-rgb), 0.12);
   background: #ffffff;
   font-size: 12.5px;
   color: var(--ml-text-on-glass);
@@ -639,7 +639,7 @@ ol.steps {
   overflow: hidden;
   position: relative;
   background: #ffffff;
-  border: 1px dashed rgba(20, 20, 43, 0.15);
+  border: 1px dashed rgba(var(--ml-ink-rgb), 0.15);
 }
 
 .proofImages img {
@@ -664,14 +664,14 @@ ol.steps {
 }
 
 .proofImages figure.photo figcaption {
-  background: rgba(20, 20, 43, 0.75);
+  background: rgba(var(--ml-ink-rgb), 0.75);
   color: #ffffff;
   text-align: center;
 }
 
 .proofImages figure.photo {
   border-style: solid;
-  background: linear-gradient(180deg, #e3e4fa, #c9cbf2);
+  background: linear-gradient(180deg, #e6f4fb, #a8ddf3);
   display: flex;
   align-items: center;
   justify-content: center;

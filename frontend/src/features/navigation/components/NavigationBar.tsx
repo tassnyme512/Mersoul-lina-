@@ -4,23 +4,30 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/shared/auth/AuthProvider';
 import { HOME_PAGE } from '@/shared/auth/roles';
-import { Logo, Panel } from '@/shared/ui';
+import Image from 'next/image';
 import { MENUS } from '../menus';
 import { NotificationBell } from './NotificationBell';
 import { AccountMenu } from './AccountMenu';
 import { SiteSelector } from './SiteSelector';
 import styles from './navigation.module.css';
 
-/** Glass bar at the top of every screen: logo, role menu, site switch, notifications, account. */
+/** White bar at the top of every screen: Startup Village logo, role menu, site switch, notifications, account. */
 export function NavigationBar() {
   const { user } = useAuth();
   const currentPath = usePathname();
   if (!user) return null;
 
   return (
-    <Panel as="header" className={styles.bar}>
+    <header className={styles.bar}>
       <Link href={HOME_PAGE[user.role]} className={styles.logoLink} aria-label="Accueil">
-        <Logo />
+        <Image
+          src="/brand/startup-village.png"
+          alt="Startup Village"
+          width={70}
+          height={45}
+          priority
+          className={styles.logoImage}
+        />
       </Link>
 
       <nav aria-label="Navigation principale" className={styles.menu}>
@@ -33,6 +40,9 @@ export function NavigationBar() {
               className={styles.entry}
               aria-current={active ? 'page' : undefined}
             >
+              {entry.color && (
+                <i className={styles.square} style={{ background: `var(--sv-${entry.color})` }} />
+              )}
               {entry.label}
             </Link>
           );
@@ -44,6 +54,6 @@ export function NavigationBar() {
         <NotificationBell />
         <AccountMenu />
       </div>
-    </Panel>
+    </header>
   );
 }

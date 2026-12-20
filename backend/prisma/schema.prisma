@@ -159,6 +159,8 @@ model Company {
   phone        String?
   officeNumber String?
   contractType ContractType
+  /// The Startup Village team of the site itself (staff, manager): one per site, created with the site.
+  isHost       Boolean      @default(false)
   active       Boolean      @default(true)
   createdAt    DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime     @updatedAt @db.Timestamptz(3)

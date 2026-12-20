@@ -5,7 +5,7 @@ import styles from './outgoing.module.css';
 
 const ORDER: OutgoingStatus[] = ['PREPARED', 'SENT', 'DELIVERED'];
 
-/** 1 Préparé — 2 Envoyé — 3 Livré, the steps already reached in indigo. */
+/** 1 Préparé — 2 Envoyé — 3 Livré, the steps already reached in blue. */
 export function Steps({ status }: { status: OutgoingStatus }) {
   const reached = ORDER.indexOf(status);
   return (

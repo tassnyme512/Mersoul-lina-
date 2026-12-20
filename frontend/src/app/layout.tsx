@@ -1,18 +1,13 @@
 import type { Metadata } from 'next';
-import { Bricolage_Grotesque, Schibsted_Grotesk } from 'next/font/google';
+import { Montserrat } from 'next/font/google';
 import { Providers } from '@/shared/auth/Providers';
 import '@/styles/global.css';
 
-const bricolage = Bricolage_Grotesque({
-  variable: '--font-bricolage',
+/** Montserrat: the font of the Startup Village brand, for titles and text. */
+const montserrat = Montserrat({
+  variable: '--font-montserrat',
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
-});
-
-const schibsted = Schibsted_Grotesk({
-  variable: '--font-schibsted',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700', '800'],
 });
 
 export const metadata: Metadata = {
@@ -22,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="fr" className={`${bricolage.variable} ${schibsted.variable}`}>
+    <html lang="fr" className={montserrat.variable}>
       <body>
         <Providers>{children}</Providers>
       </body>

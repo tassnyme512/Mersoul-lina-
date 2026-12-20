@@ -196,7 +196,7 @@ function LocationCard({
         <span
           style={{
             width: `${fill * 100}%`,
-            background: almostFull ? 'var(--ml-age-3)' : 'var(--ml-indigo)',
+            background: almostFull ? 'var(--ml-age-3)' : 'var(--ml-primary)',
           }}
         />
       </div>

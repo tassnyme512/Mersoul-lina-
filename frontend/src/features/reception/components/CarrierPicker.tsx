@@ -35,7 +35,7 @@ export function CarrierPicker({
   onDescription,
 }: CarrierPickerProps) {
   return (
-    <Step number={2} title="Transporteur et expéditeur">
+    <Step number={2} title="Qui l'a apporté ?">
       <div className={styles.chips} role="group" aria-label="Transporteur">
         {carriers.map((carrier) => (
           <Chip

@@ -20,7 +20,14 @@ export class MembersService {
   async list(
     user: AuthUser,
     filters: ListMembersDto,
-  ): Promise<Page<MemberEntity & { pendingCount: number }>> {
+  ): Promise<
+    Page<
+      MemberEntity & {
+        pendingCount: number;
+        company: { id: string; companyName: string; isHost: boolean };
+      }
+    >
+  > {
     const { page, size, skip, take } = toPrisma(filters);
     const search = filters.search?.trim();
     const where: Prisma.MemberWhereInput = {
@@ -50,14 +57,17 @@ export class MembersService {
         // Mail still waiting at the front desk for this member (companies screen).
         include: {
           _count: { select: { mails: { where: { status: { in: IN_STOCK_STATUSES } } } } },
+          // Shown next to the name when the front desk searches a person on the whole site.
+          company: { select: { id: true, companyName: true, isHost: true } },
         },
       }),
       this.prisma.member.count({ where }),
     ]);
     return {
-      elements: rows.map(({ _count, ...row }) => ({
+      elements: rows.map(({ _count, company, ...row }) => ({
         ...new MemberEntity(row),
         pendingCount: _count.mails,
+        company,
       })),
       total,
       page,

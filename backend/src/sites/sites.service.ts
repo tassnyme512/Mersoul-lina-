@@ -3,6 +3,7 @@ import { Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthUser } from '../auth/types/auth-user.js';
+import { hostCompany } from '../companies/host-company.js';
 import { SiteEntity } from './entities/site.entity.js';
 import { SiteSettingsEntity } from './entities/site-settings.entity.js';
 import type { CreateSiteDto, UpdateSiteDto, SiteSettingsDto } from './dto/site.dto.js';
@@ -47,6 +48,7 @@ export class SitesService {
   /**
    * Creates the site and its default reminder delays (3, 7, 10, 15 days).
    * Super administrators are attached to it right away, so it appears in their site switch.
+   * Its own "Startup Village" company is created too, for mail addressed to the site team.
    */
   async create(data: CreateSiteDto) {
     const superAdmins = await this.prisma.user.findMany({
@@ -54,7 +56,12 @@ export class SitesService {
       select: { id: true },
     });
     const site = await this.prisma.site.create({
-      data: { ...data, settings: { create: {} }, users: { connect: superAdmins } },
+      data: {
+        ...data,
+        settings: { create: {} },
+        users: { connect: superAdmins },
+        companies: { create: hostCompany(data.code) },
+      },
     });
     return new SiteEntity(site);
   }
@@ -65,13 +72,17 @@ export class SitesService {
   }
 
   /**
-   * Deletes a site. Only possible if it is empty (no company, no mail…):
+   * Deletes a site. Only possible if it is empty (no client company, no mail…):
    * otherwise the database refuses and the API returns 409.
+   * Its own "Startup Village" company goes with it, unless it has members or mail.
    */
   async remove(siteId: string) {
     const site = await this.prisma.site.findUniqueOrThrow({ where: { id: siteId } });
     this.audit.rememberBefore(site);
-    await this.prisma.site.delete({ where: { id: siteId } });
+    await this.prisma.$transaction([
+      this.prisma.company.deleteMany({ where: { siteId, isHost: true } }),
+      this.prisma.site.delete({ where: { id: siteId } }),
+    ]);
     return new SiteEntity(site);
   }
 

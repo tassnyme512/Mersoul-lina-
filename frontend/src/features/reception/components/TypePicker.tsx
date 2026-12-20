@@ -5,6 +5,15 @@ import styles from './reception.module.css';
 
 const TYPES: MailType[] = ['LETTER', 'PARCEL', 'REGISTERED', 'GIFT', 'DOCUMENT_CONFIDENTIAL'];
 
+/** One line under each type, to help choose. */
+const HINTS: Record<MailType, string> = {
+  LETTER: 'Enveloppe, facture',
+  PARCEL: 'Carton, paquet',
+  REGISTERED: 'Numéro de suivi obligatoire',
+  GIFT: 'Fleurs, panier',
+  DOCUMENT_CONFIDENTIAL: 'Sans photo ni description',
+};
+
 interface TypePickerProps {
   type: MailType | null;
   priority: Priority;
@@ -24,7 +33,7 @@ export function TypePicker({
   onConfidentiality,
 }: TypePickerProps) {
   return (
-    <Step number={1} title="Quel type d'envoi ?">
+    <Step number={1} title="Quel type de courrier ?">
       <div className={styles.tiles} role="group" aria-label="Type d'envoi">
         {TYPES.map((value) => (
           <button
@@ -35,9 +44,10 @@ export function TypePicker({
             onClick={() => onType(value)}
           >
             <span className={styles.tileIcon}>
-              <MailTypeIcon type={value} size={24} />
+              <MailTypeIcon type={value} size={30} />
             </span>
-            {TYPE_APPEARANCE[value].shortLabel}
+            <b>{TYPE_APPEARANCE[value].shortLabel}</b>
+            <small>{HINTS[value]}</small>
           </button>
         ))}
       </div>

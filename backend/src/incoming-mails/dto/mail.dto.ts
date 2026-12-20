@@ -2,15 +2,39 @@ import { Type } from 'class-transformer';
 import {
   IsBoolean,
   IsDate,
+  IsEmail,
   IsEnum,
   IsOptional,
   IsString,
   IsUUID,
   MaxLength,
+  MinLength,
+  ValidateNested,
 } from 'class-validator';
 import { Confidentiality, Priority, MailStatus, MailType } from '../../generated/prisma/enums.js';
 import { PaginationDto } from '../../common/pagination/pagination.js';
 import { ToBoolean } from '../../common/dto/active-filter.js';
+
+/**
+ * A recipient typed at the front desk: the person does not have to be registered in advance.
+ * Known email in the chosen company: that member is used. Known in another company of the site:
+ * the member is moved to the chosen company (they changed jobs). Unknown: a new member is created.
+ */
+export class RecipientDto {
+  @IsEmail({}, { message: "L'email du destinataire n'est pas valide." })
+  @MaxLength(160)
+  email: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  firstName: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  lastName: string;
+}
 
 /** Recording a mail at the front desk (REC-03 to REC-08). The number and the date are set by the server. */
 export class CreateMailDto {
@@ -57,6 +81,12 @@ export class CreateMailDto {
   @IsOptional()
   @IsUUID()
   memberId?: string;
+
+  /** In place of memberId: a person typed by the receptionist (see RecipientDto). */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => RecipientDto)
+  recipient?: RecipientDto;
 
   @IsUUID()
   locationId: string;
