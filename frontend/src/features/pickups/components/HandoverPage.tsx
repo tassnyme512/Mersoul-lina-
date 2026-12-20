@@ -25,7 +25,7 @@ import {
   Panel,
   Chip,
 } from '@/shared/ui';
-import { PickupSteps } from './PickupSteps';
+import { PickupSteps, stepColor } from './PickupSteps';
 import { SignaturePad, type SignaturePadRef } from './SignaturePad';
 import { recipientName } from './ScanPage';
 import styles from './pickups.module.css';
@@ -41,12 +41,14 @@ const DOCUMENTS: IdDocumentType[] = [
   'OTHER',
 ];
 
+/** Steps of this screen, numbered as in the pickup progress bar (1 is the scan, 5 the proof). */
+type Stage = 2 | 3 | 4;
+
 /**
- * "Counter handover" screen (RET-02 to RET-07, US-06):
- * 1. the mails to hand over (several possible for the same company, a single signature);
- * 2. who comes to collect them (the recipient or a proxy);
- * 3. the ID document (type + last 4 characters);
- * 4. the signature.
+ * "Counter handover" screen (RET-02 to RET-07, US-06), one action per screen:
+ * 2. Identité: the ID document (type + last 4 characters);
+ * 3. Remise: the mails to hand over (several possible for one company) and who collects them;
+ * 4. Signature: the pad, then "Confirmer la remise". Step 5 is the proof (ProofPage).
  */
 export function HandoverPage() {
   const settings = useSearchParams();
@@ -75,6 +77,7 @@ export function HandoverPage() {
   const signature = useRef<SignaturePadRef>(null);
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
 
+  const [stage, setStage] = useState<Stage>(2);
   const [inProgress, setInProgress] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -122,20 +125,34 @@ export function HandoverPage() {
     (c) => c.confidential && c.member && c.member.id !== memberId,
   );
 
-  const missing =
-    selected.length === 0
-      ? 'Choisissez au moins un courrier.'
-      : effectiveMode === 'RECIPIENT' && !memberId
-        ? 'Choisissez la personne qui retire.'
-        : effectiveMode === 'PROXY' && proxyName.trim().length < 2
-          ? 'Indiquez le nom du mandataire.'
-          : blockedConfidential.length > 0
-            ? `Document confidentiel : seul ${recipientName(blockedConfidential[0])} peut le retirer.`
-            : document.length !== 4
-              ? 'Saisissez les 4 derniers caractères de la pièce.'
-              : !signed
-                ? 'Faites signer la personne qui retire.'
-                : null;
+  // What still blocks each step (null: the step is complete).
+  const missingByStage: Record<Stage, string | null> = {
+    2: document.length !== 4 ? 'Saisissez les 4 derniers caractères de la pièce.' : null,
+    3:
+      selected.length === 0
+        ? 'Choisissez au moins un courrier.'
+        : effectiveMode === 'RECIPIENT' && !memberId
+          ? 'Choisissez la personne qui retire.'
+          : effectiveMode === 'PROXY' && proxyName.trim().length < 2
+            ? 'Indiquez le nom du mandataire.'
+            : blockedConfidential.length > 0
+              ? `Document confidentiel : seul ${recipientName(blockedConfidential[0])} peut le retirer.`
+              : null,
+    4: !signed ? 'Faites signer la personne qui retire.' : null,
+  };
+  const missing = missingByStage[2] ?? missingByStage[3] ?? missingByStage[4];
+
+  /** Going back always clears the signature: what is signed must match what is shown. */
+  function back() {
+    setSigned(false);
+    setError(null);
+    if (stage === 2) router.push('/pickups');
+    else setStage((stage - 1) as Stage);
+  }
+
+  function next() {
+    if (missingByStage[stage] === null && stage < 4) setStage((stage + 1) as Stage);
+  }
 
   function typeChar(index: number, value: string) {
     const propre = value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
@@ -199,218 +216,247 @@ export function HandoverPage() {
   if (!candidates) return null;
 
   const recipient = selected[0] ? recipientName(selected[0]) : '';
-  const doneSteps = 1 + (document.length === 4 ? 1 : 0) + (signed ? 1 : 0);
+  const company = selected[0]?.company.companyName ?? '';
+  const blocking = missingByStage[stage];
 
   return (
     <>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}>
-        <PageHeader
-          title="Remise au comptoir"
-          subtitle={`${recipient} · ${selected[0]?.company.companyName ?? ''}`}
-        />
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 14 }}>
-          <Link href="/pickups">
-            <Button>
-              <Icon name="scan" size={16} />
-              Scanner un autre QR code
-            </Button>
-          </Link>
-          <PickupSteps done={doneSteps} />
-        </div>
+        <PageHeader title="Remise au comptoir" subtitle={`Étape ${stage} sur 5`} />
+        <Link href="/pickups">
+          <Button>
+            <Icon name="scan" size={16} />
+            Scanner un autre QR code
+          </Button>
+        </Link>
       </div>
+      <PickupSteps current={stage} />
 
-      <div className={styles.handoverGrid}>
-        <Panel>
-          <div className={styles.step}>
-            <span className={styles.number}>1</span>
-            <h2>Courriers à remettre</h2>
-            {selected.length > 1 && (
-              <span className={styles.stepHelp}>Une seule signature pour tous</span>
-            )}
-          </div>
-          <div className={styles.mailList}>
-            {selected.map((mail) => (
-              <div key={mail.id} className={styles.mailRow}>
-                <span className={styles.mailIcon}>
-                  <MailTypeIcon type={mail.type} />
+      {/* Reminder of who and what, on every step */}
+      <section className={styles.recap} aria-label="Remise en cours">
+        <div className={styles.recapWho}>
+          <b>{recipient}</b>
+          <small>{company}</small>
+        </div>
+        <div className={styles.recapMails}>
+          {selected.map((mail) => (
+            <span key={mail.id} className={styles.recapMail}>
+              {mail.internalNumber}
+              {idsQr.has(mail.id) ? (
+                <span className={`${styles.badge} ${styles.badgeQr}`}>
+                  <Icon name="scan" size={13} />
+                  QR valide
                 </span>
-                <div>
-                  <b>{mail.internalNumber}</b>
-                  <small>
-                    {recipientName(mail)} · {TYPE_APPEARANCE[mail.type].shortLabel} ·{' '}
-                    {mail.location.code}
-                  </small>
-                </div>
-                {idsQr.has(mail.id) ? (
-                  <span className={`${styles.badge} ${styles.badgeQr}`}>
-                    <Icon name="scan" size={13} />
-                    QR valide
-                  </span>
-                ) : (
-                  <span className={`${styles.badge} ${styles.numberBadge}`}>Numéro saisi</span>
-                )}
-                {selected.length > 1 && (
-                  <button
-                    type="button"
-                    className={styles.remove}
-                    aria-label={`Retirer ${mail.internalNumber} de la remise`}
-                    onClick={() => setSelection((s) => s.filter((id) => id !== mail.id))}
-                  >
-                    <Icon name="cross" size={14} />
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-          {others.length > 0 && (
-            <>
-              <div className={styles.note} style={{ marginTop: 14 }}>
-                <Icon name="plus" size={15} />
-                Autres courriers en attente pour {selected[0]?.company.companyName} :
-              </div>
-              <div className={styles.additions}>
-                {(allOthers ? others : others.slice(0, VISIBLE_OTHERS)).map((mail) => (
-                  <Chip key={mail.id} onClick={() => setSelection((s) => [...s, mail.id])}>
-                    {mail.internalNumber} · {recipientName(mail)}
-                  </Chip>
-                ))}
-                {!allOthers && others.length > VISIBLE_OTHERS && (
-                  <Button size="small" onClick={() => setAllOthers(true)}>
-                    Voir les {others.length - VISIBLE_OTHERS} autres
-                  </Button>
-                )}
-              </div>
-            </>
-          )}
-        </Panel>
-
-        <Panel>
-          <div className={styles.step}>
-            <span className={styles.number}>3</span>
-            <h2>Pièce d&apos;identité</h2>
-          </div>
-          <div className={styles.fields}>
-            <SegmentedControl
-              label="Type de pièce"
-              value={idDocumentType}
-              onChange={setTypeDocument}
-              options={DOCUMENTS.map((p) => ({ value: p, label: ID_DOCUMENT_TYPE_LABELS[p] }))}
-            />
-            <span className={styles.legend}>Quatre derniers caractères du numéro</span>
-            <div
-              className={styles.boxes}
-              role="group"
-              aria-label="Quatre derniers caractères du numéro de la pièce"
-            >
-              {chars.map((char, index) => (
-                <input
-                  key={index}
-                  ref={(element) => {
-                    boxes.current[index] = element;
-                  }}
-                  value={char}
-                  onChange={(e) => typeChar(index, e.target.value)}
-                  onKeyDown={(e) => touchBox(index, e)}
-                  onFocus={(e) => e.target.select()}
-                  inputMode="text"
-                  autoComplete="off"
-                  aria-label={`Caractère ${index + 1} sur 4`}
-                />
-              ))}
-            </div>
-            <span className={styles.note}>
-              <Icon name="lock" size={14} />
-              On ne garde jamais le numéro complet, ni de copie de la pièce.
+              ) : (
+                <span className={`${styles.badge} ${styles.numberBadge}`}>Numéro saisi</span>
+              )}
             </span>
-          </div>
-        </Panel>
+          ))}
+          {selected.length === 0 && <small>Aucun courrier choisi</small>}
+        </div>
+      </section>
 
-        <Panel>
-          <div className={styles.step}>
-            <span className={styles.number}>2</span>
-            <h2>Qui vient les retirer ?</h2>
-          </div>
-          <div className={styles.fields}>
-            <SegmentedControl
-              label="Qui retire"
-              value={effectiveMode}
-              onChange={setMode}
-              options={[
-                { value: 'RECIPIENT', label: 'Le destinataire' },
-                { value: 'PROXY', label: 'Un mandataire', disabled: confidential },
-              ]}
-            />
-            {effectiveMode === 'RECIPIENT' ? (
-              <>
-                <span className={styles.legend}>Membre de {selected[0]?.company.companyName}</span>
-                <div className={styles.additions} style={{ marginTop: 0 }}>
-                  {members.map((member) => (
-                    <Chip
-                      key={member.id}
-                      active={memberId === member.id}
-                      onClick={() => setMemberId(member.id)}
-                    >
-                      {member.firstName} {member.lastName}
-                    </Chip>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <Field
-                label="Nom complet du mandataire"
-                icon="person"
-                value={proxyName}
-                onChange={(e) => setProxyName(e.target.value)}
-                placeholder="Prénom et nom, comme sur la pièce d'identité"
-                autoComplete="off"
+      <Panel className={styles.stagePanel} style={{ ['--step-color' as string]: stepColor(stage) }}>
+        {stage === 2 && (
+          <>
+            <div className={styles.step}>
+              <span className={styles.number}>2</span>
+              <h2>Pièce d&apos;identité</h2>
+            </div>
+            <div className={styles.fields}>
+              <SegmentedControl
+                label="Type de pièce"
+                value={idDocumentType}
+                onChange={setTypeDocument}
+                options={DOCUMENTS.map((p) => ({ value: p, label: ID_DOCUMENT_TYPE_LABELS[p] }))}
               />
-            )}
-            {confidential && (
+              <span className={styles.legend}>Quatre derniers caractères du numéro</span>
+              <div
+                className={styles.boxes}
+                role="group"
+                aria-label="Quatre derniers caractères du numéro de la pièce"
+              >
+                {chars.map((char, index) => (
+                  <input
+                    key={index}
+                    ref={(element) => {
+                      boxes.current[index] = element;
+                    }}
+                    value={char}
+                    onChange={(e) => typeChar(index, e.target.value)}
+                    onKeyDown={(e) => {
+                      touchBox(index, e);
+                      if (e.key === 'Enter') next();
+                    }}
+                    onFocus={(e) => e.target.select()}
+                    inputMode="text"
+                    autoComplete="off"
+                    autoFocus={index === 0}
+                    aria-label={`Caractère ${index + 1} sur 4`}
+                  />
+                ))}
+              </div>
               <span className={styles.note}>
                 <Icon name="lock" size={14} />
-                Document confidentiel : seul le destinataire nommé peut le retirer.
+                On ne garde jamais le numéro complet, ni de copie de la pièce.
               </span>
+            </div>
+          </>
+        )}
+
+        {stage === 3 && (
+          <>
+            <div className={styles.step}>
+              <span className={styles.number}>3</span>
+              <h2>Courriers à remettre</h2>
+              {selected.length > 1 && (
+                <span className={styles.stepHelp}>Une seule signature pour tous</span>
+              )}
+            </div>
+            <div className={styles.mailList}>
+              {selected.map((mail) => (
+                <div key={mail.id} className={styles.mailRow}>
+                  <span className={styles.mailIcon}>
+                    <MailTypeIcon type={mail.type} />
+                  </span>
+                  <div>
+                    <b>{mail.internalNumber}</b>
+                    <small>
+                      {recipientName(mail)} · {TYPE_APPEARANCE[mail.type].shortLabel} ·{' '}
+                      {mail.location.code}
+                    </small>
+                  </div>
+                  {selected.length > 1 && (
+                    <button
+                      type="button"
+                      className={styles.remove}
+                      aria-label={`Retirer ${mail.internalNumber} de la remise`}
+                      onClick={() => setSelection((s) => s.filter((id) => id !== mail.id))}
+                    >
+                      <Icon name="cross" size={14} />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            {others.length > 0 && (
+              <>
+                <div className={styles.note} style={{ marginTop: 14 }}>
+                  <Icon name="plus" size={15} />
+                  Autres courriers en attente pour {company} :
+                </div>
+                <div className={styles.additions}>
+                  {(allOthers ? others : others.slice(0, VISIBLE_OTHERS)).map((mail) => (
+                    <Chip key={mail.id} onClick={() => setSelection((s) => [...s, mail.id])}>
+                      {mail.internalNumber} · {recipientName(mail)}
+                    </Chip>
+                  ))}
+                  {!allOthers && others.length > VISIBLE_OTHERS && (
+                    <Button size="small" onClick={() => setAllOthers(true)}>
+                      Voir les {others.length - VISIBLE_OTHERS} autres
+                    </Button>
+                  )}
+                </div>
+              </>
             )}
+
+            <div className={styles.step} style={{ marginTop: 26 }}>
+              <h2>Qui vient les retirer ?</h2>
+            </div>
+            <div className={styles.fields}>
+              <SegmentedControl
+                label="Qui retire"
+                value={effectiveMode}
+                onChange={setMode}
+                options={[
+                  { value: 'RECIPIENT', label: 'Le destinataire' },
+                  { value: 'PROXY', label: 'Un mandataire', disabled: confidential },
+                ]}
+              />
+              {effectiveMode === 'RECIPIENT' ? (
+                <>
+                  <span className={styles.legend}>Membre de {company}</span>
+                  <div className={styles.additions} style={{ marginTop: 0 }}>
+                    {members.map((member) => (
+                      <Chip
+                        key={member.id}
+                        active={memberId === member.id}
+                        onClick={() => setMemberId(member.id)}
+                      >
+                        {member.firstName} {member.lastName}
+                      </Chip>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <Field
+                  label="Nom complet du mandataire"
+                  icon="person"
+                  value={proxyName}
+                  onChange={(e) => setProxyName(e.target.value)}
+                  placeholder="Prénom et nom, comme sur la pièce d'identité"
+                  autoComplete="off"
+                />
+              )}
+              {confidential && (
+                <span className={styles.note}>
+                  <Icon name="lock" size={14} />
+                  Document confidentiel : seul le destinataire nommé peut le retirer.
+                </span>
+              )}
+            </div>
+          </>
+        )}
+
+        {stage === 4 && (
+          <>
+            <div className={styles.step}>
+              <span className={styles.number}>4</span>
+              <h2>Signature</h2>
+              <span className={styles.stepHelp}>
+                {effectiveMode === 'PROXY' ? proxyName.trim() : recipientOf(members, memberId)}{' '}
+                signe pour {selected.length} courrier{selected.length > 1 ? 's' : ''}
+              </span>
+            </div>
+            <SignaturePad ref={signature} onChange={setSigned} />
+            <span className={styles.note} style={{ marginTop: 12 }}>
+              <Icon name="lock" size={14} />
+              L&apos;heure du serveur, votre adresse IP et votre nom sont enregistrés. Une remise ne
+              peut plus être modifiée.
+            </span>
+          </>
+        )}
+
+        {error && (
+          <div style={{ marginTop: 16 }}>
+            <Alert>{error}</Alert>
           </div>
-        </Panel>
+        )}
 
-        <Panel>
-          <div className={styles.step}>
-            <span className={styles.number}>4</span>
-            <h2>Signature</h2>
-            <span className={styles.stepHelp}>À signer sur l&apos;écran</span>
-          </div>
-          <SignaturePad ref={signature} onChange={setSigned} />
-        </Panel>
-      </div>
-
-      {error && (
-        <div style={{ marginTop: 16 }}>
-          <Alert>{error}</Alert>
+        <div className={styles.stageNav}>
+          <Button type="button" onClick={back} disabled={inProgress}>
+            Retour
+          </Button>
+          {blocking && <span className={styles.blocking}>{blocking}</span>}
+          {stage < 4 ? (
+            <Button variant="primary" onClick={next} disabled={blocking !== null}>
+              Continuer
+              <Icon name="send" size={16} />
+            </Button>
+          ) : (
+            <Button variant="primary" onClick={confirm} disabled={missing !== null || inProgress}>
+              <Icon name="check" size={16} />
+              {inProgress ? 'Enregistrement…' : 'Confirmer la remise'}
+            </Button>
+          )}
         </div>
-      )}
-
-      <div className={styles.confirmBar}>
-        <div>
-          <b>
-            Confirmer la remise de {selected.length} courrier
-            {selected.length > 1 ? 's' : ''}
-          </b>
-          <small>
-            {missing ??
-              "L'heure du serveur, votre adresse IP et votre nom sont enregistrés. Une remise ne peut plus être modifiée."}
-          </small>
-        </div>
-        <button
-          type="button"
-          className={styles.confirmButton}
-          disabled={missing !== null || inProgress}
-          onClick={confirm}
-        >
-          <Icon name="check" size={16} />
-          {inProgress ? 'Enregistrement…' : 'Confirmer la remise'}
-        </button>
-      </div>
+      </Panel>
     </>
   );
+}
+
+/** Name of the chosen member, for the signature line. */
+function recipientOf(members: Member[], memberId: string | null) {
+  const member = members.find((m) => m.id === memberId);
+  return member ? `${member.firstName} ${member.lastName}` : 'Le destinataire';
 }

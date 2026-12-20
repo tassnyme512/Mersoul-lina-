@@ -17,7 +17,8 @@ import { CreateCarrierDto, ListCarriersDto, UpdateCarrierDto } from './dto/carri
 
 /**
  * Carriers (ADM-01), shared by every site.
- * Read: any signed-in user. Write: super administrator.
+ * Read: any signed-in user. Write: super administrator; adding one is also open to the managers
+ * and the front desk, so a new carrier can be added while recording a mail.
  */
 @AuditEntity('Carrier')
 @Controller('carriers')
@@ -35,7 +36,7 @@ export class CarriersController {
   }
 
   @Post()
-  @Roles(Role.SUPER_ADMIN)
+  @Roles(Role.SUPER_ADMIN, Role.MANAGER, Role.RECEPTIONIST)
   create(@Body() data: CreateCarrierDto) {
     return this.carriers.create(data);
   }

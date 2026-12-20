@@ -342,6 +342,63 @@
   background: var(--ml-surface-hover);
 }
 
+/* "+ Autre transporteur": a small field opened in the row of chips. */
+.addCarrier {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.addCarrierInput {
+  height: 38px;
+  width: 200px;
+  padding: 0 12px;
+  border: 1px solid var(--ml-line);
+  border-bottom: 2px solid var(--sv-blue);
+  border-radius: var(--ml-radius-pill);
+  background: var(--ml-surface);
+  font: 14px var(--ml-font-body);
+  color: var(--ml-ink);
+}
+
+.addCarrierInput:focus {
+  outline: none;
+}
+
+.addCarrierOk,
+.addCarrierCancel {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--ml-radius-pill);
+  font: 600 13px var(--ml-font-body);
+  cursor: pointer;
+}
+
+.addCarrierOk {
+  border: 1px solid var(--ml-primary);
+  background: var(--ml-primary);
+  color: #ffffff;
+}
+
+.addCarrierCancel {
+  border: 1px solid var(--ml-line);
+  background: var(--ml-surface);
+  color: var(--ml-ink);
+}
+
+.addCarrierOk:disabled,
+.addCarrierCancel:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.addCarrierError {
+  width: 100%;
+  font-size: 12.5px;
+  color: var(--ml-danger-fg);
+}
+
 .chip[aria-pressed='true'] {
   background: var(--ml-primary);
   color: #ffffff;

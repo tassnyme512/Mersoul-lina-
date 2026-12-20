@@ -110,13 +110,11 @@ export function ScanPage() {
 
   return (
     <>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}>
-        <PageHeader
-          title="Scanner le QR code"
-          subtitle={`Tablette de l'accueil · site ${site.name.replace(/^Startup Village\s+/i, '')}`}
-        />
-        <PickupSteps done={found ? 1 : 0} />
-      </div>
+      <PageHeader
+        title="Scanner le QR code"
+        subtitle={`Étape 1 sur 5 · tablette de l'accueil · site ${site.name.replace(/^Startup Village\s+/i, '')}`}
+      />
+      <PickupSteps current={1} />
 
       <div className={styles.scanGrid}>
         <section className={styles.cameraFrame} aria-label="Scanner">

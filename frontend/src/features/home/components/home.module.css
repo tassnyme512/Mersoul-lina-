@@ -249,20 +249,16 @@
   color: var(--ml-text-secondary);
 }
 
-/* ── People to serve (dark panel) ─────────────── */
+/* ── People to serve (white card) ─────────────── */
 .toHandOver {
   grid-column: span 2;
-  border-radius: var(--ml-radius-panel);
-  background: var(--sv-navy);
-  color: #ffffff;
+  border: 1px solid var(--ml-line);
+  border-radius: 8px;
+  background: var(--ml-surface);
   padding: 20px 22px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-.toHandOver h2 {
-  color: #ffffff;
 }
 
 .toHandOverHead {
@@ -271,7 +267,7 @@
   align-items: baseline;
   gap: 12px;
   font-size: 13px;
-  opacity: 0.95;
+  color: var(--ml-text-secondary);
 }
 
 .people {
@@ -282,9 +278,34 @@
   justify-items: center;
   gap: 12px 6px;
   border-radius: var(--ml-radius-field);
-  background: #ffffff;
+  background: var(--ml-surface-hover);
   padding: 16px 10px;
   color: var(--ml-ink);
+}
+
+.ageLegend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 12.5px;
+  color: var(--ml-text-secondary);
+}
+
+.ageLegend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ageLegend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 3px solid;
+  background: #ffffff;
 }
 
 .person {
@@ -313,13 +334,15 @@
 .ringCircle {
   position: relative;
   display: flex;
+  border-radius: 50%;
+  background: #ffffff;
 }
 
 .ringInitials {
   position: absolute;
   inset: 9px;
   border-radius: 50%;
-  background: var(--ml-surface-hover);
+  background: #ffffff;
   display: grid;
   place-items: center;
   font-weight: 800;

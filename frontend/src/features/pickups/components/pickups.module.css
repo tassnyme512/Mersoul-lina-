@@ -1,42 +1,67 @@
 /* Pickup screens: "Scan the QR code", "Counter handover", "Proof of pickup". */
 
-/* ── Step indicator (QR scanned · Identity · Signature) ── */
+/* ── Progress bar: Scan · Identité · Remise · Signature · Confirmation ── */
 .steps {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
   display: grid;
-  grid-template-columns: repeat(3, 136px);
-  gap: 6px;
-  align-self: flex-end;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .steps li {
-  list-style: none;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 12.5px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 4px solid var(--ml-line);
+  font-size: 14px;
   color: var(--ml-text-secondary);
 }
 
-.steps li::before {
-  content: '';
-  height: 4px;
-  border-radius: 99px;
-  background: rgba(var(--ml-ink-rgb), 0.1);
-}
-
-.steps li.done {
+.steps li[data-state='done'] {
+  border-bottom-color: var(--step-color);
   color: var(--ml-ink);
-  font-weight: 600;
 }
 
-.steps li.done::before {
-  background: var(--ml-primary);
+.steps li[data-state='current'] {
+  border-bottom-color: var(--step-color);
+  background: color-mix(in srgb, var(--step-color) 12%, #ffffff);
+  color: var(--ml-ink);
+  font-weight: 700;
 }
 
-.steps ol,
-ol.steps {
-  margin: 0;
-  padding: 0;
+.stepDot {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 14px;
+  background: var(--ml-surface-hover);
+  clip-path: polygon(0 14%, 100% 0, 100% 100%, 0 86%);
+}
+
+.steps li[data-state='done'] .stepDot {
+  background: color-mix(in srgb, var(--step-color) 55%, #ffffff);
+}
+
+.steps li[data-state='current'] .stepDot {
+  background: var(--step-color);
+}
+
+.stepName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 760px) {
+  .stepName {
+    display: none;
+  }
 }
 
 /* ── Scan screen ─────────────────────────────────── */
@@ -320,11 +345,69 @@ ol.steps {
   color: var(--ml-text-secondary);
 }
 
-/* ── Counter handover screen ──────────────────── */
-.handoverGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+/* ── Counter handover screen: one step at a time ── */
+.recap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--ml-line);
+  border-left: 5px solid var(--sv-yellow);
+  border-radius: var(--ml-radius-panel);
+}
+
+.recapWho b {
+  display: block;
+  font-size: 17px;
+}
+
+.recapWho small {
+  font-size: 13px;
+  color: var(--ml-text-secondary);
+}
+
+.recapMails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.recapMail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stagePanel {
+  max-width: 860px;
+}
+
+.stageNav {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ml-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 16px;
+}
+
+.stageNav button {
+  min-height: 50px;
+  padding: 0 24px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.blocking {
+  flex: 1;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--ml-text-secondary);
 }
 
 .step {
@@ -335,21 +418,21 @@ ol.steps {
 }
 
 .number {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--ml-radius-pill);
-  background: var(--ml-primary);
-  color: #ffffff;
+  width: 40px;
+  height: 40px;
+  background: var(--step-color, var(--sv-yellow));
+  color: var(--ml-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 800;
   flex: none;
+  clip-path: polygon(0 14%, 100% 0, 100% 100%, 0 86%);
 }
 
 .step h2 {
-  font-size: 19px;
+  font-size: 22px;
   letter-spacing: -0.02em;
 }
 
@@ -533,53 +616,6 @@ ol.steps {
   pointer-events: none;
 }
 
-/* Confirmation bar */
-.confirmBar {
-  margin-top: 16px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 22px 26px;
-  border-radius: 26px;
-  color: #ffffff;
-  background: var(--ml-brand-gradient);
-  box-shadow: 0 22px 44px rgba(60, 64, 200, 0.3);
-}
-
-.confirmBar b {
-  display: block;
-  font-size: 16px;
-}
-
-.confirmBar small {
-  font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.confirmButton {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 13px 22px;
-  border-radius: var(--ml-radius-pill);
-  border: 1px solid var(--ml-line);
-  background: rgba(var(--ml-ink-rgb), 0.18);
-  color: #ffffff;
-  font: 600 15px var(--ml-font-body);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.confirmButton:hover:not(:disabled) {
-  background: rgba(var(--ml-ink-rgb), 0.3);
-}
-
-.confirmButton:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
 /* ── Proof of pickup ───────────────────────────── */
 .proof {
   max-width: 640px;
@@ -703,24 +739,11 @@ ol.steps {
 }
 
 @media (max-width: 1100px) {
-  .scanGrid,
-  .handoverGrid {
+  .scanGrid {
     grid-template-columns: 1fr;
   }
 
-  .steps {
-    grid-template-columns: repeat(3, 1fr);
-    width: 100%;
-  }
-
-  .confirmBar {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: left;
-  }
-
-  .confirmButton {
-    margin-left: 0;
-    justify-content: center;
+  .stagePanel {
+    max-width: none;
   }
 }

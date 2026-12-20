@@ -268,6 +268,8 @@ model IncomingMail {
   receivedAt           DateTime        @default(now()) @db.Timestamptz(3)
   type                 MailType
   trackingNumber       String?
+  /// Phone number of the delivery driver, to call them back if needed.
+  driverPhone          String?
   sender               String?
   description          String?
   priority             Priority        @default(NORMAL)
@@ -412,6 +414,8 @@ model OutgoingMail {
   recipient       String
   address         String
   trackingNumber  String?
+  /// Phone number of the driver who collected the item.
+  driverPhone     String?
   status          OutgoingStatus @default(PREPARED)
   sentAt          DateTime?      @db.Timestamptz(3)
   deliveredAt     DateTime?      @db.Timestamptz(3)

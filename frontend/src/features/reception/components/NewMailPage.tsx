@@ -44,6 +44,7 @@ export function NewMailPage() {
   const [confidentiality, setConfidentiality] = useState<Confidentiality>('STANDARD');
   const [carrierId, setCarrierId] = useState<string | null>(null);
   const [trackingNumber, setNumberTracking] = useState('');
+  const [driverPhone, setDriverPhone] = useState('');
   const [sender, setSender] = useState('');
   const [description, setDescription] = useState('');
   const [recipient, setRecipient] = useState<Recipient | null>(null);
@@ -166,6 +167,7 @@ export function NewMailPage() {
           confidentiality,
           carrierId: carrierId && carrierId !== HAND_DELIVERED ? carrierId : undefined,
           trackingNumber: trackingNumber.trim() || undefined,
+          driverPhone: carrierId !== HAND_DELIVERED ? driverPhone.trim() || undefined : undefined,
           sender: sender.trim() || undefined,
           description: confidential ? undefined : description.trim() || undefined,
           companyId: company.id,
@@ -202,6 +204,7 @@ export function NewMailPage() {
     setConfidentiality('STANDARD');
     setCarrierId(null);
     setNumberTracking('');
+    setDriverPhone('');
     setSender('');
     setDescription('');
     setRecipient(null);
@@ -299,6 +302,17 @@ export function NewMailPage() {
                 onDescription={setDescription}
                 onCarrier={setCarrierId}
                 onNumberTracking={setNumberTracking}
+                driverPhone={driverPhone}
+                onDriverPhone={setDriverPhone}
+                onCarrierAdded={(added) => {
+                  // The new carrier joins the list (in alphabetical order) and is selected.
+                  setCarriers((list) =>
+                    list.some((c) => c.id === added.id)
+                      ? list
+                      : [...list, added].sort((a, b) => a.name.localeCompare(b.name, 'fr')),
+                  );
+                  setCarrierId(added.id);
+                }}
               />
             )}
             {current === 2 && (

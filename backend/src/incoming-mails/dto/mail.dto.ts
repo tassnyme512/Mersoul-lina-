@@ -55,6 +55,12 @@ export class CreateMailDto {
   @MaxLength(60)
   trackingNumber?: string;
 
+  /** Phone number of the delivery driver (optional). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  driverPhone?: string;
+
   @IsOptional()
   @IsString()
   @MaxLength(120)

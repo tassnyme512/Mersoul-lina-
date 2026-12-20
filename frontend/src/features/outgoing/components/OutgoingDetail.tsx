@@ -108,6 +108,11 @@ export function OutgoingDetail({
                 )}
               </small>
             )}
+            {outgoing.driverPhone && (
+              <small>
+                Livreur <a href={`tel:${outgoing.driverPhone}`}>{outgoing.driverPhone}</a>
+              </small>
+            )}
           </dd>
         </div>
         <div>

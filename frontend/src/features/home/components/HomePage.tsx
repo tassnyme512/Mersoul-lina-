@@ -60,7 +60,7 @@ function groupByRecipient(mails: MailToHandOver[]): Expected[] {
 function waitingSlices(mails: MailToHandOver[]): WaitingSlice[] {
   const slices: WaitingSlice[] = [
     { label: '15 jours et plus', color: 'var(--ml-age-15)', count: 0 },
-    { label: '10 à 14 jours', color: 'var(--ml-age-7)', count: 0 },
+    { label: '10 à 14 jours', color: 'var(--ml-age-10)', count: 0 },
     { label: '3 à 9 jours', color: 'var(--ml-age-3)', count: 0 },
     { label: '0 à 2 jours', color: 'var(--ml-age-0)', count: 0 },
   ];
@@ -70,6 +70,14 @@ function waitingSlices(mails: MailToHandOver[]): WaitingSlice[] {
   }
   return slices;
 }
+
+/** Legend of the rings of "À remettre". */
+const AGE_LEGEND = [
+  { label: '0 à 2 jours', color: 'var(--ml-age-0)' },
+  { label: 'J+3', color: 'var(--ml-age-3)' },
+  { label: 'J+10', color: 'var(--ml-age-10)' },
+  { label: 'J+15 : retour', color: 'var(--ml-age-15)' },
+];
 
 const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`;
 
@@ -212,6 +220,14 @@ export function HomePage() {
               <p className={styles.nobody}>Personne n&apos;est attendu : tout a été remis.</p>
             )}
           </div>
+          <ul className={styles.ageLegend} aria-label="Couleur du cercle selon l'attente">
+            {AGE_LEGEND.map((item) => (
+              <li key={item.label}>
+                <i style={{ borderColor: item.color }} />
+                {item.label}
+              </li>
+            ))}
+          </ul>
         </section>
 
         <Link href="/outgoing" className={`${styles.tile} ${styles.green}`}>

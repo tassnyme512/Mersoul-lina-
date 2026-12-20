@@ -25,3 +25,4 @@ export {
   DamagedParcelIllustration,
   LogoBlocks,
 } from './Illustrations';
+export { AddCarrier } from './AddCarrier';

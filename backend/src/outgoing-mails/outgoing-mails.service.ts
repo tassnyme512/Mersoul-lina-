@@ -138,6 +138,7 @@ export class OutgoingMailsService {
             address: data.address.trim(),
             carrierId: data.carrierId ?? null,
             trackingNumber: data.trackingNumber?.trim() || null,
+            driverPhone: data.driverPhone?.trim() || null,
             registeredById: user.id,
           },
           include: WITH_LINKS,

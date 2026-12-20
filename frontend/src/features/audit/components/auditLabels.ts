@@ -98,6 +98,7 @@ const FIELDS: Record<string, string> = {
   label: 'Description',
   capacity: 'Capacité',
   trackingNumber: 'Suivi',
+  driverPhone: 'N° du livreur',
   recipient: 'Destinataire',
   resolution: 'Solution',
   trackingUrl: 'Suivi',
